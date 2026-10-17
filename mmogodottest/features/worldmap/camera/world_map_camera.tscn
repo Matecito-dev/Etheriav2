@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[node name="Cámara isométrica del mundo" type="Camera3D"]
+projection = 1
+near = 0.1
+far = 180000.0

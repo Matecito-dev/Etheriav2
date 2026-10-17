@@ -1,0 +1,125 @@
+[gd_scene format=3 uid="uid://qqr7gvjuhevq"]
+
+[ext_resource type="Script" uid="uid://cyt0kptnwc6y0" path="res://app/auth_screen.gd" id="1_auth"]
+[ext_resource type="Texture2D" uid="uid://cq2npgj68iuan" path="res://assets/ui/loading/etheria-loading-valley.png" id="2_backdrop"]
+
+[sub_resource type="StyleBoxFlat" id="AuthPanelStyle"]
+content_margin_left = 24.0
+content_margin_top = 24.0
+content_margin_right = 24.0
+content_margin_bottom = 24.0
+bg_color = Color(0.0627451, 0.13333334, 0.12156863, 0.94)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.6627451, 0.50980395, 0.22352941, 1)
+corner_radius_top_left = 16
+corner_radius_top_right = 16
+corner_radius_bottom_right = 16
+corner_radius_bottom_left = 16
+shadow_color = Color(0, 0, 0, 0.38)
+shadow_size = 14
+
+[node name="AuthScreen" type="Control" unique_id=1836027924]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_auth")
+
+[node name="Backdrop" type="TextureRect" parent="." unique_id=1438046257]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("2_backdrop")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="ReadabilityVeil" type="ColorRect" parent="." unique_id=1438046258]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.025, 0.065, 0.055, 0.4)
+
+[node name="CenterContainer" type="Control" parent="." unique_id=1438046259]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="AuthPanel" type="PanelContainer" parent="CenterContainer" unique_id=1438046260]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(288, 0)
+layout_mode = 1
+offset_left = 100.0
+offset_top = 388.94446
+offset_right = 620.0
+offset_bottom = 819.94446
+theme_override_styles/panel = SubResource("AuthPanelStyle")
+
+[node name="Margin" type="MarginContainer" parent="CenterContainer/AuthPanel" unique_id=1438046261]
+layout_mode = 2
+
+[node name="FormScroll" type="ScrollContainer" parent="CenterContainer/AuthPanel/Margin" unique_id=1438046262]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+horizontal_scroll_mode = 3
+
+[node name="Content" type="VBoxContainer" parent="CenterContainer/AuthPanel/Margin/FormScroll" unique_id=1438046263]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 12
+
+[node name="Header" type="VBoxContainer" parent="CenterContainer/AuthPanel/Margin/FormScroll/Content" unique_id=1438046264]
+layout_mode = 2
+theme_override_constants/separation = 5
+
+[node name="Title" type="Label" parent="CenterContainer/AuthPanel/Margin/FormScroll/Content/Header" unique_id=1438046265]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9137255, 0.7882353, 0.4627451, 1)
+theme_override_font_sizes/font_size = 30
+text = "ETHERIA"
+horizontal_alignment = 1
+
+[node name="Subtitle" type="Label" parent="CenterContainer/AuthPanel/Margin/FormScroll/Content/Header" unique_id=1438046266]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.72156864, 0.76862746, 0.7411765, 1)
+theme_override_font_sizes/font_size = 14
+text = "Un reino persistente. Tu ciudad sigue guardada en el servidor."
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Status" type="Label" parent="CenterContainer/AuthPanel/Margin/FormScroll/Content" unique_id=1438046267]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.6627451, 0.7254902, 0.69411767, 1)
+theme_override_font_sizes/font_size = 13
+text = "Vista previa local · no conecta con la API"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="FormFields" type="VBoxContainer" parent="CenterContainer/AuthPanel/Margin/FormScroll/Content" unique_id=1438046268]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 8

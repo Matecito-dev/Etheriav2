@@ -1,0 +1,9 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <ui:VisualElement class="military-unit-option">
+        <ui:VisualElement class="military-unit-copy">
+            <ui:Label name="unit-name" text="Infantería" class="military-unit-name" />
+            <ui:Label name="unit-available" text="Disponibles · 0" class="military-unit-available" />
+        </ui:VisualElement>
+        <ui:IntegerField name="unit-count" label="Enviar" value="0" class="military-unit-count" />
+    </ui:VisualElement>
+</ui:UXML>

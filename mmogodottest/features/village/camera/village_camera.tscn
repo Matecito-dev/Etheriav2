@@ -1,0 +1,8 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://features/village/camera/village_camera_rig.gd" id="1_rig"]
+
+[node name="Cámara de aldea" type="Camera3D"]
+projection = 1
+current = true
+script = ExtResource("1_rig")

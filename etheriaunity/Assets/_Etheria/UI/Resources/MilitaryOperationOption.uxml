@@ -1,0 +1,6 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <ui:VisualElement class="military-operation-option">
+        <ui:Label name="operation-title" text="Marcha" class="military-operation-title" />
+        <ui:Label name="operation-meta" text="Estado · llegada" class="military-operation-meta" />
+    </ui:VisualElement>
+</ui:UXML>

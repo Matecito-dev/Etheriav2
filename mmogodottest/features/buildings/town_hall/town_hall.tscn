@@ -1,0 +1,20 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://features/buildings/town_hall/town_hall.gd" id="1_town_hall"]
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_selection"]
+radius = 2.2
+
+[node name="TownHall" type="Node3D"]
+script = ExtResource("1_town_hall")
+race_color = "blue"
+visual_tier = 1
+
+[node name="VisualRoot" type="Node3D" parent="."]
+
+[node name="SelectionArea" type="Area3D" parent="."]
+input_ray_pickable = true
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="SelectionArea"]
+position = Vector3(0, 1.6, 0)
+shape = SubResource("SphereShape3D_selection")

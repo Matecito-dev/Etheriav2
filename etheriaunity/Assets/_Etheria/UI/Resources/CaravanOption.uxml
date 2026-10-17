@@ -1,0 +1,6 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <ui:VisualElement class="caravan-option">
+        <ui:Label name="caravan-title" text="Origen → destino" class="caravan-option-title" />
+        <ui:Label name="caravan-meta" text="En camino · llegada" class="caravan-option-meta" />
+    </ui:VisualElement>
+</ui:UXML>

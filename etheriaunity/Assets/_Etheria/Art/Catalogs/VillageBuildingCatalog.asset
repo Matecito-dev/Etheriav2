@@ -1,0 +1,405 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3a77d122d418d29419500084a1825ded, type: 3}
+  m_Name: VillageBuildingCatalog
+  m_EditorClassIdentifier: Etheria.Runtime::Etheria.Runtime.Features.Village.VillageBuildingCatalog
+  buildings:
+  - buildingType: TOWN_HALL
+    factions:
+    - faction: blue
+      visualTiers:
+      - {fileID: 8837835262137122326, guid: 398769e31278fb5499ac3e78e54aa0b6, type: 3}
+      - {fileID: 1553184830327445486, guid: 7574bc22d16cfb44d80f974587c7be37, type: 3}
+      - {fileID: 8582575047136072864, guid: 54880942adfca7b46b8da92bfd11691e, type: 3}
+      - {fileID: 7610455906569775511, guid: f129dc43b191ae84f99b399d64574d02, type: 3}
+      - {fileID: 6620274243127357123, guid: 0711b22c8c087234294f23db7661c51b, type: 3}
+    - faction: green
+      visualTiers:
+      - {fileID: 7288850051147321811, guid: 69029085e14791b469b2bdbb5158fd18, type: 3}
+      - {fileID: 6160607613675839597, guid: 3b3f36b10d27748459219a656b676ef8, type: 3}
+      - {fileID: 7653343824949009509, guid: d83abe362394b3d4ca603d0d893f87da, type: 3}
+      - {fileID: 3901258834662987717, guid: 749f394c05fc7d3489c79ebb4f8f9ecf, type: 3}
+      - {fileID: 6946770839215093916, guid: b565955e969fe3c47814b771cd21dd31, type: 3}
+    - faction: red
+      visualTiers:
+      - {fileID: 3134832837495701786, guid: b522185b54c46fb478068643e8f64481, type: 3}
+      - {fileID: 3736273447854771248, guid: 412948475d2d0454d9d82e0533a6d9f1, type: 3}
+      - {fileID: 8468086293814027594, guid: cd984113c2ba0094bad2ff7828c2693b, type: 3}
+      - {fileID: 134672942142781608, guid: f89b88567cd58754483cd4c8a534c1e7, type: 3}
+      - {fileID: 2927506811446233833, guid: 51532616c01292a4bb36d7b60ab845a6, type: 3}
+    - faction: yellow
+      visualTiers:
+      - {fileID: 6636451533597310518, guid: dc589cd8ba4219f4eac702ed1a49b20c, type: 3}
+      - {fileID: 4882155348003402536, guid: 48cc814f568bf3a48b0983ce566a5b0c, type: 3}
+      - {fileID: 5235476573987376258, guid: 17a1bb35e4364294f81c1ff31513cd61, type: 3}
+      - {fileID: 1274014533549578010, guid: 725da6adc0679a645aac6a4918c3a7b8, type: 3}
+      - {fileID: 5453191227529425858, guid: 1242530d04691cf4e973180e80dd60b8, type: 3}
+  - buildingType: BARRACKS
+    factions:
+    - faction: blue
+      visualTiers:
+      - {fileID: 7615599528252581742, guid: a72101bcd50c75642985ede5b3a4935c, type: 3}
+      - {fileID: 4709599985621317437, guid: d56ce101bd2d51b429c01651c9947478, type: 3}
+      - {fileID: 483565832283129191, guid: 77d1a5e91e985cb44979398c30242fbc, type: 3}
+      - {fileID: 2413453400985489271, guid: 9a21ad481e10a3e4eb932066c5811a45, type: 3}
+      - {fileID: 671957256488023815, guid: 9e1cd3cc1ff677045b7838069ae5e286, type: 3}
+    - faction: green
+      visualTiers:
+      - {fileID: 6067974613421789757, guid: 2b6b18604a7fe0e49a37606f8a1dd566, type: 3}
+      - {fileID: 3682627670648288518, guid: 139139470616a0d41a7bb5e73a5fcd70, type: 3}
+      - {fileID: 3202811447230967939, guid: ce14fbe477c66fa4d86929bf8b8a1a7d, type: 3}
+      - {fileID: 6535789426192936880, guid: 286cc805b8498064cac4beb0f7d42a30, type: 3}
+      - {fileID: 7721917257768807727, guid: 47464232702eabe4090499e883db6402, type: 3}
+    - faction: red
+      visualTiers:
+      - {fileID: 4605669674167637554, guid: 577abc7630e32b744b72926effdceb08, type: 3}
+      - {fileID: 5752435961397535796, guid: 4a3eccefbb7e75248b3163b58a3d51ee, type: 3}
+      - {fileID: 4678480693752625328, guid: 1602c54edd404b64985997fdf258b297, type: 3}
+      - {fileID: 7577830312930732219, guid: 4948376e9e3c38941859a72e0fde0b45, type: 3}
+      - {fileID: 7705556991927595708, guid: 3424f8b717cea814db445a09b026662c, type: 3}
+    - faction: yellow
+      visualTiers:
+      - {fileID: 8533646967473390901, guid: 0041d3c06fe54ca498b2a6fbd7a57294, type: 3}
+      - {fileID: 7108014884433143657, guid: 3676c15ad32ff454dac21ce4ae104ca2, type: 3}
+      - {fileID: 7226582336657866729, guid: 92c4f0803362f4a47bf5511c5c4dba19, type: 3}
+      - {fileID: 3276304231865786908, guid: 72c84a9beaaf20e418865b8b2604f48f, type: 3}
+      - {fileID: 2346110195833301038, guid: 2d574905e4810b44d9c01c38ca728994, type: 3}
+  - buildingType: FARM
+    factions:
+    - faction: blue
+      visualTiers:
+      - {fileID: 6362333335160472738, guid: c89fb1c75d5d2424bb1b253b9691bbc2, type: 3}
+      - {fileID: 3496699962822832076, guid: 6dfcd1deb60ab6847a68075065d66c4f, type: 3}
+      - {fileID: 4563992754879585797, guid: e68c25d84d2f4694691bcd08cd142a38, type: 3}
+      - {fileID: 8048788240316902013, guid: e70821901b490de468d83c4f6b506542, type: 3}
+      - {fileID: 4932856554963396324, guid: 401929e14147ebc4b8b8d9d594534a7e, type: 3}
+    - faction: green
+      visualTiers:
+      - {fileID: 8887531425780072117, guid: 47c216ad5ce15e84d9759071c5746180, type: 3}
+      - {fileID: 6888156236727753326, guid: c86afea444e63764f820a5231f94ad1d, type: 3}
+      - {fileID: 1157129045581964157, guid: 97fed271071035440905e509b781f0c2, type: 3}
+      - {fileID: 3302065610222678431, guid: 4c40f84c2065f134f889c68108b7a249, type: 3}
+      - {fileID: 3315595333272111811, guid: fd1ad7e7f1c8c2a40a054724a1fce0ce, type: 3}
+    - faction: red
+      visualTiers:
+      - {fileID: 292551523783029905, guid: b36b94f9d14ef0642a0274ef70bb326c, type: 3}
+      - {fileID: 6672565665983783942, guid: 08e23ab6b3312f2468b4ce4560c6a3d6, type: 3}
+      - {fileID: 1523263576059517722, guid: f20da198bbc818841a782b3281e5d966, type: 3}
+      - {fileID: 6258873892880639041, guid: b6362b5aedc2d70478908903812491d8, type: 3}
+      - {fileID: 4987531975397377513, guid: 94f53e84417acbc44a2ef7b58dc573f2, type: 3}
+    - faction: yellow
+      visualTiers:
+      - {fileID: 7410255784520913898, guid: 411e4b0e0545860429cc228333acd669, type: 3}
+      - {fileID: 7987655040563568946, guid: a6b5b98954807694282dffd86cbc43b6, type: 3}
+      - {fileID: 2668586041493469297, guid: bd00eff8bf43a18419506c2908081a98, type: 3}
+      - {fileID: 520155138854582323, guid: c5172c0bc255dd1408aff3628236a121, type: 3}
+      - {fileID: 8909772075384091616, guid: 1c99a2d651d10d641aa1a598c2b014e9, type: 3}
+  - buildingType: QUARRY
+    factions:
+    - faction: blue
+      visualTiers:
+      - {fileID: 6014109249425575410, guid: f19045cf35739be4e8e5b87701e94348, type: 3}
+      - {fileID: 746069521573782054, guid: 088e76d6fabb5ec40acf67025acc64f4, type: 3}
+      - {fileID: 122979612752326008, guid: 0861ee0063a9c1b42b84c92daf26c704, type: 3}
+      - {fileID: 4083637970260016918, guid: d3e9194a4d4e34645900dc5c2bc07d14, type: 3}
+      - {fileID: 6666687875516218708, guid: 9bb26f9d46659de498baa51ee53abf62, type: 3}
+    - faction: green
+      visualTiers:
+      - {fileID: 1047781282505301864, guid: af50c9d3a92752441b95e45ef2502113, type: 3}
+      - {fileID: 5205417989563364305, guid: 96f20353589720a42af36668b16a5b07, type: 3}
+      - {fileID: 7397733099187169265, guid: 5f7a22b871c19c94b889255533b54b2f, type: 3}
+      - {fileID: 3535027084145544886, guid: 57c1715da08911749a6d0805f1dd8a2d, type: 3}
+      - {fileID: 5433160732986553321, guid: 214a696a7469b874b9e91d04f3b8f509, type: 3}
+    - faction: red
+      visualTiers:
+      - {fileID: 3888722835635564680, guid: 1ea308b0c366d1541b7f47e9dd445040, type: 3}
+      - {fileID: 5064808507938477572, guid: 10f333d1c4a34964e8b590cdfb098a47, type: 3}
+      - {fileID: 8519285565306163565, guid: ff4dd22028d56dc48ab34d12745ae5a3, type: 3}
+      - {fileID: 4663818138890741184, guid: 08d2650bca428f645937513d6449b973, type: 3}
+      - {fileID: 3474262847257181134, guid: 54307bebfef9bfd4baf01fe375858bff, type: 3}
+    - faction: yellow
+      visualTiers:
+      - {fileID: 7315856871312926906, guid: 62457f612dd0a19478360eb60c8b8cac, type: 3}
+      - {fileID: 6238203091246302499, guid: 3a4258ef06f61bb4ca8429ec1b601ba0, type: 3}
+      - {fileID: 1209800555270446088, guid: c03d4a8d11e44044299839a31ac57194, type: 3}
+      - {fileID: 3471927857148147537, guid: 2fb8f824b2484ea45acf3e0ae82cc3ea, type: 3}
+      - {fileID: 6886586742433001103, guid: dcd2860491a100646a63067dfc8adddf, type: 3}
+  - buildingType: GOLD_MINE
+    factions:
+    - faction: blue
+      visualTiers:
+      - {fileID: 7700760194497180809, guid: 33028465a5fb29140a7c10364e424815, type: 3}
+      - {fileID: 70486521128090823, guid: cbac65d22cfb5dd488567801266ec404, type: 3}
+      - {fileID: 5659880672574984148, guid: 874917addde0e8c469bd7a6de0486b03, type: 3}
+      - {fileID: 189677715462890888, guid: b4e9581c7fa51974789dc31a8c6c5292, type: 3}
+      - {fileID: 6717807328324656108, guid: c53bc07c1ad6bdd428e0c7cb804efdf8, type: 3}
+    - faction: green
+      visualTiers:
+      - {fileID: 4976294414335011367, guid: a63a25d6a4e27c84cb1c9ce7924abcba, type: 3}
+      - {fileID: 7537591933434399548, guid: ceb317f353689a34fa5d37a835f517b9, type: 3}
+      - {fileID: 2048242359345380808, guid: 17b74c563e6b21c428b1e478451ccdcf, type: 3}
+      - {fileID: 3489855722610438964, guid: f64a999abb4efad4684dea1f671bedfa, type: 3}
+      - {fileID: 4836435409775506201, guid: 7fe8c8c0267237643bf91dd33eb1aa1f, type: 3}
+    - faction: red
+      visualTiers:
+      - {fileID: 7562982794370142927, guid: ff0e164ffb81a5c47b7183eb6975e4e1, type: 3}
+      - {fileID: 4370368315142204475, guid: 921b795b24c59854e8011210fea503ef, type: 3}
+      - {fileID: 4395600283548462546, guid: 943ee98f7ba17524f999c9b72aa1d871, type: 3}
+      - {fileID: 982687487023857082, guid: 81f5f28c10e0d0648942fce8af562090, type: 3}
+      - {fileID: 2467476736014941063, guid: f2e1b33a033db604992c036b87a65317, type: 3}
+    - faction: yellow
+      visualTiers:
+      - {fileID: 1338576714971200686, guid: a8d01c93a0ffb67429be2e74bf2f68bd, type: 3}
+      - {fileID: 4548034755417608654, guid: fa9a65ae23dfc5d419c9241093902e1a, type: 3}
+      - {fileID: 973407446074395987, guid: 99b22a15cdc966c45a209442ab6a8d79, type: 3}
+      - {fileID: 6392984159691526337, guid: b82791b3e87e30b439976a00d1695cfc, type: 3}
+      - {fileID: 2231625560177437995, guid: f02509934851742468a0067a247e7592, type: 3}
+  - buildingType: STABLE
+    factions:
+    - faction: blue
+      visualTiers:
+      - {fileID: 6750808261255432988, guid: 45628078d03749542a137b0b5effef83, type: 3}
+      - {fileID: 3762786250981052915, guid: 0f06a0331b8ec0e4dbbd9bf84f17444f, type: 3}
+      - {fileID: 6832609539323993744, guid: b7326c1ce22511b4aad94186b0c7e30b, type: 3}
+      - {fileID: 2523690555173211649, guid: cc5ac2ebb2bcbce4caf2c02bc7934173, type: 3}
+      - {fileID: 4307547725500284594, guid: 7f80958af0c5c9d4aba4d442febc68f3, type: 3}
+    - faction: green
+      visualTiers:
+      - {fileID: 1843844037785241277, guid: 0a9403bff744f274787f0055010fdc73, type: 3}
+      - {fileID: 8014126243971441652, guid: 9823d38be224e0f4095e826fae116888, type: 3}
+      - {fileID: 4910877897502915582, guid: 2e20f1c90c3646042836eb92cdbea0c0, type: 3}
+      - {fileID: 956977961744194296, guid: f9cf68f7352ed99428c3771c76b70cc3, type: 3}
+      - {fileID: 7561696927542777711, guid: 3ebd15704a5ae054db6a7ad631042c9e, type: 3}
+    - faction: red
+      visualTiers:
+      - {fileID: 476479191608849291, guid: 7a48a9d5d11a71f449d21aa357db53b8, type: 3}
+      - {fileID: 1446979322008874629, guid: 8c2c81ceeeb89c44ca169035faca5dee, type: 3}
+      - {fileID: 8611386401073873681, guid: 5e06f6ae052b6264080cf6ffccbebb34, type: 3}
+      - {fileID: 1067610624770116535, guid: 822659a25434cd449ad9586a9ec6025b, type: 3}
+      - {fileID: 4072100842262782684, guid: 6ac4ea0ca0a92d04dad26661c03f144e, type: 3}
+    - faction: yellow
+      visualTiers:
+      - {fileID: 1133520312299627406, guid: 898a0965f2b3e244c833520d646a4501, type: 3}
+      - {fileID: 3145183295254991160, guid: 8172f140d26122a48916c023014866c2, type: 3}
+      - {fileID: 7698744403555036897, guid: dbf34be7719f8f4449e86c9e692c787c, type: 3}
+      - {fileID: 2184212474769651540, guid: 30e495a59de95804eb90ca98dde9d5aa, type: 3}
+      - {fileID: 4155796401786784001, guid: 45b7d9f01f5abc541a13bcd1374a236e, type: 3}
+  - buildingType: ALLIANCE_CENTER
+    factions:
+    - faction: blue
+      visualTiers:
+      - {fileID: 5222400658635857246, guid: 0ff0106d094421a4ca59c0314d8915ca, type: 3}
+      - {fileID: 7115977703328047279, guid: b6bf9be4cee00c449b80b2b621ea8f13, type: 3}
+      - {fileID: 4305145737653936997, guid: 2884c28cbf91e8344a4566e5b51c47e3, type: 3}
+      - {fileID: 2359996294398272967, guid: d448f73a42a7845438fc890148a183d3, type: 3}
+      - {fileID: 6327908428806802222, guid: 298f853af3ce74a4ba30e62bf2c767ae, type: 3}
+    - faction: green
+      visualTiers:
+      - {fileID: 7624323667849262037, guid: 34b2bd21a3abe5240a1f4b619531578d, type: 3}
+      - {fileID: 7510311455924686131, guid: f3521c635b0d71d49a76d316feaee183, type: 3}
+      - {fileID: 9050456492613800324, guid: 4d2eb1bfe245c884a851e59b682e872e, type: 3}
+      - {fileID: 8459136495035055652, guid: 72c70c8e6443c7446a3bd985e4f2b4ed, type: 3}
+      - {fileID: 4796203104612445594, guid: 285a37f07ee7b494fa6e6f035b1b7e93, type: 3}
+    - faction: red
+      visualTiers:
+      - {fileID: 560078589862119160, guid: 934016b78a629a448914e9da337a6929, type: 3}
+      - {fileID: 9130669610360844414, guid: 5c32f164fbf44bc4481c504c4df1dbb2, type: 3}
+      - {fileID: 3474278352619166956, guid: 1a4cb8bae4036ee42911450bac23b2a3, type: 3}
+      - {fileID: 770490889447908335, guid: 8c8b0ddae3ebc224aadd9200577c5257, type: 3}
+      - {fileID: 7179433565152174037, guid: 2e6a5ea4eb597c04c94ce46c341737b0, type: 3}
+    - faction: yellow
+      visualTiers:
+      - {fileID: 4998538737238013228, guid: e6329d6aec599c5488c5050f127fbe78, type: 3}
+      - {fileID: 4985040200067917152, guid: 143bf49236f85ac48bbab0056b2be729, type: 3}
+      - {fileID: 5770353492084887434, guid: bdcb7c886ad570f49b81efa602dc975c, type: 3}
+      - {fileID: 6749965352554871124, guid: ef9f48ee8ee2b824485b40a776f6bd33, type: 3}
+      - {fileID: 6847400040063760964, guid: 78acb7edb86705b42a95182d3e9de290, type: 3}
+  - buildingType: LIBRARY
+    factions:
+    - faction: blue
+      visualTiers:
+      - {fileID: 8893630266555789868, guid: d22cb75cde644864a8c889b015185349, type: 3}
+      - {fileID: 5425503131951340806, guid: 6b552ec7e6538c641abe8369e9617165, type: 3}
+      - {fileID: 5422249802980966677, guid: 7534b2c01f3610743a9e32d406bc27b2, type: 3}
+      - {fileID: 7283136022602528679, guid: b4b57cbfc9aaeca4783374a47b64b9fb, type: 3}
+      - {fileID: 3941543929678645705, guid: bce7a715bcbae1a4daecf5974e54f2e8, type: 3}
+    - faction: green
+      visualTiers:
+      - {fileID: 8381093291754425698, guid: 773c2028355e661488e69a8838c36679, type: 3}
+      - {fileID: 2229294282427666002, guid: d2c0533a794a60149957681b133592e9, type: 3}
+      - {fileID: 399725665878249832, guid: 933bf63a6ae582449a75fb1efdb6bf7a, type: 3}
+      - {fileID: 304700913649750282, guid: 554c58c983b588b40a0fca54ddc97787, type: 3}
+      - {fileID: 6189278688246144197, guid: 1c66e6e81c06aab438a11f99201ae97b, type: 3}
+    - faction: red
+      visualTiers:
+      - {fileID: 6074634468373889631, guid: 16679e4fd62d3bb49a0e9e1c345d88eb, type: 3}
+      - {fileID: 5345163354373964311, guid: fefd8d8e9ceca76458bbceeae776b2db, type: 3}
+      - {fileID: 1377463007702143302, guid: d86f5ace490ce5641a550a0f1070a11b, type: 3}
+      - {fileID: 2263691223548946769, guid: 3557f604c4f0fed4794e871419fe3dd5, type: 3}
+      - {fileID: 439330675428801421, guid: 71768fb17efdb4c418bf1d726227644d, type: 3}
+    - faction: yellow
+      visualTiers:
+      - {fileID: 5373842927936537314, guid: 9488b3ec51f254b4eacbe85a7fe9f8e9, type: 3}
+      - {fileID: 1403002170510739673, guid: fe7e11e331d00314ea274158280d7aa5, type: 3}
+      - {fileID: 4091114288398691590, guid: 1a05f29017f2b804e9dad37e0b7a29e1, type: 3}
+      - {fileID: 8140885513766376526, guid: 02c87b28161f19e4980f3f978c73f8df, type: 3}
+      - {fileID: 3484658830926301447, guid: 13f92085225eab24f915cce8507c3985, type: 3}
+  - buildingType: STORAGE
+    factions:
+    - faction: blue
+      visualTiers:
+      - {fileID: 3422365402956594295, guid: d2ed2119dd88c0f46a9180df3f484d0e, type: 3}
+      - {fileID: 5330679924170512874, guid: b287f5302e36cc7428e9fab0ecb95e79, type: 3}
+      - {fileID: 2667423609077369571, guid: 05ee6c67cd4b00d47aecd925dbe4d361, type: 3}
+      - {fileID: 7741750691649262001, guid: 0d2cfa30bffd0d24aa172b4e00e47cb9, type: 3}
+      - {fileID: 2698020025316497714, guid: 778620a9fa3c0c64f9687c5ce518840c, type: 3}
+    - faction: green
+      visualTiers:
+      - {fileID: 3853604780710778141, guid: 2d50a642575ac94409144a7495e1e866, type: 3}
+      - {fileID: 2944083152645438006, guid: d80ee8dd80ebf9c48a81ff3fc7db8f3b, type: 3}
+      - {fileID: 2544662036768804203, guid: f28fea4c85cc62b429d63fb180339a4b, type: 3}
+      - {fileID: 7104265180673466631, guid: 9fdb046ec2674f748a18c49b3d10a288, type: 3}
+      - {fileID: 8585086022392829323, guid: a31c4bf5e5a3da54f900539190cafbf6, type: 3}
+    - faction: red
+      visualTiers:
+      - {fileID: 1047527844038476763, guid: 0ffb0005b6268f3438adea60d0020489, type: 3}
+      - {fileID: 5059948920729650419, guid: 9fac37041c97e8f488eafdab111b8b3c, type: 3}
+      - {fileID: 3644045773776296628, guid: 3ae51334e70f079438fc5b526fb5121a, type: 3}
+      - {fileID: 6757861905690495554, guid: 63f8fee7f2f9c1544a611fef32fc9d28, type: 3}
+      - {fileID: 895720761479592047, guid: 73f8ff0086e7c6c4482adfd70b6d694c, type: 3}
+    - faction: yellow
+      visualTiers:
+      - {fileID: 7074445127917937833, guid: a2ea54cda28a5444f8ebcab17467cd1f, type: 3}
+      - {fileID: 9040188269249796230, guid: 461b15261fa50274d9f3e924c366ff6e, type: 3}
+      - {fileID: 1545230777792337763, guid: d6346cdbda4abc545a7d0f47d5edeb65, type: 3}
+      - {fileID: 8120529396344482033, guid: a4c8fcb55f981f64794297d1cd7582b6, type: 3}
+      - {fileID: 6202283159744274155, guid: 591486559f9e75d449380992dd6875e6, type: 3}
+  - buildingType: LUMBER_MILL
+    factions:
+    - faction: blue
+      visualTiers:
+      - {fileID: 7583139420664923931, guid: efae38f58a28bbb4cb76b4f6727e0d55, type: 3}
+      - {fileID: 4306048468672226719, guid: a3496013eaa07b341bd978acb88479c8, type: 3}
+      - {fileID: 3611933611744718436, guid: 2dea6dd2fd6f8ce48aa4b043a16d2b25, type: 3}
+      - {fileID: 5974212970607454285, guid: 568b3db44dc42aa4d818141622e98aac, type: 3}
+      - {fileID: 8169973397151685697, guid: c5235e076019a8f47af9a3dff67cd02a, type: 3}
+    - faction: green
+      visualTiers:
+      - {fileID: 6062513718163700554, guid: 86b0b394bb7298b47b0397b44dc600e5, type: 3}
+      - {fileID: 7893682666769287322, guid: ad84141c147b91b4eb8b7744812ff9cd, type: 3}
+      - {fileID: 1312082583214861188, guid: 5d97dc7ba0aa17c43b8c1ff42116665f, type: 3}
+      - {fileID: 6420034482369734867, guid: 884a38e6b3a4985418e9f8248d003135, type: 3}
+      - {fileID: 6531604896277267606, guid: 3d046fb7e7339b542a7e49837a41951a, type: 3}
+    - faction: red
+      visualTiers:
+      - {fileID: 6920828855394106541, guid: 117aed0058e330a4e8ac488a1a992e31, type: 3}
+      - {fileID: 1943222125301988149, guid: a1fd12941dc94e84db92dd9b8110eb85, type: 3}
+      - {fileID: 2818710711356570699, guid: a4d213b908abcb94eb23d612f7991d80, type: 3}
+      - {fileID: 6796871532627252529, guid: 2372126bf78f3d14a93998ab7064dfc8, type: 3}
+      - {fileID: 8560676842970327588, guid: 06a57c5735270bd4494b99d4b2f7af86, type: 3}
+    - faction: yellow
+      visualTiers:
+      - {fileID: 4472136474098270961, guid: e10f1b24d0ea7a546961e37b888946d9, type: 3}
+      - {fileID: 52331703974214114, guid: a91f8b5bda6b77945b62be72f6f9c023, type: 3}
+      - {fileID: 2486516219003805596, guid: f4164b34bbcaf9b4eab954a412d70910, type: 3}
+      - {fileID: 3355589921778537609, guid: dfd6933f4fc6f5d4899fdc87efc122da, type: 3}
+      - {fileID: 5754929319288702159, guid: 7c33047b7bbff8b4b902248ebc1f4c86, type: 3}
+  - buildingType: MARKET
+    factions:
+    - faction: blue
+      visualTiers:
+      - {fileID: 8464317416492596654, guid: 6dd1099285644f443915740f22f8e7d2, type: 3}
+      - {fileID: 5870362174501511116, guid: cb0e40ee4fb7e1240b0ae7d32668317f, type: 3}
+      - {fileID: 7639985526320665952, guid: 680bf31dce4f62b42af0551741430a1c, type: 3}
+      - {fileID: 1508522226928600668, guid: 3fa7a01e20ba37547b9fab8ae6147301, type: 3}
+      - {fileID: 1234792405025362124, guid: e94d8795e2602e54387864ad46b8d369, type: 3}
+    - faction: green
+      visualTiers:
+      - {fileID: 3074989812370051555, guid: 413152c41021c334389e4c8b19adebd4, type: 3}
+      - {fileID: 2302860416648187552, guid: 340d413e5db1f0d4a8575d62d1b92a21, type: 3}
+      - {fileID: 6239072024051757120, guid: 34d0770da0125364b9787fbee2041cd4, type: 3}
+      - {fileID: 1131818276787988680, guid: a67befee8d160a84193d304535a80e44, type: 3}
+      - {fileID: 7518142023296680345, guid: 2f571aa09ee198e4d91422ae9aa9cfe9, type: 3}
+    - faction: red
+      visualTiers:
+      - {fileID: 4290852141839496232, guid: 4567dddd6ef247643a4035ed9b5d489d, type: 3}
+      - {fileID: 1111232454627518209, guid: 6524ef76418af70418befc83a07ce5e3, type: 3}
+      - {fileID: 516176242253357576, guid: 8447fc648e6ac43418088d00cfccd181, type: 3}
+      - {fileID: 351999882802197378, guid: 5cbe059cc794fab4f9f80a7a5a3cf769, type: 3}
+      - {fileID: 2047760459469362051, guid: 9da85610d5d69454e80572444ef471ad, type: 3}
+    - faction: yellow
+      visualTiers:
+      - {fileID: 5563532004862162989, guid: b119d4b5f48c7854a9a92d951e2b1810, type: 3}
+      - {fileID: 4799864663649028042, guid: 47934270df542e346bcd03b45fc56164, type: 3}
+      - {fileID: 5686468621563033000, guid: 63ef7a4c45d4864469aea4d34676713b, type: 3}
+      - {fileID: 7835788809029678995, guid: 7a901b3e9bba0564dbfb07236dba1a43, type: 3}
+      - {fileID: 5841372594306260086, guid: d8223b6c0c9fb8c43a16500b40a58641, type: 3}
+  - buildingType: TOWER
+    factions:
+    - faction: blue
+      visualTiers:
+      - {fileID: 2725691711165832779, guid: 585088cba6b34dd45bd976a7b1ac8f9b, type: 3}
+      - {fileID: 4281743892265635175, guid: f76fd1e05e63d7740bc887926403bf55, type: 3}
+      - {fileID: 9008420152119156155, guid: 3766efef78fdae84c96381f7312d7dad, type: 3}
+      - {fileID: 3636741088093488146, guid: 3430c793d2fc8f34ca00b5c16c1f0453, type: 3}
+      - {fileID: 2210930548966025391, guid: 363b6953683675f489e0f9dd36e90045, type: 3}
+    - faction: green
+      visualTiers:
+      - {fileID: 3635322081178555935, guid: 1d9243109b78af644b3548ae313982bf, type: 3}
+      - {fileID: 1728533270135457697, guid: 2bf2a4b61a157ac4a9a661a929125e74, type: 3}
+      - {fileID: 7463208958982890774, guid: e32b5abe92bd22a4fb39e1a9d5f45a89, type: 3}
+      - {fileID: 7303816394648439814, guid: aa5ccc22168aa0146933a6473392392a, type: 3}
+      - {fileID: 6911589890593266714, guid: 616ae959da35458408d8fa846a4e82d2, type: 3}
+    - faction: red
+      visualTiers:
+      - {fileID: 1852269135410685340, guid: ea2316bf85167974d90bcce4c2e27d56, type: 3}
+      - {fileID: 6124611629580586567, guid: 51a07b1e7cab64842a45306ad84f79bb, type: 3}
+      - {fileID: 4449339784532004094, guid: 6e6f0e7b035394144ac822a331111860, type: 3}
+      - {fileID: 1655228177174025357, guid: 4e43f3cdbcc840a4e92d575c4094c563, type: 3}
+      - {fileID: 1127945915799399142, guid: 600060afd83dd4a46a4f9ebbb5f47030, type: 3}
+    - faction: yellow
+      visualTiers:
+      - {fileID: 3187700381634793245, guid: 4eef60acd0ff9f04293ac4e09bb9518e, type: 3}
+      - {fileID: 5562868407652868950, guid: 3a4ff39a6109bbd48842f9a00f137e6b, type: 3}
+      - {fileID: 4951142922850309536, guid: cd5126b58f8d1cf4986b8892127ccab8, type: 3}
+      - {fileID: 7485558958947011761, guid: 646bdcf7d921bcb44ba49e1a0860162d, type: 3}
+      - {fileID: 2967253779951790951, guid: 3f2ddc63958ddc34daa942f028e96f3f, type: 3}
+  - buildingType: WORLD_MAP_CASTLE
+    factions:
+    - faction: blue
+      visualTiers:
+      - {fileID: 5021133368675166360, guid: feecbeae096741d4b808e6bb5cf2d3a3, type: 3}
+      - {fileID: 5021133368675166360, guid: feecbeae096741d4b808e6bb5cf2d3a3, type: 3}
+      - {fileID: 5021133368675166360, guid: feecbeae096741d4b808e6bb5cf2d3a3, type: 3}
+      - {fileID: 5021133368675166360, guid: feecbeae096741d4b808e6bb5cf2d3a3, type: 3}
+      - {fileID: 5021133368675166360, guid: feecbeae096741d4b808e6bb5cf2d3a3, type: 3}
+    - faction: green
+      visualTiers:
+      - {fileID: 4561873346883141632, guid: a25511b50bc0c304c9499569ee087df2, type: 3}
+      - {fileID: 4561873346883141632, guid: a25511b50bc0c304c9499569ee087df2, type: 3}
+      - {fileID: 4561873346883141632, guid: a25511b50bc0c304c9499569ee087df2, type: 3}
+      - {fileID: 4561873346883141632, guid: a25511b50bc0c304c9499569ee087df2, type: 3}
+      - {fileID: 4561873346883141632, guid: a25511b50bc0c304c9499569ee087df2, type: 3}
+    - faction: red
+      visualTiers:
+      - {fileID: -9059806686757884152, guid: 89f64f51f887f644ba1ecea2789a9f44, type: 3}
+      - {fileID: -9059806686757884152, guid: 89f64f51f887f644ba1ecea2789a9f44, type: 3}
+      - {fileID: -9059806686757884152, guid: 89f64f51f887f644ba1ecea2789a9f44, type: 3}
+      - {fileID: -9059806686757884152, guid: 89f64f51f887f644ba1ecea2789a9f44, type: 3}
+      - {fileID: -9059806686757884152, guid: 89f64f51f887f644ba1ecea2789a9f44, type: 3}
+    - faction: yellow
+      visualTiers:
+      - {fileID: 4367851501749967953, guid: 0b4b54904b6058d488ddb04eae2304ef, type: 3}
+      - {fileID: 4367851501749967953, guid: 0b4b54904b6058d488ddb04eae2304ef, type: 3}
+      - {fileID: 4367851501749967953, guid: 0b4b54904b6058d488ddb04eae2304ef, type: 3}
+      - {fileID: 4367851501749967953, guid: 0b4b54904b6058d488ddb04eae2304ef, type: 3}
+      - {fileID: 4367851501749967953, guid: 0b4b54904b6058d488ddb04eae2304ef, type: 3}

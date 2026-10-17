@@ -1,0 +1,9 @@
+{
+	"name": "Aldea de muestra · Orcos",
+	"race": "ORC",
+	"buildingLevel": 1,
+	"buildingTypes": [
+		"TOWN_HALL", "BARRACKS", "FARM", "QUARRY", "GOLD_MINE", "STABLE",
+		"ALLIANCE_CENTER", "LIBRARY", "STORAGE", "LUMBER_MILL", "MARKET", "TOWER"
+	]
+}

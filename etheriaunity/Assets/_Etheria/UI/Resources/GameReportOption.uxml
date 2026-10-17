@@ -1,0 +1,7 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <ui:Button name="game-report-option" class="communications-option">
+        <ui:Label name="game-report-title" text="Informe" class="communications-option-title" />
+        <ui:Label name="game-report-meta" text="Tipo · fecha" class="communications-option-meta" />
+        <ui:Label name="game-report-summary" text="Resumen" class="communications-option-summary" />
+    </ui:Button>
+</ui:UXML>

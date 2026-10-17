@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://features/village/npcs/village_npc_system.gd" id="1_npcs"]
+
+[node name="Sistema de aldeanos" type="Node3D"]
+script = ExtResource("1_npcs")

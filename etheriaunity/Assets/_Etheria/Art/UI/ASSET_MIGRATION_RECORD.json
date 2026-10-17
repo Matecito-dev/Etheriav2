@@ -1,0 +1,17 @@
+{
+  "sourceRepository": "Etheria monorepo web client",
+  "sourceDirectory": "apps/web/public/assets/units/etheria",
+  "destinationDirectory": "Assets/_Etheria/Art/UI/Resources/Units",
+  "conversion": "Preserved original WebP files in the web project; generated 128x128 PNG derivatives for Unity runtime UI with sharp.",
+  "creator": "Not identified in source metadata",
+  "licenseStatus": "Existing Etheria project assets; no per-file creator/license/attribution record was found beside the source files. Verify provenance before public redistribution.",
+  "items": [
+    { "assetId": "etheria.units.ui.archer.128", "sourcePath": "apps/web/public/assets/units/etheria/archer.webp", "path": "Resources/Units/archer.png", "sha256": "0051a1818fc5c38aae1adbadec5975008f78bde918febc26c66da2f79e66c5a6", "bytes": 5959, "width": 128, "height": 128 },
+    { "assetId": "etheria.units.ui.catapult.128", "sourcePath": "apps/web/public/assets/units/etheria/catapult.webp", "path": "Resources/Units/catapult.png", "sha256": "c21574a83fb73845fe6e38278a5523ff19ed6ae85d8f919213d3db8c0d6dd659", "bytes": 6619, "width": 128, "height": 128 },
+    { "assetId": "etheria.units.ui.cavalry.128", "sourcePath": "apps/web/public/assets/units/etheria/cavalry.webp", "path": "Resources/Units/cavalry.png", "sha256": "54a35e604f50093ce10baa130f9111c1f3a89b7b0b2b71b58030ba3ce3e696b9", "bytes": 6899, "width": 128, "height": 128 },
+    { "assetId": "etheria.units.ui.crossbowman.128", "sourcePath": "apps/web/public/assets/units/etheria/crossbowman.webp", "path": "Resources/Units/crossbowman.png", "sha256": "6f31beef1f2f957879d0f232411372888774faf6da85e4d4791d1e7dbd4fe67f", "bytes": 5660, "width": 128, "height": 128 },
+    { "assetId": "etheria.units.ui.pikeman.128", "sourcePath": "apps/web/public/assets/units/etheria/pikeman.webp", "path": "Resources/Units/pikeman.png", "sha256": "cdb0e41b1a1d8a8410d5c5b735e2317cc1dd59ef03217e14251eeee6504157ef", "bytes": 4418, "width": 128, "height": 128 },
+    { "assetId": "etheria.units.ui.spy.128", "sourcePath": "apps/web/public/assets/units/etheria/spy.webp", "path": "Resources/Units/spy.png", "sha256": "d591422ab3e644fb9166baaacfd170b56f8c2606abb2a952399a8c4302ac4705", "bytes": 6743, "width": 128, "height": 128 },
+    { "assetId": "etheria.units.ui.warrior.128", "sourcePath": "apps/web/public/assets/units/etheria/warrior.webp", "path": "Resources/Units/warrior.png", "sha256": "885dadb74e10eef6394937a8e999d607fe2fa2490803f5719560635924091d7d", "bytes": 3672, "width": 128, "height": 128 }
+  ]
+}

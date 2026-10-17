@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 77dde760066ef2e41be7d5d82887ee54, type: 3}
+  m_Name: Weather_Dust
+  m_EditorClassIdentifier: Etheria.Runtime::Etheria.Runtime.WorldPresentation.EtheriaWeatherPreset
+  weatherType: 6
+  cloudCoverage: 0.5
+  precipitation: 0.7
+  fogDensity: 0.12
+  wetness: 0
+  windSpeed: 1.45
+  ambientTint: {r: 0.91, g: 0.74, b: 0.49, a: 1}
+  rainEmission: 0
+  snowEmission: 0

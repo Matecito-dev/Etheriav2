@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 460f6a956134d92449ce21cf00fea048, type: 3}
+  m_Name: Profession_Residents
+  m_EditorClassIdentifier: Etheria.Runtime::Etheria.Runtime.Features.Village.VillageNpcProfessionProfile
+  professionId: residents
+  displayName: Habitante
+  desiredCount: 3
+  requiredBuildingTypes:
+  - FARM
+  requiresActiveBuildQueue: 0
+  requiresActiveResearchQueue: 0
+  requiresActiveTrainingQueue: 0
+  primaryBuildingType: FARM
+  schedule: {fileID: 11400000, guid: 1480a989f729e5649a833e4b70c0a37c, type: 2}
+  behaviorGraph: {fileID: 0}
+  idleClip: Idle
+  walkingClip: Walking_A
+  walkingSpeed: 1.15
+  seekShelterInBadWeather: 1

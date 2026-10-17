@@ -1,0 +1,204 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-10-10",
+  "licenseRecord": "ATTRIBUTION.md",
+  "sourcePack": "Quaternius FreeModels mirror, Standard CC0 release",
+  "assets": [
+    {
+      "id": "quaternius-stylized-nature-standard:glTF/Bush_Common.gltf",
+      "path": "glTF/Bush_Common.gltf",
+      "sourcePath": "Stylized Nature MegaKit[Standard]/glTF/glTF/Bush_Common.gltf",
+      "format": "GLTF",
+      "sha256": "907bbcb33c284f1dea465319ff5598d0980f7d80c64db7edcf3a216f992ec88f",
+      "dependencies": [
+        {
+          "path": "glTF/Bush_Common.bin",
+          "sha256": "a5e1a773c8ba78fd9c05a8b342131eba4879302a8fddd2c5186cab9ee1ef4966"
+        },
+        {
+          "path": "glTF/Leaves_TwistedTree_C.png",
+          "sha256": "0e459b56b14c0e81b1b7cf3d1e8c6f0bb71790eb6c46bb02a76a922d8df646ea"
+        }
+      ],
+      "author": "Quaternius",
+      "license": "CC0-1.0",
+      "source": "https://quaternius.com/packs/stylizednaturemegakit.html",
+      "kind": "copied unchanged as a curated runtime subset; GLTF geometry and referenced textures retained"
+    },
+    {
+      "id": "quaternius-stylized-nature-standard:glTF/Bush_Common_Flowers.gltf",
+      "path": "glTF/Bush_Common_Flowers.gltf",
+      "sourcePath": "Stylized Nature MegaKit[Standard]/glTF/glTF/Bush_Common_Flowers.gltf",
+      "format": "GLTF",
+      "sha256": "1fed797eb20bf1ea37599c66eb8a32d678f99e91bbbb0c3443f001ca33b0b350",
+      "dependencies": [
+        {
+          "path": "glTF/Bush_Common_Flowers.bin",
+          "sha256": "15f56a013afe0eecaded0eb97fd8f323305af11e1f0f7bb9b68472ec4cdc20d5"
+        },
+        {
+          "path": "glTF/Leaves_NormalTree_C.png",
+          "sha256": "998612bdf0b76a22f5f54d65cd7a457815d2842d89653fa4348a4ebb42933ad3"
+        },
+        {
+          "path": "glTF/Flowers.png",
+          "sha256": "5c531f2329c241c625aafd6cb769de29f33b480ef2a16491c2489f3c68e62a6a"
+        }
+      ],
+      "author": "Quaternius",
+      "license": "CC0-1.0",
+      "source": "https://quaternius.com/packs/stylizednaturemegakit.html",
+      "kind": "copied unchanged as a curated runtime subset; GLTF geometry and referenced textures retained"
+    },
+    {
+      "id": "quaternius-stylized-nature-standard:glTF/CommonTree_1.gltf",
+      "path": "glTF/CommonTree_1.gltf",
+      "sourcePath": "Stylized Nature MegaKit[Standard]/glTF/glTF/CommonTree_1.gltf",
+      "format": "GLTF",
+      "sha256": "917e581203dd6499e683921701b6bb9d994bd6dac089709cc79b743566e7b333",
+      "dependencies": [
+        {
+          "path": "glTF/CommonTree_1.bin",
+          "sha256": "9dd689e84e1aa2f5b08db8def591254d582783c73737af54ba0d89b3e549c3ae"
+        },
+        {
+          "path": "glTF/Bark_NormalTree_Normal.png",
+          "sha256": "852f6155404b8c39e100e41e26970e02a6a5c81b482d3726618dab28e3ad03a2"
+        },
+        {
+          "path": "glTF/Bark_NormalTree.png",
+          "sha256": "f36e94fdd73255347325b998e02a0b2575fdf714b0315bfe5e8ff34bc8e13603"
+        },
+        {
+          "path": "glTF/Leaves_NormalTree_C.png",
+          "sha256": "998612bdf0b76a22f5f54d65cd7a457815d2842d89653fa4348a4ebb42933ad3"
+        }
+      ],
+      "author": "Quaternius",
+      "license": "CC0-1.0",
+      "source": "https://quaternius.com/packs/stylizednaturemegakit.html",
+      "kind": "copied unchanged as a curated runtime subset; GLTF geometry and referenced textures retained"
+    },
+    {
+      "id": "quaternius-stylized-nature-standard:glTF/CommonTree_2.gltf",
+      "path": "glTF/CommonTree_2.gltf",
+      "sourcePath": "Stylized Nature MegaKit[Standard]/glTF/glTF/CommonTree_2.gltf",
+      "format": "GLTF",
+      "sha256": "64efa5c87fbaab74b0e4d39d2dad66935ad6f0ac890df470037cf5ee91a222e2",
+      "dependencies": [
+        {
+          "path": "glTF/CommonTree_2.bin",
+          "sha256": "a273d69de31a675a9d7e3eb3c43f804aef2d1b031692111b9e76eb3b0b686d0c"
+        },
+        {
+          "path": "glTF/Bark_NormalTree_Normal.png",
+          "sha256": "852f6155404b8c39e100e41e26970e02a6a5c81b482d3726618dab28e3ad03a2"
+        },
+        {
+          "path": "glTF/Bark_NormalTree.png",
+          "sha256": "f36e94fdd73255347325b998e02a0b2575fdf714b0315bfe5e8ff34bc8e13603"
+        },
+        {
+          "path": "glTF/Leaves_NormalTree_C.png",
+          "sha256": "998612bdf0b76a22f5f54d65cd7a457815d2842d89653fa4348a4ebb42933ad3"
+        }
+      ],
+      "author": "Quaternius",
+      "license": "CC0-1.0",
+      "source": "https://quaternius.com/packs/stylizednaturemegakit.html",
+      "kind": "copied unchanged as a curated runtime subset; GLTF geometry and referenced textures retained"
+    },
+    {
+      "id": "quaternius-stylized-nature-standard:glTF/CommonTree_3.gltf",
+      "path": "glTF/CommonTree_3.gltf",
+      "sourcePath": "Stylized Nature MegaKit[Standard]/glTF/glTF/CommonTree_3.gltf",
+      "format": "GLTF",
+      "sha256": "48002e286c353799916ad64fc513929946cce4bcb4f3cce280017976115a5731",
+      "dependencies": [
+        {
+          "path": "glTF/CommonTree_3.bin",
+          "sha256": "24541f46fd9553e2389aba15575f2697009226e82118ed76868284114fd12b49"
+        },
+        {
+          "path": "glTF/Bark_NormalTree_Normal.png",
+          "sha256": "852f6155404b8c39e100e41e26970e02a6a5c81b482d3726618dab28e3ad03a2"
+        },
+        {
+          "path": "glTF/Bark_NormalTree.png",
+          "sha256": "f36e94fdd73255347325b998e02a0b2575fdf714b0315bfe5e8ff34bc8e13603"
+        },
+        {
+          "path": "glTF/Leaves_NormalTree_C.png",
+          "sha256": "998612bdf0b76a22f5f54d65cd7a457815d2842d89653fa4348a4ebb42933ad3"
+        }
+      ],
+      "author": "Quaternius",
+      "license": "CC0-1.0",
+      "source": "https://quaternius.com/packs/stylizednaturemegakit.html",
+      "kind": "copied unchanged as a curated runtime subset; GLTF geometry and referenced textures retained"
+    },
+    {
+      "id": "quaternius-stylized-nature-standard:glTF/Grass_Common_Tall.gltf",
+      "path": "glTF/Grass_Common_Tall.gltf",
+      "sourcePath": "Stylized Nature MegaKit[Standard]/glTF/glTF/Grass_Common_Tall.gltf",
+      "format": "GLTF",
+      "sha256": "4d0798e45fce1040e7308a630d80dd915420520f8e59f91cb67ed806afc33f4f",
+      "dependencies": [
+        {
+          "path": "glTF/Grass_Common_Tall.bin",
+          "sha256": "d7422b9360dd644f4095ac77a00dfa5d1f1078af71ebf18865a28ef031651379"
+        },
+        {
+          "path": "glTF/Grass.png",
+          "sha256": "5d69048193b246a73c996b892607fb36c75d0c60afcb2dab8aa12de3c0b2d9bd"
+        }
+      ],
+      "author": "Quaternius",
+      "license": "CC0-1.0",
+      "source": "https://quaternius.com/packs/stylizednaturemegakit.html",
+      "kind": "copied unchanged as a curated runtime subset; GLTF geometry and referenced textures retained"
+    },
+    {
+      "id": "quaternius-stylized-nature-standard:glTF/Rock_Medium_1.gltf",
+      "path": "glTF/Rock_Medium_1.gltf",
+      "sourcePath": "Stylized Nature MegaKit[Standard]/glTF/glTF/Rock_Medium_1.gltf",
+      "format": "GLTF",
+      "sha256": "f43c132ba2dc53a4e71eec9c91673357103d353e02c218c0bcf778d805798d60",
+      "dependencies": [
+        {
+          "path": "glTF/Rock_Medium_1.bin",
+          "sha256": "ea79527d4c2b3bdb7a28bf589bf0c1fd96d192a4d0738636753911dd58681e99"
+        },
+        {
+          "path": "glTF/Rocks_Diffuse.png",
+          "sha256": "b813696df6081f469a127092eb0ce45cc39d56f3ccc0699152bfcd3804810b48"
+        }
+      ],
+      "author": "Quaternius",
+      "license": "CC0-1.0",
+      "source": "https://quaternius.com/packs/stylizednaturemegakit.html",
+      "kind": "copied unchanged as a curated runtime subset; GLTF geometry and referenced textures retained"
+    },
+    {
+      "id": "quaternius-stylized-nature-standard:glTF/Rock_Medium_2.gltf",
+      "path": "glTF/Rock_Medium_2.gltf",
+      "sourcePath": "Stylized Nature MegaKit[Standard]/glTF/glTF/Rock_Medium_2.gltf",
+      "format": "GLTF",
+      "sha256": "d692cd6352ac5b1606968ba98e2794ce1c639e17af43dc6119d0d512313d6d51",
+      "dependencies": [
+        {
+          "path": "glTF/Rock_Medium_2.bin",
+          "sha256": "76b60bf8349f71abdb0ed462b3223d93c2dcabdfb5754bc132e18b021cc6c805"
+        },
+        {
+          "path": "glTF/Rocks_Diffuse.png",
+          "sha256": "b813696df6081f469a127092eb0ce45cc39d56f3ccc0699152bfcd3804810b48"
+        }
+      ],
+      "author": "Quaternius",
+      "license": "CC0-1.0",
+      "source": "https://quaternius.com/packs/stylizednaturemegakit.html",
+      "kind": "copied unchanged as a curated runtime subset; GLTF geometry and referenced textures retained"
+    }
+  ]
+}

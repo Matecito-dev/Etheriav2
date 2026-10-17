@@ -1,0 +1,22 @@
+{
+  "name": "Etheria.Runtime",
+  "rootNamespace": "Etheria.Runtime",
+  "references": [
+    "Unity.InputSystem",
+    "Unity.Mathematics",
+    "Unity.AI.Navigation",
+    "Unity.Behavior",
+    "Unity.RenderPipelines.Core.Runtime",
+    "Unity.RenderPipelines.Universal.Runtime",
+    "Unity.Splines"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

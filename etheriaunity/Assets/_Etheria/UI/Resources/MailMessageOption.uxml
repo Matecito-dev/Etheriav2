@@ -1,0 +1,7 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <ui:Button name="mail-message-option" class="communications-option">
+        <ui:Label name="mail-option-title" text="Asunto" class="communications-option-title" />
+        <ui:Label name="mail-option-meta" text="De jugador · fecha" class="communications-option-meta" />
+        <ui:Label name="mail-option-summary" text="Vista previa del mensaje" class="communications-option-summary" />
+    </ui:Button>
+</ui:UXML>

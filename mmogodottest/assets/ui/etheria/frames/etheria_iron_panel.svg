@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96">
+  <defs>
+    <linearGradient id="iron" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#22282a"/>
+      <stop offset="0.22" stop-color="#131a1d"/>
+      <stop offset="0.78" stop-color="#0d1417"/>
+      <stop offset="1" stop-color="#1a2021"/>
+    </linearGradient>
+    <linearGradient id="brass" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f0cf83"/>
+      <stop offset="0.18" stop-color="#9a7743"/>
+      <stop offset="0.5" stop-color="#d0ad68"/>
+      <stop offset="0.84" stop-color="#745532"/>
+      <stop offset="1" stop-color="#b28d53"/>
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="92" height="92" rx="11" fill="url(#iron)" stroke="#080d0f" stroke-width="3"/>
+  <rect x="4.5" y="4.5" width="87" height="87" rx="9" fill="none" stroke="url(#brass)" stroke-width="2"/>
+  <rect x="9" y="9" width="78" height="78" rx="6" fill="none" stroke="#6b5738" stroke-opacity="0.68" stroke-width="1"/>
+  <path d="M17 5 H34 M62 5 H79 M17 91 H34 M62 91 H79" fill="none" stroke="#e0bd78" stroke-opacity="0.72" stroke-width="1"/>
+  <path d="M6 19 Q15 19 15 9 M90 19 Q81 19 81 9 M6 77 Q15 77 15 87 M90 77 Q81 77 81 87" fill="none" stroke="#d2ae68" stroke-opacity="0.84" stroke-width="1.4"/>
+  <path d="M11 16 L15 12 L19 16 M77 16 L81 12 L85 16 M11 80 L15 84 L19 80 M77 80 L81 84 L85 80" fill="none" stroke="#a98954" stroke-width="1"/>
+  <circle cx="8" cy="8" r="1.5" fill="#f1d28b"/><circle cx="88" cy="8" r="1.5" fill="#f1d28b"/>
+  <circle cx="8" cy="88" r="1.5" fill="#f1d28b"/><circle cx="88" cy="88" r="1.5" fill="#f1d28b"/>
+</svg>

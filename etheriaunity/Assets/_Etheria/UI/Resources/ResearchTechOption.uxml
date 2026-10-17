@@ -1,0 +1,11 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <ui:Button name="research-tech-option" class="research-tech-option">
+        <ui:VisualElement class="research-tech-icon-shell">
+            <ui:Label text="✦" class="research-tech-symbol" />
+        </ui:VisualElement>
+        <ui:VisualElement class="research-tech-copy">
+            <ui:Label name="research-tech-name" text="Tecnología" class="research-tech-name" />
+            <ui:Label name="research-tech-state" text="Estado" class="research-tech-state" />
+        </ui:VisualElement>
+    </ui:Button>
+</ui:UXML>

@@ -1,0 +1,7 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://shared/ui/components/etheria_button.gd" id="1_button"]
+
+[node name="Botón Etheria" type="Button"]
+custom_minimum_size = Vector2(0, 38)
+script = ExtResource("1_button")

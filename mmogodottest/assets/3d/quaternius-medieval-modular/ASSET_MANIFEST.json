@@ -1,0 +1,573 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-10-10",
+  "licenseRecord": "ATTRIBUTION.md",
+  "sourcePack": "Quaternius FreeModels mirror, Standard CC0 release",
+  "assets": [
+    {
+      "id": "quaternius-medieval-village-standard:glTF/Floor_Brick.gltf",
+      "path": "glTF/Floor_Brick.gltf",
+      "sourcePath": "Medieval Village MegaKit[Standard]/glTF/glTF/Floor_Brick.gltf",
+      "format": "GLTF",
+      "sha256": "d245a857d85a78f6ace987b01959f2cdecbf8131ab5f810f0bc16b8e40337e88",
+      "dependencies": [
+        {
+          "path": "glTF/Floor_Brick.bin",
+          "sha256": "2205075c87d65d157c735206450b45183dfc24f8185e2e5db706974ac2b5567e"
+        },
+        {
+          "path": "glTF/T_Brick_Normal.png",
+          "sha256": "6349f1fb3eed9985e6f969c1de04b9e92490020a12ba19a44b96ea808fb27c1a"
+        },
+        {
+          "path": "glTF/T_Brick_BaseColor.png",
+          "sha256": "5515f57e61767838f53f4b9e25aa83b1382ad345ff6b446482718b5140c33813"
+        },
+        {
+          "path": "glTF/T_Brick_Roughness.png",
+          "sha256": "981e7a4f8e3119749b2fb3d557e3d0ba0551e75a39b467cff0a3a948a9392716"
+        }
+      ],
+      "author": "Quaternius",
+      "license": "CC0-1.0",
+      "source": "https://quaternius.com/packs/medievalvillagemegakit.html",
+      "kind": "copied unchanged as a curated runtime subset; GLTF geometry and referenced textures retained"
+    },
+    {
+      "id": "quaternius-medieval-village-standard:glTF/Floor_RedBrick.gltf",
+      "path": "glTF/Floor_RedBrick.gltf",
+      "sourcePath": "Medieval Village MegaKit[Standard]/glTF/glTF/Floor_RedBrick.gltf",
+      "format": "GLTF",
+      "sha256": "148942102abbcc096055fd36baf85d2ff61cae8f0a45fea937461f4626b26041",
+      "dependencies": [
+        {
+          "path": "glTF/Floor_RedBrick.bin",
+          "sha256": "2205075c87d65d157c735206450b45183dfc24f8185e2e5db706974ac2b5567e"
+        },
+        {
+          "path": "glTF/T_Brick_Normal.png",
+          "sha256": "6349f1fb3eed9985e6f969c1de04b9e92490020a12ba19a44b96ea808fb27c1a"
+        },
+        {
+          "path": "glTF/T_RedBrick_BaseColor.png",
+          "sha256": "44c6303a8b9cef8988f02d92d7309482082412ebf0a2e2f99a50a642dcb3b8f9"
+        },
+        {
+          "path": "glTF/T_Brick_Roughness.png",
+          "sha256": "981e7a4f8e3119749b2fb3d557e3d0ba0551e75a39b467cff0a3a948a9392716"
+        }
+      ],
+      "author": "Quaternius",
+      "license": "CC0-1.0",
+      "source": "https://quaternius.com/packs/medievalvillagemegakit.html",
+      "kind": "copied unchanged as a curated runtime subset; GLTF geometry and referenced textures retained"
+    },
+    {
+      "id": "quaternius-medieval-village-standard:glTF/Floor_UnevenBrick.gltf",
+      "path": "glTF/Floor_UnevenBrick.gltf",
+      "sourcePath": "Medieval Village MegaKit[Standard]/glTF/glTF/Floor_UnevenBrick.gltf",
+      "format": "GLTF",
+      "sha256": "597a013bab65e818185d6d172138abe6a65f1b6cf978685c5d9437f1c473b710",
+      "dependencies": [
+        {
+          "path": "glTF/Floor_UnevenBrick.bin",
+          "sha256": "2205075c87d65d157c735206450b45183dfc24f8185e2e5db706974ac2b5567e"
+        },
+        {
+          "path": "glTF/T_UnevenBrick_Normal.png",
+          "sha256": "bbf623cc35720d67a02079b20b9a6d9641c3686952b288cda97dec41e4b8acad"
+        },
+        {
+          "path": "glTF/T_UnevenBrick_BaseColor.png",
+          "sha256": "ee0f096df6110e943cd9739680b61bc0ffd6fe00db752c5c3797941057a95ebc"
+        },
+        {
+          "path": "glTF/T_UnevenBrick_Roughness.png",
+          "sha256": "da170cb92ac5479b93ca0c0002b783f1186a146e6e3124891ce7bfe6e1a8a942"
+        }
+      ],
+      "author": "Quaternius",
+      "license": "CC0-1.0",
+      "source": "https://quaternius.com/packs/medievalvillagemegakit.html",
+      "kind": "copied unchanged as a curated runtime subset; GLTF geometry and referenced textures retained"
+    },
+    {
+      "id": "quaternius-medieval-village-standard:glTF/Floor_WoodDark.gltf",
+      "path": "glTF/Floor_WoodDark.gltf",
+      "sourcePath": "Medieval Village MegaKit[Standard]/glTF/glTF/Floor_WoodDark.gltf",
+      "format": "GLTF",
+      "sha256": "ae093eea287b027322e70714d9a6b67ebe9e0be2d268c9118f8c166a460ec77a",
+      "dependencies": [
+        {
+          "path": "glTF/Floor_WoodDark.bin",
+          "sha256": "cb43341c0969b62d82c11e2759caec854ea97ecba3bcb505d3300d57ebba7b81"
+        },
+        {
+          "path": "glTF/T_WoodTrim_Normal.png",
+          "sha256": "5847623e4ed6c206e59f32d1718ee75dcb2b49a1d55ede7ef70a254739caf4a8"
+        },
+        {
+          "path": "glTF/T_WoodTrim_BaseColor.png",
+          "sha256": "a59f410b07a9bc5f0664df3ba7a2c1e37acffc7979795911f3fc8730ab60e33e"
+        },
+        {
+          "path": "glTF/T_WoodTrim_Roughness.png",
+          "sha256": "e888464fd4199d458d8cf39e00fa07d56f8a0bcb658aa03b4a7c95d466ceefa3"
+        }
+      ],
+      "author": "Quaternius",
+      "license": "CC0-1.0",
+      "source": "https://quaternius.com/packs/medievalvillagemegakit.html",
+      "kind": "copied unchanged as a curated runtime subset; GLTF geometry and referenced textures retained"
+    },
+    {
+      "id": "quaternius-medieval-village-standard:glTF/Roof_RoundTiles_4x4.gltf",
+      "path": "glTF/Roof_RoundTiles_4x4.gltf",
+      "sourcePath": "Medieval Village MegaKit[Standard]/glTF/glTF/Roof_RoundTiles_4x4.gltf",
+      "format": "GLTF",
+      "sha256": "d7214d1e2cf57a7279e26970511d5c297af936c81940eeecd1e777ab27b0bced",
+      "dependencies": [
+        {
+          "path": "glTF/Roof_RoundTiles_4x4.bin",
+          "sha256": "414067398f08e15e7c5c2c56b648770d3d49427489f073b0078ffde81673af67"
+        },
+        {
+          "path": "glTF/T_WoodTrim_Normal.png",
+          "sha256": "5847623e4ed6c206e59f32d1718ee75dcb2b49a1d55ede7ef70a254739caf4a8"
+        },
+        {
+          "path": "glTF/T_WoodTrim_BaseColor.png",
+          "sha256": "a59f410b07a9bc5f0664df3ba7a2c1e37acffc7979795911f3fc8730ab60e33e"
+        },
+        {
+          "path": "glTF/T_WoodTrim_Roughness.png",
+          "sha256": "e888464fd4199d458d8cf39e00fa07d56f8a0bcb658aa03b4a7c95d466ceefa3"
+        },
+        {
+          "path": "glTF/T_RoundTiles_Normal.png",
+          "sha256": "e8cf202fbc1ec36c3f5389a25ab9c99f015d49ae0ca963d0404614c3e1e8f687"
+        },
+        {
+          "path": "glTF/T_RoundTiles_BaseColor.png",
+          "sha256": "acf388ebd1a97346e1e5b59091cfc609ed15b4f70b83a626089f12a82a2d9997"
+        },
+        {
+          "path": "glTF/T_RoundTiles_Roughness.png",
+          "sha256": "02c5cdbb6768de6ac674a343265c020c5bd6ef70fd7ba555d9b9dc7445179366"
+        }
+      ],
+      "author": "Quaternius",
+      "license": "CC0-1.0",
+      "source": "https://quaternius.com/packs/medievalvillagemegakit.html",
+      "kind": "copied unchanged as a curated runtime subset; GLTF geometry and referenced textures retained"
+    },
+    {
+      "id": "quaternius-medieval-village-standard:glTF/Roof_RoundTiles_6x6.gltf",
+      "path": "glTF/Roof_RoundTiles_6x6.gltf",
+      "sourcePath": "Medieval Village MegaKit[Standard]/glTF/glTF/Roof_RoundTiles_6x6.gltf",
+      "format": "GLTF",
+      "sha256": "2b50f352ca587d42c662154528c1144f792bbe967aa13ec09361e8d952d96f01",
+      "dependencies": [
+        {
+          "path": "glTF/Roof_RoundTiles_6x6.bin",
+          "sha256": "12296c0a8e161c76e910a2d8b39d2a31f5e27d106b3bb14e2c93b8322e000ff0"
+        },
+        {
+          "path": "glTF/T_WoodTrim_Normal.png",
+          "sha256": "5847623e4ed6c206e59f32d1718ee75dcb2b49a1d55ede7ef70a254739caf4a8"
+        },
+        {
+          "path": "glTF/T_WoodTrim_BaseColor.png",
+          "sha256": "a59f410b07a9bc5f0664df3ba7a2c1e37acffc7979795911f3fc8730ab60e33e"
+        },
+        {
+          "path": "glTF/T_WoodTrim_Roughness.png",
+          "sha256": "e888464fd4199d458d8cf39e00fa07d56f8a0bcb658aa03b4a7c95d466ceefa3"
+        },
+        {
+          "path": "glTF/T_RoundTiles_Normal.png",
+          "sha256": "e8cf202fbc1ec36c3f5389a25ab9c99f015d49ae0ca963d0404614c3e1e8f687"
+        },
+        {
+          "path": "glTF/T_RoundTiles_BaseColor.png",
+          "sha256": "acf388ebd1a97346e1e5b59091cfc609ed15b4f70b83a626089f12a82a2d9997"
+        },
+        {
+          "path": "glTF/T_RoundTiles_Roughness.png",
+          "sha256": "02c5cdbb6768de6ac674a343265c020c5bd6ef70fd7ba555d9b9dc7445179366"
+        }
+      ],
+      "author": "Quaternius",
+      "license": "CC0-1.0",
+      "source": "https://quaternius.com/packs/medievalvillagemegakit.html",
+      "kind": "copied unchanged as a curated runtime subset; GLTF geometry and referenced textures retained"
+    },
+    {
+      "id": "quaternius-medieval-village-standard:glTF/Roof_Tower_RoundTiles.gltf",
+      "path": "glTF/Roof_Tower_RoundTiles.gltf",
+      "sourcePath": "Medieval Village MegaKit[Standard]/glTF/glTF/Roof_Tower_RoundTiles.gltf",
+      "format": "GLTF",
+      "sha256": "e944b541b05a75339bcad54006985194f6245551a35f5385621db246eda76bcb",
+      "dependencies": [
+        {
+          "path": "glTF/Roof_Tower_RoundTiles.bin",
+          "sha256": "9b476b9ce73bb9fe17813f03316a674402a4cf9f91589cc2fbacdf2188cfbfef"
+        },
+        {
+          "path": "glTF/T_WoodTrim_Normal.png",
+          "sha256": "5847623e4ed6c206e59f32d1718ee75dcb2b49a1d55ede7ef70a254739caf4a8"
+        },
+        {
+          "path": "glTF/T_WoodTrim_BaseColor.png",
+          "sha256": "a59f410b07a9bc5f0664df3ba7a2c1e37acffc7979795911f3fc8730ab60e33e"
+        },
+        {
+          "path": "glTF/T_WoodTrim_Roughness.png",
+          "sha256": "e888464fd4199d458d8cf39e00fa07d56f8a0bcb658aa03b4a7c95d466ceefa3"
+        },
+        {
+          "path": "glTF/T_RockTrim_Normal.png",
+          "sha256": "f93f82f7e69aa0bf1900f8ab3f252390f091b771f0b84a345c5fefb0f0155cd3"
+        },
+        {
+          "path": "glTF/T_RockTrim_BaseColor.png",
+          "sha256": "aa571cd612091a8f4c95393f8f938bd6e5d47a8cdfd9c896b60a4b37903e2c7c"
+        },
+        {
+          "path": "glTF/T_RockTrim_ORM.png",
+          "sha256": "5287dd9a4e9fb7423af8d8440a8de8bdb8910f9f37ba148f619a6eddf58d5bc8"
+        },
+        {
+          "path": "glTF/T_RoundTiles_Normal.png",
+          "sha256": "e8cf202fbc1ec36c3f5389a25ab9c99f015d49ae0ca963d0404614c3e1e8f687"
+        },
+        {
+          "path": "glTF/T_RoundTiles_BaseColor.png",
+          "sha256": "acf388ebd1a97346e1e5b59091cfc609ed15b4f70b83a626089f12a82a2d9997"
+        },
+        {
+          "path": "glTF/T_RoundTiles_Roughness.png",
+          "sha256": "02c5cdbb6768de6ac674a343265c020c5bd6ef70fd7ba555d9b9dc7445179366"
+        },
+        {
+          "path": "glTF/T_MetalOrnaments_BaseColor.png",
+          "sha256": "28603125908bb443ef7ac405d6bf2978dafdd348081c1dfd21630ac09862b668"
+        },
+        {
+          "path": "glTF/T_MetalOrnaments_Roughness.png",
+          "sha256": "2de0135d6ffc3021e2550860107f531d0e64fdd0b46b3bf06f2f85e30b818874"
+        }
+      ],
+      "author": "Quaternius",
+      "license": "CC0-1.0",
+      "source": "https://quaternius.com/packs/medievalvillagemegakit.html",
+      "kind": "copied unchanged as a curated runtime subset; GLTF geometry and referenced textures retained"
+    },
+    {
+      "id": "quaternius-medieval-village-standard:glTF/Wall_Plaster_Door_Round.gltf",
+      "path": "glTF/Wall_Plaster_Door_Round.gltf",
+      "sourcePath": "Medieval Village MegaKit[Standard]/glTF/glTF/Wall_Plaster_Door_Round.gltf",
+      "format": "GLTF",
+      "sha256": "051232cd7651de773fbd000c68063bafa1eb39f5234baf9928d4273c62db08f1",
+      "dependencies": [
+        {
+          "path": "glTF/Wall_Plaster_Door_Round.bin",
+          "sha256": "0b347db7975bcf39d97b7df77e884e2df8877b024f396b517d0a7cb6bf56332e"
+        },
+        {
+          "path": "glTF/T_WoodTrim_Normal.png",
+          "sha256": "5847623e4ed6c206e59f32d1718ee75dcb2b49a1d55ede7ef70a254739caf4a8"
+        },
+        {
+          "path": "glTF/T_WoodTrim_BaseColor.png",
+          "sha256": "a59f410b07a9bc5f0664df3ba7a2c1e37acffc7979795911f3fc8730ab60e33e"
+        },
+        {
+          "path": "glTF/T_WoodTrim_Roughness.png",
+          "sha256": "e888464fd4199d458d8cf39e00fa07d56f8a0bcb658aa03b4a7c95d466ceefa3"
+        },
+        {
+          "path": "glTF/T_Plaster_Normal.png",
+          "sha256": "8b9617b561466cce00d5a0628eae7bef208dcf63445d72570e7f8e5057fed0d4"
+        },
+        {
+          "path": "glTF/T_Plaster_BaseColor.png",
+          "sha256": "98547ca83888307e3ffa96384ce058b7622affe0a42add3b36d0b48618c5eda4"
+        },
+        {
+          "path": "glTF/T_Plaster_ORM.png",
+          "sha256": "7be9d64a6154ba12bb7086e1d6774a7d5bbbc95775efb614f6ff40a4787fe0c7"
+        },
+        {
+          "path": "glTF/T_RockTrim_Normal.png",
+          "sha256": "f93f82f7e69aa0bf1900f8ab3f252390f091b771f0b84a345c5fefb0f0155cd3"
+        },
+        {
+          "path": "glTF/T_RockTrim_BaseColor.png",
+          "sha256": "aa571cd612091a8f4c95393f8f938bd6e5d47a8cdfd9c896b60a4b37903e2c7c"
+        },
+        {
+          "path": "glTF/T_RockTrim_ORM.png",
+          "sha256": "5287dd9a4e9fb7423af8d8440a8de8bdb8910f9f37ba148f619a6eddf58d5bc8"
+        }
+      ],
+      "author": "Quaternius",
+      "license": "CC0-1.0",
+      "source": "https://quaternius.com/packs/medievalvillagemegakit.html",
+      "kind": "copied unchanged as a curated runtime subset; GLTF geometry and referenced textures retained"
+    },
+    {
+      "id": "quaternius-medieval-village-standard:glTF/Wall_Plaster_Straight.gltf",
+      "path": "glTF/Wall_Plaster_Straight.gltf",
+      "sourcePath": "Medieval Village MegaKit[Standard]/glTF/glTF/Wall_Plaster_Straight.gltf",
+      "format": "GLTF",
+      "sha256": "c69e16726435ec404187289756050ff5d57850e6e5c3185f9f1933206fcec04d",
+      "dependencies": [
+        {
+          "path": "glTF/Wall_Plaster_Straight.bin",
+          "sha256": "986bf171c62e9019eea9aab709d19d07a3bd5021ff76ab749f57563f364858f3"
+        },
+        {
+          "path": "glTF/T_WoodTrim_Normal.png",
+          "sha256": "5847623e4ed6c206e59f32d1718ee75dcb2b49a1d55ede7ef70a254739caf4a8"
+        },
+        {
+          "path": "glTF/T_WoodTrim_BaseColor.png",
+          "sha256": "a59f410b07a9bc5f0664df3ba7a2c1e37acffc7979795911f3fc8730ab60e33e"
+        },
+        {
+          "path": "glTF/T_WoodTrim_Roughness.png",
+          "sha256": "e888464fd4199d458d8cf39e00fa07d56f8a0bcb658aa03b4a7c95d466ceefa3"
+        },
+        {
+          "path": "glTF/T_Plaster_Normal.png",
+          "sha256": "8b9617b561466cce00d5a0628eae7bef208dcf63445d72570e7f8e5057fed0d4"
+        },
+        {
+          "path": "glTF/T_Plaster_BaseColor.png",
+          "sha256": "98547ca83888307e3ffa96384ce058b7622affe0a42add3b36d0b48618c5eda4"
+        },
+        {
+          "path": "glTF/T_Plaster_ORM.png",
+          "sha256": "7be9d64a6154ba12bb7086e1d6774a7d5bbbc95775efb614f6ff40a4787fe0c7"
+        }
+      ],
+      "author": "Quaternius",
+      "license": "CC0-1.0",
+      "source": "https://quaternius.com/packs/medievalvillagemegakit.html",
+      "kind": "copied unchanged as a curated runtime subset; GLTF geometry and referenced textures retained"
+    },
+    {
+      "id": "quaternius-medieval-village-standard:glTF/Wall_Plaster_Window_Wide_Round.gltf",
+      "path": "glTF/Wall_Plaster_Window_Wide_Round.gltf",
+      "sourcePath": "Medieval Village MegaKit[Standard]/glTF/glTF/Wall_Plaster_Window_Wide_Round.gltf",
+      "format": "GLTF",
+      "sha256": "a7cf51372466b2291c269c481d39721514c27b8a588704e8050d60d38d8d94c5",
+      "dependencies": [
+        {
+          "path": "glTF/Wall_Plaster_Window_Wide_Round.bin",
+          "sha256": "833f44b4d5c60805e081604cebb5f763cd88712fb9aeab321af2c5a2cf5cafcc"
+        },
+        {
+          "path": "glTF/T_WoodTrim_Normal.png",
+          "sha256": "5847623e4ed6c206e59f32d1718ee75dcb2b49a1d55ede7ef70a254739caf4a8"
+        },
+        {
+          "path": "glTF/T_WoodTrim_BaseColor.png",
+          "sha256": "a59f410b07a9bc5f0664df3ba7a2c1e37acffc7979795911f3fc8730ab60e33e"
+        },
+        {
+          "path": "glTF/T_WoodTrim_Roughness.png",
+          "sha256": "e888464fd4199d458d8cf39e00fa07d56f8a0bcb658aa03b4a7c95d466ceefa3"
+        },
+        {
+          "path": "glTF/T_Plaster_Normal.png",
+          "sha256": "8b9617b561466cce00d5a0628eae7bef208dcf63445d72570e7f8e5057fed0d4"
+        },
+        {
+          "path": "glTF/T_Plaster_BaseColor.png",
+          "sha256": "98547ca83888307e3ffa96384ce058b7622affe0a42add3b36d0b48618c5eda4"
+        },
+        {
+          "path": "glTF/T_Plaster_ORM.png",
+          "sha256": "7be9d64a6154ba12bb7086e1d6774a7d5bbbc95775efb614f6ff40a4787fe0c7"
+        },
+        {
+          "path": "glTF/T_Brick_Normal.png",
+          "sha256": "6349f1fb3eed9985e6f969c1de04b9e92490020a12ba19a44b96ea808fb27c1a"
+        },
+        {
+          "path": "glTF/T_Brick_BaseColor.png",
+          "sha256": "5515f57e61767838f53f4b9e25aa83b1382ad345ff6b446482718b5140c33813"
+        },
+        {
+          "path": "glTF/T_Brick_Roughness.png",
+          "sha256": "981e7a4f8e3119749b2fb3d557e3d0ba0551e75a39b467cff0a3a948a9392716"
+        }
+      ],
+      "author": "Quaternius",
+      "license": "CC0-1.0",
+      "source": "https://quaternius.com/packs/medievalvillagemegakit.html",
+      "kind": "copied unchanged as a curated runtime subset; GLTF geometry and referenced textures retained"
+    },
+    {
+      "id": "quaternius-medieval-village-standard:glTF/Wall_UnevenBrick_Door_Round.gltf",
+      "path": "glTF/Wall_UnevenBrick_Door_Round.gltf",
+      "sourcePath": "Medieval Village MegaKit[Standard]/glTF/glTF/Wall_UnevenBrick_Door_Round.gltf",
+      "format": "GLTF",
+      "sha256": "e252306aa0e2618a64c8c3af23b2272e4ad5e88ff25c93c2d1ba454c4d7d92cf",
+      "dependencies": [
+        {
+          "path": "glTF/Wall_UnevenBrick_Door_Round.bin",
+          "sha256": "525b3f918e81a9b62ca9b22d525b988e2db92debc7f8caebb5db20fd6a30381e"
+        },
+        {
+          "path": "glTF/T_WoodTrim_Normal.png",
+          "sha256": "5847623e4ed6c206e59f32d1718ee75dcb2b49a1d55ede7ef70a254739caf4a8"
+        },
+        {
+          "path": "glTF/T_WoodTrim_BaseColor.png",
+          "sha256": "a59f410b07a9bc5f0664df3ba7a2c1e37acffc7979795911f3fc8730ab60e33e"
+        },
+        {
+          "path": "glTF/T_WoodTrim_Roughness.png",
+          "sha256": "e888464fd4199d458d8cf39e00fa07d56f8a0bcb658aa03b4a7c95d466ceefa3"
+        },
+        {
+          "path": "glTF/T_Plaster_Normal.png",
+          "sha256": "8b9617b561466cce00d5a0628eae7bef208dcf63445d72570e7f8e5057fed0d4"
+        },
+        {
+          "path": "glTF/T_Plaster_BaseColor.png",
+          "sha256": "98547ca83888307e3ffa96384ce058b7622affe0a42add3b36d0b48618c5eda4"
+        },
+        {
+          "path": "glTF/T_Plaster_ORM.png",
+          "sha256": "7be9d64a6154ba12bb7086e1d6774a7d5bbbc95775efb614f6ff40a4787fe0c7"
+        },
+        {
+          "path": "glTF/T_UnevenBrick_Normal.png",
+          "sha256": "bbf623cc35720d67a02079b20b9a6d9641c3686952b288cda97dec41e4b8acad"
+        },
+        {
+          "path": "glTF/T_UnevenBrick_BaseColor.png",
+          "sha256": "ee0f096df6110e943cd9739680b61bc0ffd6fe00db752c5c3797941057a95ebc"
+        },
+        {
+          "path": "glTF/T_UnevenBrick_Roughness.png",
+          "sha256": "da170cb92ac5479b93ca0c0002b783f1186a146e6e3124891ce7bfe6e1a8a942"
+        }
+      ],
+      "author": "Quaternius",
+      "license": "CC0-1.0",
+      "source": "https://quaternius.com/packs/medievalvillagemegakit.html",
+      "kind": "copied unchanged as a curated runtime subset; GLTF geometry and referenced textures retained"
+    },
+    {
+      "id": "quaternius-medieval-village-standard:glTF/Wall_UnevenBrick_Straight.gltf",
+      "path": "glTF/Wall_UnevenBrick_Straight.gltf",
+      "sourcePath": "Medieval Village MegaKit[Standard]/glTF/glTF/Wall_UnevenBrick_Straight.gltf",
+      "format": "GLTF",
+      "sha256": "07faeffd414e319b7d6ef6513fc816982e4b14c96b857340c1159f29a3107b0b",
+      "dependencies": [
+        {
+          "path": "glTF/Wall_UnevenBrick_Straight.bin",
+          "sha256": "4d3b14acd4c5e6fe450e13d930f6c9240f719ed22b959bb2e7674e731225f103"
+        },
+        {
+          "path": "glTF/T_WoodTrim_Normal.png",
+          "sha256": "5847623e4ed6c206e59f32d1718ee75dcb2b49a1d55ede7ef70a254739caf4a8"
+        },
+        {
+          "path": "glTF/T_WoodTrim_BaseColor.png",
+          "sha256": "a59f410b07a9bc5f0664df3ba7a2c1e37acffc7979795911f3fc8730ab60e33e"
+        },
+        {
+          "path": "glTF/T_WoodTrim_Roughness.png",
+          "sha256": "e888464fd4199d458d8cf39e00fa07d56f8a0bcb658aa03b4a7c95d466ceefa3"
+        },
+        {
+          "path": "glTF/T_Plaster_Normal.png",
+          "sha256": "8b9617b561466cce00d5a0628eae7bef208dcf63445d72570e7f8e5057fed0d4"
+        },
+        {
+          "path": "glTF/T_Plaster_BaseColor.png",
+          "sha256": "98547ca83888307e3ffa96384ce058b7622affe0a42add3b36d0b48618c5eda4"
+        },
+        {
+          "path": "glTF/T_Plaster_ORM.png",
+          "sha256": "7be9d64a6154ba12bb7086e1d6774a7d5bbbc95775efb614f6ff40a4787fe0c7"
+        },
+        {
+          "path": "glTF/T_UnevenBrick_Normal.png",
+          "sha256": "bbf623cc35720d67a02079b20b9a6d9641c3686952b288cda97dec41e4b8acad"
+        },
+        {
+          "path": "glTF/T_UnevenBrick_BaseColor.png",
+          "sha256": "ee0f096df6110e943cd9739680b61bc0ffd6fe00db752c5c3797941057a95ebc"
+        },
+        {
+          "path": "glTF/T_UnevenBrick_Roughness.png",
+          "sha256": "da170cb92ac5479b93ca0c0002b783f1186a146e6e3124891ce7bfe6e1a8a942"
+        }
+      ],
+      "author": "Quaternius",
+      "license": "CC0-1.0",
+      "source": "https://quaternius.com/packs/medievalvillagemegakit.html",
+      "kind": "copied unchanged as a curated runtime subset; GLTF geometry and referenced textures retained"
+    },
+    {
+      "id": "quaternius-medieval-village-standard:glTF/Wall_UnevenBrick_Window_Wide_Flat.gltf",
+      "path": "glTF/Wall_UnevenBrick_Window_Wide_Flat.gltf",
+      "sourcePath": "Medieval Village MegaKit[Standard]/glTF/glTF/Wall_UnevenBrick_Window_Wide_Flat.gltf",
+      "format": "GLTF",
+      "sha256": "e82a312fae7b8a0fb297d2f9c61033c5d3da2d2b6ad3f3221752777df46659d7",
+      "dependencies": [
+        {
+          "path": "glTF/Wall_UnevenBrick_Window_Wide_Flat.bin",
+          "sha256": "41e0b94bfda9e9739b8e70395aae59cdb4d7a578215ed1e38e928951ec4c923d"
+        },
+        {
+          "path": "glTF/T_WoodTrim_Normal.png",
+          "sha256": "5847623e4ed6c206e59f32d1718ee75dcb2b49a1d55ede7ef70a254739caf4a8"
+        },
+        {
+          "path": "glTF/T_WoodTrim_BaseColor.png",
+          "sha256": "a59f410b07a9bc5f0664df3ba7a2c1e37acffc7979795911f3fc8730ab60e33e"
+        },
+        {
+          "path": "glTF/T_WoodTrim_Roughness.png",
+          "sha256": "e888464fd4199d458d8cf39e00fa07d56f8a0bcb658aa03b4a7c95d466ceefa3"
+        },
+        {
+          "path": "glTF/T_Plaster_Normal.png",
+          "sha256": "8b9617b561466cce00d5a0628eae7bef208dcf63445d72570e7f8e5057fed0d4"
+        },
+        {
+          "path": "glTF/T_Plaster_BaseColor.png",
+          "sha256": "98547ca83888307e3ffa96384ce058b7622affe0a42add3b36d0b48618c5eda4"
+        },
+        {
+          "path": "glTF/T_Plaster_ORM.png",
+          "sha256": "7be9d64a6154ba12bb7086e1d6774a7d5bbbc95775efb614f6ff40a4787fe0c7"
+        },
+        {
+          "path": "glTF/T_UnevenBrick_Normal.png",
+          "sha256": "bbf623cc35720d67a02079b20b9a6d9641c3686952b288cda97dec41e4b8acad"
+        },
+        {
+          "path": "glTF/T_UnevenBrick_BaseColor.png",
+          "sha256": "ee0f096df6110e943cd9739680b61bc0ffd6fe00db752c5c3797941057a95ebc"
+        },
+        {
+          "path": "glTF/T_UnevenBrick_Roughness.png",
+          "sha256": "da170cb92ac5479b93ca0c0002b783f1186a146e6e3124891ce7bfe6e1a8a942"
+        }
+      ],
+      "author": "Quaternius",
+      "license": "CC0-1.0",
+      "source": "https://quaternius.com/packs/medievalvillagemegakit.html",
+      "kind": "copied unchanged as a curated runtime subset; GLTF geometry and referenced textures retained"
+    }
+  ]
+}

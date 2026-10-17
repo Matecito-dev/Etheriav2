@@ -1,0 +1,6 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <ui:Button name="battle-report-option" class="communications-option">
+        <ui:Label name="battle-report-title" text="Resultado de batalla" class="communications-option-title" />
+        <ui:Label name="battle-report-meta" text="Batalla · fecha" class="communications-option-meta" />
+    </ui:Button>
+</ui:UXML>

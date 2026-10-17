@@ -1,0 +1,48 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: Village_Stone_Edge
+  m_Shader: {fileID: 4800000, guid: 1d46d197ab6807446a0a32884ec57460, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs:
+    - _BaseMap:
+        m_Texture: {fileID: 2800000, guid: 00c0d194dadb7e94f9b053abb1cda9bf, type: 3}
+        m_Scale: {x: 0.4761905, y: 0.4761905}
+        m_Offset: {x: 0, y: 0}
+    - _BumpMap:
+        m_Texture: {fileID: 2800000, guid: fcc8c404e54a61540baff6565379c514, type: 3}
+        m_Scale: {x: 0.4761905, y: 0.4761905}
+        m_Offset: {x: 0, y: 0}
+    - _MaskMap:
+        m_Texture: {fileID: 2800000, guid: 67d56b037f6227345ae322a89edb546a, type: 3}
+        m_Scale: {x: 0.4761905, y: 0.4761905}
+        m_Offset: {x: 0, y: 0}
+    m_Ints: []
+    m_Floats:
+    - _BumpScale: 0.24
+    - _Metallic: 0
+    - _OcclusionStrength: 0.3
+    - _Smoothness: 0.13
+    - _TextureColorStrength: 0.3
+    m_Colors:
+    - _BaseColor: {r: 0.69803923, g: 0.6431373, b: 0.52156866, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1

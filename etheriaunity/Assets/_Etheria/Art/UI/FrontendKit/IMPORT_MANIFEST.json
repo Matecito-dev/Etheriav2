@@ -1,0 +1,353 @@
+{
+  "generatedAt": "2026-10-13",
+  "sourceRepository": "Etheria monorepo",
+  "unityProjectPath": "etheriaunity/etheriaunity",
+  "collections": [
+    {
+      "id": "game-icons",
+      "source": "https://github.com/game-icons/icons",
+      "revision": "82d948812bfe3f269ef8f731dcdb07b08160edc4",
+      "license": "CC BY 3.0",
+      "count": 141,
+      "attribution": "ui/etheria/ATTRIBUTION.md"
+    },
+    {
+      "id": "kenney-game-icons",
+      "source": "https://kenney.nl/assets/game-icons",
+      "license": "CC0-1.0",
+      "count": 105
+    },
+    {
+      "id": "kenney-rpg-expansion",
+      "source": "https://kenney.nl/assets/ui-pack-rpg-expansion",
+      "license": "CC0-1.0",
+      "count": 87
+    },
+    {
+      "id": "kenney-fantasy-borders",
+      "source": "https://kenney.nl/assets/fantasy-ui-borders",
+      "license": "CC0-1.0",
+      "count": 32
+    }
+  ],
+  "imports": {
+    "ui": {
+      "source": "apps/web/public/assets/ui",
+      "destination": "ui",
+      "fileCount": 454,
+      "webpSourcesConvertedToPng": 7,
+      "unityMetaFileCount": 485
+    },
+    "landing": {
+      "source": "apps/web/public/assets/landing/conquest-of-etheria",
+      "destination": "landing",
+      "items": [
+        {
+          "source": "landing/conquest-of-etheria/changelog-latest-update.webp",
+          "imported": "landing/changelog-latest-update.jpg",
+          "sha256": "d1eaa01a299c48bdfaaa18dfe2334153ee6cb63bc0f8d28087df0f75899a8f71",
+          "bytes": 402819
+        },
+        {
+          "source": "landing/conquest-of-etheria/hero-conquest-of-etheria.webp",
+          "imported": "landing/hero-conquest-of-etheria.jpg",
+          "sha256": "3f9e605b927ba881efd5d4d3a3e46eff554e5476219774e4e4a918c326aeabf4",
+          "bytes": 350687
+        },
+        {
+          "source": "landing/conquest-of-etheria/logo-conquest-of-etheria-transparent.webp",
+          "imported": "landing/logo-conquest-of-etheria-transparent.png",
+          "sha256": "244ddc9c3128f1200ec6224a362db114a69270624f3a1e7f0c1d96bee0789978",
+          "bytes": 56296
+        },
+        {
+          "source": "landing/conquest-of-etheria/logo-conquest-of-etheria.webp",
+          "imported": "landing/logo-conquest-of-etheria.png",
+          "sha256": "244ddc9c3128f1200ec6224a362db114a69270624f3a1e7f0c1d96bee0789978",
+          "bytes": 56296
+        },
+        {
+          "source": "landing/conquest-of-etheria/strategy-world-map.webp",
+          "imported": "landing/strategy-world-map.jpg",
+          "sha256": "3cd2f07c837529e53dc6542c2a272506fae16ca7ee6fd859f768072ccca23a34",
+          "bytes": 475565
+        },
+        {
+          "source": "landing/conquest-of-etheria/village-growth-hud.webp",
+          "imported": "landing/village-growth-hud.jpg",
+          "sha256": "d35ed9f1636c4d2bb30984f71ef8938ae3008fefcaab32fef6e35c663491abff",
+          "bytes": 477906
+        },
+        {
+          "source": "landing/conquest-of-etheria/world-events-feed.webp",
+          "imported": "landing/world-events-feed.jpg",
+          "sha256": "1addc62899ed8fdc1fb03837a3a616e349daef9ed87ec2151b230b5efd82b5d3",
+          "bytes": 286317
+        }
+      ]
+    },
+    "resourceIcons": {
+      "sourceAtlas": "apps/web/public/assets/resources/resources.png",
+      "sourceMetadata": "apps/web/public/assets/resources/resources.json",
+      "items": [
+        {
+          "id": "gold",
+          "sourceFrame": "GoldCoin.png",
+          "frame": {
+            "x": 512,
+            "y": 512,
+            "w": 128,
+            "h": 128
+          },
+          "imported": "resources-icons/gold.png",
+          "sha256": "c9ba5eeed4c82f9225ba48d4813de19b643933f9bd369ffe6adc1d39da672f2d",
+          "bytes": 2869,
+          "width": 128,
+          "height": 128
+        },
+        {
+          "id": "wood",
+          "sourceFrame": "WoodLogs.png",
+          "frame": {
+            "x": 1152,
+            "y": 256,
+            "w": 128,
+            "h": 128
+          },
+          "imported": "resources-icons/wood.png",
+          "sha256": "478f58f8112b149acb8d7056b1b582f67d7b5b5a6a7997152a16f5e7e281d19d",
+          "bytes": 5429,
+          "width": 128,
+          "height": 128
+        },
+        {
+          "id": "stone",
+          "sourceFrame": "Stone.png",
+          "frame": {
+            "x": 768,
+            "y": 896,
+            "w": 128,
+            "h": 128
+          },
+          "imported": "resources-icons/stone.png",
+          "sha256": "5d01bda2f3874bc43d63016958f9c3b1f6750168175a03066dadb166726063af",
+          "bytes": 3616,
+          "width": 128,
+          "height": 128
+        },
+        {
+          "id": "food",
+          "sourceFrame": "Wheat.png",
+          "frame": {
+            "x": 1152,
+            "y": 128,
+            "w": 128,
+            "h": 128
+          },
+          "imported": "resources-icons/food.png",
+          "sha256": "48765b9d27e055bf1bc6c29ad9ae27a84c50af2cfe63e0b27991de1aa2c69b8c",
+          "bytes": 3677,
+          "width": 128,
+          "height": 128
+        },
+        {
+          "id": "crystal",
+          "sourceFrame": "Crystal.png",
+          "frame": {
+            "x": 512,
+            "y": 384,
+            "w": 128,
+            "h": 128
+          },
+          "imported": "resources-icons/crystal.png",
+          "sha256": "b6cbda9ab21dbe561fcab6b03456fa3f4e49e29bff6dd733c0f6f52264fc1f14",
+          "bytes": 4543,
+          "width": 128,
+          "height": 128
+        }
+      ]
+    }
+  },
+  "runtimeBindings": [
+    "AppShell.uxml → FrontendKitIntegration.uss",
+    "Welcome / auth backdrop → landing/hero-conquest-of-etheria.jpg",
+    "Welcome emblem → landing/logo-conquest-of-etheria-transparent.png",
+    "HUD resources → resources-icons/*.png",
+    "Bottom navigation → ui/nav-icons/*.png, ui/dock/*.svg, Game Icons, Kenney menuGrid.png",
+    "Panels/queues/modals/chat → ui/panels, ui/modal-actions, ui/village-dock, ui/etheria/{rpg-expansion,fantasy-borders}"
+  ],
+  "notes": [
+    "Original WebP and source licenses remain in the web repository; Unity uses converted PNG/JPEG derivatives where needed.",
+    "Resource atlas has no separate creator/license record in the source docs; treated as existing Etheria project art."
+  ],
+  "unitySvgFallbacks": [
+    {
+      "source": "Assets/_Etheria/Art/UI/FrontendKit/ui/etheria/icons/game-icons/lorc/eagle-emblem.svg",
+      "imported": "Assets/_Etheria/Art/UI/FrontendKit/ui/etheria/icons/game-icons/lorc/eagle-emblem.unity.png",
+      "sha256": "e17f33ca29b161f0003b42e76643dbd27db5ec7fea3b6bad1158a0c0fce2c74f",
+      "bytes": 17387,
+      "width": 512,
+      "height": 512
+    },
+    {
+      "source": "Assets/_Etheria/Art/UI/FrontendKit/ui/etheria/icons/game-icons/delapouite/village.svg",
+      "imported": "Assets/_Etheria/Art/UI/FrontendKit/ui/etheria/icons/game-icons/delapouite/village.unity.png",
+      "sha256": "3fb69fdf8a0593726ddec8c581e757f0f15038d47918cc7ce23467ec1cf71541",
+      "bytes": 7485,
+      "width": 512,
+      "height": 512
+    },
+    {
+      "source": "Assets/_Etheria/Art/UI/FrontendKit/ui/etheria/icons/game-icons/lorc/world.svg",
+      "imported": "Assets/_Etheria/Art/UI/FrontendKit/ui/etheria/icons/game-icons/lorc/world.unity.png",
+      "sha256": "fdb308d8bad578b9fe7019221ead4c54c2519dd7b1fe61c8163c07ffffe851ee",
+      "bytes": 17588,
+      "width": 512,
+      "height": 512
+    },
+    {
+      "source": "Assets/_Etheria/Art/UI/FrontendKit/ui/etheria/icons/game-icons/lorc/laurel-crown.svg",
+      "imported": "Assets/_Etheria/Art/UI/FrontendKit/ui/etheria/icons/game-icons/lorc/laurel-crown.unity.png",
+      "sha256": "6c2f8e941b0cd42da7afbbed210c1b0dc7c6644deaa291988195b67650837429",
+      "bytes": 17372,
+      "width": 512,
+      "height": 512
+    },
+    {
+      "source": "Assets/_Etheria/Art/UI/FrontendKit/ui/dock/tab-idle.svg",
+      "imported": "Assets/_Etheria/Art/UI/FrontendKit/ui/dock/tab-idle.unity.png",
+      "sha256": "529dc46e954e86c4346949e45860125adeb5d839cd6ba86875a08b11715e4702",
+      "bytes": 2159,
+      "width": 256,
+      "height": 84
+    },
+    {
+      "source": "Assets/_Etheria/Art/UI/FrontendKit/ui/dock/tab-active.svg",
+      "imported": "Assets/_Etheria/Art/UI/FrontendKit/ui/dock/tab-active.unity.png",
+      "sha256": "43f64e963aa17fdc0330835c249afbdb883821af0965df6ccb8cefd9acd9fabf",
+      "bytes": 2333,
+      "width": 256,
+      "height": 84
+    },
+    {
+      "source": "Assets/_Etheria/Art/UI/FrontendKit/ui/etheria/icons/game-icons/lorc/envelope.svg",
+      "imported": "Assets/_Etheria/Art/UI/FrontendKit/ui/etheria/icons/game-icons/lorc/envelope.unity.png",
+      "sha256": "2148b5578797351e4e16c098ddd997de5002c63a96a368d192b65fc06ad1beb9",
+      "bytes": 11225,
+      "width": 512,
+      "height": 512
+    },
+    {
+      "source": "Assets/_Etheria/Art/UI/FrontendKit/ui/etheria/icons/game-icons/delapouite/gold-stack.svg",
+      "imported": "Assets/_Etheria/Art/UI/FrontendKit/ui/etheria/icons/game-icons/delapouite/gold-stack.unity.png",
+      "sha256": "2f8df5238b33e8ec76284806e3713577598ee573f4febdb4f1339bdf247823c9",
+      "bytes": 12036,
+      "width": 512,
+      "height": 512
+    },
+    {
+      "source": "Assets/_Etheria/Art/UI/FrontendKit/ui/etheria/icons/game-icons/delapouite/wood-pile.svg",
+      "imported": "Assets/_Etheria/Art/UI/FrontendKit/ui/etheria/icons/game-icons/delapouite/wood-pile.unity.png",
+      "sha256": "dd6634925bf1825947b11f751c5cf046f37802d50008f7503d814ede95f0999c",
+      "bytes": 26903,
+      "width": 512,
+      "height": 512
+    },
+    {
+      "source": "Assets/_Etheria/Art/UI/FrontendKit/ui/etheria/icons/game-icons/delapouite/stone-pile.svg",
+      "imported": "Assets/_Etheria/Art/UI/FrontendKit/ui/etheria/icons/game-icons/delapouite/stone-pile.unity.png",
+      "sha256": "e6d7a6d3865e63ce245e3c9b1d8a7d38ea5e38f1a0ba7705098b5560c83f7b62",
+      "bytes": 15467,
+      "width": 512,
+      "height": 512
+    },
+    {
+      "source": "Assets/_Etheria/Art/UI/FrontendKit/ui/etheria/icons/game-icons/delapouite/grain-bundle.svg",
+      "imported": "Assets/_Etheria/Art/UI/FrontendKit/ui/etheria/icons/game-icons/delapouite/grain-bundle.unity.png",
+      "sha256": "4c4b5fcf78c05e30231039d8ed60b2528f8c57989d10183ee9915eaa2b9c2429",
+      "bytes": 21219,
+      "width": 512,
+      "height": 512
+    },
+    {
+      "source": "Assets/_Etheria/Art/UI/FrontendKit/ui/etheria/icons/game-icons/lorc/gems.svg",
+      "imported": "Assets/_Etheria/Art/UI/FrontendKit/ui/etheria/icons/game-icons/lorc/gems.unity.png",
+      "sha256": "795f2944b5f288a8c13422d4287be46a999f675fe1465a145f4efa6b76c47c2e",
+      "bytes": 22476,
+      "width": 512,
+      "height": 512
+    },
+    {
+      "source": "Assets/_Etheria/Art/UI/FrontendKit/ui/etheria/icons/game-icons/delapouite/hammer-break.svg",
+      "imported": "Assets/_Etheria/Art/UI/FrontendKit/ui/etheria/icons/game-icons/delapouite/hammer-break.unity.png",
+      "sha256": "69ca504c69553c31710c52f087373197ea651bc0160f18770a7a6bc34916ec09",
+      "bytes": 13552,
+      "width": 512,
+      "height": 512
+    },
+    {
+      "source": "Assets/_Etheria/Art/UI/FrontendKit/ui/etheria/icons/game-icons/delapouite/swords-power.svg",
+      "imported": "Assets/_Etheria/Art/UI/FrontendKit/ui/etheria/icons/game-icons/delapouite/swords-power.unity.png",
+      "sha256": "d1d7f1761182a2e1e5d0f4339662fa5dc637f537e3906918ebc9b794a533fba1",
+      "bytes": 15200,
+      "width": 512,
+      "height": 512
+    },
+    {
+      "source": "Assets/_Etheria/Art/UI/FrontendKit/ui/etheria/icons/game-icons/delapouite/book-pile.svg",
+      "imported": "Assets/_Etheria/Art/UI/FrontendKit/ui/etheria/icons/game-icons/delapouite/book-pile.unity.png",
+      "sha256": "d1d094e4e37682c0652613091e0ac6b560a80692d3f4a726dc989603ba7ae1a3",
+      "bytes": 10299,
+      "width": 512,
+      "height": 512
+    },
+    {
+      "source": "Assets/_Etheria/Art/UI/FrontendKit/ui/etheria/icons/game-icons/delapouite/calendar.svg",
+      "imported": "Assets/_Etheria/Art/UI/FrontendKit/ui/etheria/icons/game-icons/delapouite/calendar.unity.png",
+      "sha256": "a07a96707db9085e928dcfb3309bab0cae54a629c7070f8c130702a0997db3a1",
+      "bytes": 5122,
+      "width": 512,
+      "height": 512
+    },
+    {
+      "source": "Assets/_Etheria/Art/UI/FrontendKit/ui/etheria/icons/game-icons/lorc/ringing-bell.svg",
+      "imported": "Assets/_Etheria/Art/UI/FrontendKit/ui/etheria/icons/game-icons/lorc/ringing-bell.unity.png",
+      "sha256": "a47f963e0e82b7f013a63bba4b0cc52bdb7ec09cdc58c3dbebd121b45503d8ff",
+      "bytes": 18024,
+      "width": 512,
+      "height": 512
+    },
+    {
+      "source": "Assets/_Etheria/Art/UI/FrontendKit/ui/etheria/icons/game-icons/delapouite/checklist.svg",
+      "imported": "Assets/_Etheria/Art/UI/FrontendKit/ui/etheria/icons/game-icons/delapouite/checklist.unity.png",
+      "sha256": "ec2c1a08c7db3c216be621dfe4a5a1c929265c83ea9f9da410cfc1977de26865",
+      "bytes": 2639,
+      "width": 512,
+      "height": 512
+    },
+    {
+      "source": "Assets/_Etheria/Art/UI/FrontendKit/ui/etheria/icons/game-icons/delapouite/trophy-cup.svg",
+      "imported": "Assets/_Etheria/Art/UI/FrontendKit/ui/etheria/icons/game-icons/delapouite/trophy-cup.unity.png",
+      "sha256": "0c9f1e59d0a6c96067f7a829ba919afaf680be90da5f5671e2b53aa9ace3b593",
+      "bytes": 9920,
+      "width": 512,
+      "height": 512
+    },
+    {
+      "source": "Assets/_Etheria/Art/UI/FrontendKit/ui/etheria/icons/game-icons/delapouite/scroll-quill.svg",
+      "imported": "Assets/_Etheria/Art/UI/FrontendKit/ui/etheria/icons/game-icons/delapouite/scroll-quill.unity.png",
+      "sha256": "4e9534f558f31262726677e93692bec12c73dcb4ee5ef511e9773aea7f6d078a",
+      "bytes": 17548,
+      "width": 512,
+      "height": 512
+    },
+    {
+      "source": "Assets/_Etheria/Art/UI/FrontendKit/ui/etheria/icons/game-icons/lorc/scales.svg",
+      "imported": "Assets/_Etheria/Art/UI/FrontendKit/ui/etheria/icons/game-icons/lorc/scales.unity.png",
+      "sha256": "56342515e2997e973903d655027372e53a920fafb2c86462258fcf2fa22bf2ec",
+      "bytes": 13161,
+      "width": 512,
+      "height": 512
+    }
+  ]
+}

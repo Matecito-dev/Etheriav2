@@ -1,0 +1,12 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <ui:Button name="build-option" class="build-option">
+        <ui:VisualElement class="build-option-icon-shell">
+            <ui:Label text="⌂" class="build-option-symbol" />
+        </ui:VisualElement>
+        <ui:VisualElement class="build-option-copy">
+            <ui:Label name="build-option-name" text="Edificio" class="build-option-name" />
+            <ui:Label name="build-option-state" text="Estado" class="build-option-state" />
+        </ui:VisualElement>
+        <ui:Label name="build-option-cost" text="—" class="build-option-cost" />
+    </ui:Button>
+</ui:UXML>

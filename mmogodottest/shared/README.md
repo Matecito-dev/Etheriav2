@@ -1,0 +1,3 @@
+# Recursos compartidos
+
+Los recursos compartidos actuales son UI, ambiente, materiales y shaders. El tema visual está en `shared/ui/theme/etheria_ui_theme.gd`; `shared/ui/overlays/modal_backdrop.tscn` implementa el fondo modal. Los shaders propios están en `shared/shaders/` y los constructores de materiales PBR en `shared/materials/`. La reproducción y las preferencias de audio viven en `core/autoload/audio_manager.gd`; los archivos de sonido permanecen en `assets/audio/` junto con su atribución. Los efectos que sólo pertenecen a un feature permanecen junto a él; se agregará una carpeta común cuando exista un efecto reusable entre dominios.

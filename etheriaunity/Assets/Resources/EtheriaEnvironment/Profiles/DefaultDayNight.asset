@@ -1,0 +1,60 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e5827bce280cc0a48ada8c14648e89b0, type: 3}
+  m_Name: DefaultDayNight
+  m_EditorClassIdentifier: Etheria.Runtime::Etheria.Runtime.WorldPresentation.EtheriaEnvironmentProfile
+  sunriseHour: 6.25
+  sunsetHour: 18.25
+  twilightHours: 1.15
+  sunAzimuth: 155
+  daySunIntensity: 1.25
+  nightSunIntensity: 0.18
+  dayAmbientIntensity: 1.1
+  nightAmbientIntensity: 0.8
+  daySunColor: {r: 1, g: 0.94, b: 0.82, a: 1}
+  dawnSunColor: {r: 1, g: 0.66, b: 0.39, a: 1}
+  nightSunColor: {r: 0.48, g: 0.61, b: 0.88, a: 1}
+  dayAmbientColor: {r: 0.7, g: 0.78, b: 0.91, a: 1}
+  nightAmbientColor: {r: 0.39, g: 0.49, b: 0.68, a: 1}
+  daySkyColor: {r: 0.48, g: 0.67, b: 0.85, a: 1}
+  dawnSkyColor: {r: 0.96, g: 0.57, b: 0.36, a: 1}
+  nightSkyColor: {r: 0.055, g: 0.085, b: 0.17, a: 1}
+  daySkyExposure: 0.78
+  nightSkyExposure: 0.28
+  skyboxMaterial: {fileID: 2100000, guid: 85aa78c15d389764e9593c51805f520b, type: 2}
+  nightLegibilityFloor: 0.72
+  daylightCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 1
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  cloudShadowStrength: 0.17
+  wetnessResponse: 0.65

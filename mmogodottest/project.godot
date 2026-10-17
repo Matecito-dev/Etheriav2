@@ -1,0 +1,60 @@
+; Engine configuration file.
+; It's best edited using the editor UI and not directly,
+; since the parameters that go here are not all obvious.
+;
+; Format:
+;   [section] ; section goes between []
+;   param=value ; assign values to parameters
+
+config_version=5
+
+[application]
+
+config/name="Etheria"
+run/main_scene="res://app/app.tscn"
+config/features=PackedStringArray("4.7", "GL Compatibility")
+config/icon="res://icon.svg"
+
+[autoload]
+
+EtheriaAPI="*res://core/network/api_client.gd"
+EtheriaRealtime="*res://core/autoload/realtime_client.gd"
+EtheriaAudio="*res://core/autoload/audio_manager.gd"
+EtheriaHeraldry="*res://core/autoload/heraldry_renderer.gd"
+EtheriaGraphics="*res://core/autoload/graphics_settings.gd"
+EtheriaWorldTime="*res://core/autoload/world_time_manager.gd"
+EtheriaPerformance="*res://core/autoload/performance_diagnostics.gd"
+
+[display]
+
+window/size/viewport_width=720
+window/size/viewport_height=1280
+window/size/window_width_override=540
+window/size/window_height_override=960
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+window/handheld/orientation=1
+
+[editor_plugins]
+
+enabled=PackedStringArray("res://addons/etheria_optimized_asset_export/plugin.cfg", "res://addons/etheria_village_editor/plugin.cfg", "res://addons/etheria_world_designer/plugin.cfg", "res://addons/godot_mcp/plugin.cfg", "res://addons/sky_3d/plugin.cfg")
+
+[etheria]
+
+api_base_url="http://127.0.0.1:4000"
+android_api_base_url="https://api.conquestofetheria.com"
+web_base_url="http://127.0.0.1:3001"
+web_api_base_url="https://api.conquestofetheria.com"
+realtime_url=""
+
+[physics]
+
+3d/physics_engine="Jolt Physics"
+
+[rendering]
+
+rendering_device/driver.windows="d3d12"
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+textures/vram_compression/import_s3tc_bptc=true
+textures/vram_compression/import_etc2_astc=true

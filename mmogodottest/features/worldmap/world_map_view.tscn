@@ -1,0 +1,44 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="Script" uid="uid://p80wwcjpf7iw" path="res://features/worldmap/world_map_view.gd" id="1_map"]
+[ext_resource type="PackedScene" path="res://features/worldmap/weather/world_map_weather.tscn" id="2_weather"]
+[ext_resource type="PackedScene" path="res://features/worldmap/vegetation/world_map_vegetation.tscn" id="3_vegetation"]
+[ext_resource type="PackedScene" path="res://features/worldmap/roads/world_map_roads.tscn" id="4_roads"]
+[ext_resource type="PackedScene" path="res://features/worldmap/entities/world_map_entities.tscn" id="5_entities"]
+[ext_resource type="PackedScene" path="res://features/worldmap/points/world_map_points.tscn" id="6_points"]
+[ext_resource type="PackedScene" path="res://features/worldmap/terrain/world_map_chunk_manager.tscn" id="7_chunks"]
+
+[node name="WorldMap3D" type="Node3D"]
+script = ExtResource("1_map")
+
+[node name="EnvironmentRoot" type="Node3D" parent="."]
+
+[node name="CameraRoot" type="Node3D" parent="."]
+
+[node name="TerrainRoot" type="Node3D" parent="."]
+
+[node name="Gestor de chunks" parent="TerrainRoot" instance=ExtResource("7_chunks")]
+
+[node name="WaterRoot" type="Node3D" parent="."]
+
+[node name="RoadsRoot" type="Node3D" parent="."]
+
+[node name="Rutas del mundo" parent="RoadsRoot" instance=ExtResource("4_roads")]
+
+[node name="POIRoot" type="Node3D" parent="."]
+
+[node name="Regiones y POI" parent="POIRoot" instance=ExtResource("6_points")]
+
+[node name="DecorationRoot" type="Node3D" parent="."]
+
+[node name="Vegetacion procedural" parent="DecorationRoot" instance=ExtResource("3_vegetation")]
+
+[node name="EntityRoot" type="Node3D" parent="."]
+
+[node name="Entidades estrategicas" parent="EntityRoot" instance=ExtResource("5_entities")]
+
+
+
+[node name="WeatherRoot" type="Node3D" parent="."]
+
+[node name="Clima WorldMap" parent="WeatherRoot" instance=ExtResource("2_weather")]

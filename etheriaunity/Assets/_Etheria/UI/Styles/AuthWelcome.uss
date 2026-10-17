@@ -1,0 +1,638 @@
+.pre-game-backdrop {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    background-color: rgb(8, 15, 17);
+    background-image: url("project://database/Assets/_Etheria/Art/UI/FrontendKit/landing/hero-conquest-of-etheria.jpg");
+    -unity-background-scale-mode: scale-and-crop;
+    -unity-background-image-tint-color: rgba(160, 176, 190, 0.72);
+}
+
+.landing-backdrop {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    display: none;
+    background-repeat: no-repeat;
+    background-position: center;
+    background-color: rgb(8, 15, 17);
+    -unity-background-scale-mode: scale-and-crop;
+    -unity-background-image-tint-color: rgba(255, 255, 255, 1);
+}
+
+.landing-home-backdrop {
+    display: flex;
+    background-image: url("project://database/Assets/_Etheria/Art/UI/FrontendKit/landing/backgrounds/home-citadel.png");
+}
+
+.landing-login-backdrop {
+    background-image: url("project://database/Assets/_Etheria/Art/UI/FrontendKit/landing/backgrounds/login-kingdom.png");
+}
+
+.landing-register-backdrop {
+    background-image: url("project://database/Assets/_Etheria/Art/UI/FrontendKit/landing/backgrounds/register-kingdom.png");
+}
+
+.world-selection-backdrop {
+    background-image: url("project://database/Assets/_Etheria/Art/UI/FrontendKit/landing/backgrounds/login-kingdom.png");
+    background-position: center;
+}
+
+.app-root.game-mode .pre-game-backdrop {
+    display: none;
+}
+
+.screen-scroll {
+    padding: 0;
+    background-color: rgba(0, 0, 0, 0);
+}
+
+.screen-scroll .unity-scroll-view__vertical-scroller,
+.screen-scroll .unity-scroll-view__horizontal-scroller {
+    display: none;
+}
+
+.welcome-screen {
+    position: relative;
+    width: 100%;
+    max-width: 100%;
+    min-height: 100%;
+    flex-grow: 1;
+    align-items: center;
+    justify-content: flex-start;
+    padding: 28px 13px 24px;
+}
+
+.welcome-scrim {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    background-color: rgba(3, 9, 15, 0.48);
+}
+
+.welcome-content {
+    width: 100%;
+    max-width: 420px;
+    align-items: center;
+    padding: 0;
+}
+
+.welcome-logo {
+    width: 128px;
+    height: 128px;
+    margin-bottom: 15px;
+    background-image: url("project://database/Assets/_Etheria/Art/UI/FrontendKit/landing/logo-conquest-of-etheria-transparent.png");
+    background-repeat: no-repeat;
+    background-position: center;
+    -unity-background-scale-mode: scale-to-fit;
+}
+
+.welcome-changelog {
+    width: 100%;
+    max-width: 400px;
+    margin-bottom: 8px;
+    padding: 11px 13px;
+    border-width: 1px;
+    border-color: rgba(202, 177, 124, 0.38);
+    border-radius: 12px;
+    background-color: rgba(5, 11, 17, 0.78);
+}
+
+.welcome-changelog-heading {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 5px;
+}
+
+.welcome-changelog-title {
+    color: rgb(232, 204, 144);
+    font-size: 9px;
+    letter-spacing: 1.5px;
+    -unity-font-style: bold;
+}
+
+.welcome-version-tag {
+    padding: 3px 7px;
+    border-radius: 7px;
+    background-color: rgba(50, 68, 78, 0.72);
+    color: rgb(215, 226, 225);
+    font-size: 8px;
+    letter-spacing: 0.5px;
+    -unity-font-style: bold;
+}
+
+.welcome-update-row {
+    min-height: 21px;
+    flex-direction: row;
+    align-items: center;
+}
+
+.welcome-update-mark {
+    width: 5px;
+    min-width: 5px;
+    height: 5px;
+    margin-right: 8px;
+    border-radius: 3px;
+    background-color: rgb(224, 185, 104);
+}
+
+.welcome-update-copy {
+    color: rgb(213, 219, 213);
+    font-size: 9px;
+    white-space: normal;
+}
+
+.welcome-bottom-action {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    padding: 0 13px 12px;
+    justify-content: center;
+    align-items: center;
+}
+
+.welcome-art-button {
+    width: 100%;
+    max-width: 360px;
+    align-self: center;
+    height: 120px;
+    margin-bottom: -3px;
+    padding: 0;
+    border-width: 0;
+    border-radius: 0;
+    background-color: rgba(0, 0, 0, 0);
+    background-repeat: no-repeat;
+    background-position: center;
+    -unity-background-image-tint-color: rgba(255, 255, 255, 1);
+    -unity-background-scale-mode: scale-to-fit;
+}
+
+.welcome-art-button:hover {
+    -unity-background-image-tint-color: rgba(255, 255, 255, 0.92);
+}
+
+.welcome-play-button {
+    background-image: url("project://database/Assets/_Etheria/Art/UI/FrontendKit/landing/buttons/button-jugar.png");
+}
+
+.auth-screen {
+    position: relative;
+    width: 100%;
+    max-width: 1060px;
+    flex-grow: 1;
+    margin-top: 0;
+    align-self: center;
+    justify-content: center;
+    padding: 10px 12px 16px;
+}
+
+.auth-scrim {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    background-color: rgba(2, 6, 10, 0.58);
+}
+
+.auth-back-button {
+    min-height: 0;
+    align-self: flex-start;
+    margin: 0 0 5px 1px;
+}
+
+.auth-layout {
+    width: 100%;
+    max-width: 500px;
+    flex-direction: column;
+    align-self: center;
+    align-items: center;
+    justify-content: center;
+    padding: 4px 0 8px;
+}
+
+.auth-intro-panel {
+    width: 100%;
+    align-items: center;
+    padding: 2px 5px 10px;
+}
+
+.auth-brand-mark {
+    width: 116px;
+    height: 100px;
+    margin-bottom: 7px;
+    background-image: url("project://database/Assets/_Etheria/Art/UI/FrontendKit/landing/logo-conquest-of-etheria-transparent.png");
+    background-repeat: no-repeat;
+    background-position: center;
+    -unity-background-scale-mode: scale-to-fit;
+}
+
+.auth-intro-panel .eyebrow-row {
+    margin-bottom: 4px;
+}
+
+.auth-intro-panel .screen-title {
+    margin-bottom: 3px;
+    font-size: 20px;
+    color: rgb(255, 246, 222);
+    -unity-font: url("project://database/Assets/_Etheria/Art/UI/Fonts/Cinzel-Regular.ttf");
+    -unity-text-align: middle-center;
+}
+
+.auth-intro-panel .screen-lede {
+    max-width: 330px;
+    margin-bottom: 0;
+    font-size: 10px;
+    color: rgb(224, 226, 216);
+    -unity-text-align: middle-center;
+}
+
+.auth-form-content {
+    width: 100%;
+    max-width: 420px;
+    align-self: center;
+    padding: 9px 11px 6px;
+    background-color: rgba(5, 10, 14, 0.84);
+    border-width: 1px;
+    border-color: rgba(221, 181, 103, 0.58);
+    border-radius: 12px;
+}
+
+.auth-form-heading {
+    margin-bottom: 4px;
+    padding-bottom: 5px;
+    border-bottom-color: rgba(223, 187, 111, 0.31);
+}
+
+.auth-form-heading .eyebrow {
+    font-size: 8px;
+}
+
+.auth-form-title {
+    margin-top: 2px;
+    font-size: 17px;
+    color: rgb(255, 239, 197);
+    -unity-font: url("project://database/Assets/_Etheria/Art/UI/Fonts/Cinzel-Regular.ttf");
+}
+
+.auth-form-field {
+    margin-bottom: 7px;
+}
+
+.auth-form-field .unity-base-field__label {
+    margin-bottom: 4px;
+    color: rgb(245, 225, 184);
+    font-size: 11px;
+    -unity-font-style: bold;
+}
+
+.auth-form-field .unity-base-field__input {
+    min-height: 46px;
+    padding-left: 11px;
+    padding-right: 11px;
+    border-width: 1px;
+    border-color: rgba(226, 194, 129, 0.78);
+    border-radius: 7px;
+    background-color: rgba(3, 8, 13, 0.96);
+}
+
+.auth-form-field .unity-base-text-field__input,
+.auth-form-field .unity-base-text-field__input > .unity-text-element,
+.auth-form-field .unity-text-field__input,
+.auth-form-field .unity-text-field__input > .unity-text-element {
+    color: rgb(255, 250, 237);
+}
+
+.auth-form-field .unity-base-text-field__input--placeholder {
+    color: rgb(166, 175, 178);
+}
+
+.auth-form-field:focus > .unity-base-field__input {
+    border-color: rgb(111, 198, 235);
+}
+
+.remember-toggle {
+    margin-top: 1px;
+    margin-bottom: 7px;
+    color: rgb(190, 189, 168);
+    font-size: 10px;
+}
+
+.auth-submit-button {
+    margin-top: 4px;
+}
+
+.auth-switch-row {
+    margin-top: 5px;
+}
+
+.auth-secure-note {
+    margin-top: 6px;
+    padding-top: 6px;
+}
+
+.auth-screen.auth-register-mode .auth-intro-panel {
+    padding-bottom: 1px;
+}
+
+.auth-screen.auth-register-mode .auth-intro-panel .eyebrow-row {
+    display: none;
+}
+
+.auth-screen.auth-register-mode .screen-title {
+    margin-bottom: 2px;
+    font-size: 18px;
+}
+
+.auth-screen.auth-register-mode .screen-lede {
+    font-size: 9px;
+}
+
+.auth-register-mode .auth-form-field {
+    margin-bottom: 3px;
+}
+
+.auth-register-mode .auth-form-field .unity-base-field__input {
+    min-height: 44px;
+}
+
+.auth-screen.auth-register-mode .remember-toggle,
+.auth-screen.auth-register-mode .auth-secure-note {
+    display: none;
+}
+
+.world-screen {
+    width: 100%;
+    padding: 22px 16px 24px;
+}
+
+@media (min-width: 760px) {
+    .welcome-screen {
+        align-items: center;
+        justify-content: flex-start;
+        padding: 32px 7vw 24px;
+    }
+
+    .welcome-bottom-action { padding-bottom: 18px; }
+
+    .welcome-content { max-width: 420px; }
+
+    .welcome-logo { width: 150px; height: 150px; }
+
+    .auth-screen {
+        padding: 18px 24px 28px;
+    }
+
+    .auth-layout {
+        max-width: 950px;
+        flex-direction: row;
+        align-items: stretch;
+        padding: 22px;
+    }
+
+    .auth-intro-panel {
+        width: 41%;
+        min-width: 270px;
+        align-items: flex-start;
+        justify-content: center;
+        padding: 18px 22px;
+    }
+
+    .auth-brand-mark {
+        width: 164px;
+        height: 128px;
+        margin-bottom: 14px;
+    }
+
+    .auth-intro-panel .screen-title,
+    .auth-intro-panel .screen-lede {
+        text-align: left;
+        -unity-text-align: middle-left;
+    }
+
+    .auth-intro-panel .screen-title {
+        font-size: 25px;
+    }
+
+    .auth-intro-panel .screen-lede {
+        max-width: 290px;
+    }
+
+    .auth-promise-row {
+        display: flex;
+        width: 100%;
+        margin-top: 12px;
+        padding: 9px;
+        border-width: 1px;
+        border-color: rgba(205, 174, 108, 0.22);
+        border-radius: 8px;
+        background-color: rgba(7, 18, 18, 0.62);
+    }
+
+    .auth-form-content {
+        width: 56%;
+        max-width: 490px;
+        margin-left: 16px;
+        padding: 20px 22px 16px;
+    }
+
+    .auth-screen.auth-register-mode .auth-intro-panel .eyebrow-row {
+        display: flex;
+    }
+
+    .auth-screen.auth-register-mode .screen-title {
+        font-size: 25px;
+    }
+
+    .auth-form-heading {
+        margin-bottom: 8px;
+        padding-bottom: 8px;
+    }
+
+    .auth-form-field .unity-base-field__input {
+        min-height: 44px;
+    }
+
+    .auth-submit-button {
+        min-height: 49px;
+    }
+}
+
+.auth-art-button {
+    padding: 0;
+    border-width: 0;
+    border-radius: 0;
+    background-color: rgba(0, 0, 0, 0);
+    background-repeat: no-repeat;
+    background-position: center;
+    -unity-background-image-tint-color: rgba(255, 255, 255, 1);
+    -unity-background-scale-mode: scale-to-fit;
+}
+
+.auth-art-button:hover,
+.auth-art-button:active {
+    background-color: rgba(0, 0, 0, 0);
+    -unity-background-image-tint-color: rgba(255, 255, 255, 1);
+}
+
+.auth-art-button:disabled {
+    -unity-background-image-tint-color: rgba(151, 166, 180, 0.55);
+}
+
+.auth-back-art-button {
+    width: 132px;
+    height: 48px;
+    background-image: url("project://database/Assets/_Etheria/Art/UI/FrontendKit/landing/buttons/button-volver.png");
+}
+
+.auth-submit-button.auth-submit-login {
+    width: 100%;
+    max-width: 330px;
+    min-height: 96px;
+    height: 96px;
+    align-self: center;
+    background-image: url("project://database/Assets/_Etheria/Art/UI/FrontendKit/landing/buttons/button-iniciar-sesion.png");
+}
+
+.auth-submit-button.auth-submit-register {
+    width: 100%;
+    max-width: 330px;
+    min-height: 96px;
+    height: 96px;
+    align-self: center;
+    background-image: url("project://database/Assets/_Etheria/Art/UI/FrontendKit/landing/buttons/button-registrarse.png");
+}
+
+.auth-switch-button.auth-switch-register {
+    width: 142px;
+    min-width: 142px;
+    height: 51px;
+    min-height: 51px;
+    margin: -7px 0 -7px 4px;
+    background-image: url("project://database/Assets/_Etheria/Art/UI/FrontendKit/landing/buttons/button-registrarse.png");
+}
+
+.auth-switch-button.auth-switch-login {
+    width: 150px;
+    min-width: 150px;
+    height: 51px;
+    min-height: 51px;
+    margin: -7px 0 -7px 4px;
+    background-image: url("project://database/Assets/_Etheria/Art/UI/FrontendKit/landing/buttons/button-iniciar-sesion.png");
+}
+
+@media (max-width: 480px) {
+    .welcome-screen {
+        min-height: 100%;
+        padding: 12px 9px 16px;
+    }
+
+    .welcome-bottom-action { padding: 0 9px 10px; }
+    .welcome-logo { width: 112px; height: 112px; }
+    .welcome-changelog { padding: 9px 11px; }
+    .welcome-update-copy { font-size: 8px; }
+    .welcome-art-button { height: 110px; }
+
+    .auth-screen {
+        padding: 8px 10px 14px;
+    }
+
+    .world-screen {
+        padding: 12px 10px 18px;
+    }
+
+    .auth-back-button {
+        margin-bottom: 4px;
+    }
+
+    .auth-screen.auth-register-mode .auth-intro-panel {
+        padding-top: 0;
+        padding-bottom: 1px;
+    }
+
+    .auth-screen.auth-register-mode .auth-intro-panel .eyebrow-row {
+        display: none;
+    }
+
+    .auth-screen.auth-register-mode .screen-title {
+        margin-bottom: 2px;
+        font-size: 18px;
+    }
+
+    .auth-screen.auth-register-mode .screen-lede {
+        font-size: 9px;
+    }
+
+    .auth-layout {
+        padding: 3px 0 6px;
+    }
+
+    .auth-form-content {
+        padding: 13px 14px 11px;
+        border-radius: 11px;
+    }
+
+    .auth-register-mode .auth-form-heading {
+        margin-bottom: 4px;
+        padding-bottom: 5px;
+    }
+
+    .auth-register-mode .auth-form-field {
+        margin-bottom: 3px;
+    }
+
+    .auth-register-mode .auth-form-field .unity-base-field__label {
+        margin-bottom: 2px;
+    }
+
+    .auth-register-mode .auth-form-field .unity-base-field__input {
+        min-height: 44px;
+    }
+
+    .auth-form-field .unity-base-field__input {
+        min-height: 44px;
+    }
+
+    .auth-submit-button.auth-submit-login,
+    .auth-submit-button.auth-submit-register {
+        height: 82px;
+        min-height: 82px;
+    }
+
+    .auth-switch-button.auth-switch-register,
+    .auth-switch-button.auth-switch-login {
+        width: 126px;
+        min-width: 126px;
+        height: 45px;
+        min-height: 45px;
+    }
+}
+
+@media (max-height: 690px) {
+    .welcome-screen {
+        min-height: 0;
+        padding-top: 6px;
+        padding-bottom: 8px;
+    }
+
+    .welcome-bottom-action { padding-bottom: 6px; }
+
+    .welcome-content {
+        padding-top: 0;
+        padding-bottom: 0;
+    }
+
+    .welcome-logo { width: 88px; height: 88px; }
+
+    .welcome-changelog { padding-top: 8px; padding-bottom: 8px; }
+    .welcome-update-row { min-height: 19px; }
+    .welcome-art-button { height: 92px; }
+}

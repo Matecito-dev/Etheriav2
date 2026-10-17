@@ -1,0 +1,9 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <ui:VisualElement class="market-offer-option">
+        <ui:VisualElement class="market-offer-copy">
+            <ui:Label name="market-offer-title" text="Oferta del mundo" class="market-offer-title" />
+            <ui:Label name="market-offer-meta" text="Expira · comisión de publicación" class="market-offer-meta" />
+        </ui:VisualElement>
+        <ui:Button name="market-offer-accept" text="Aceptar" class="market-accept-button" />
+    </ui:VisualElement>
+</ui:UXML>

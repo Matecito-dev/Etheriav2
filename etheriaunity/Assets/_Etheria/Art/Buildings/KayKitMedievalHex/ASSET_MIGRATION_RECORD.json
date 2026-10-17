@@ -1,0 +1,1161 @@
+{
+  "creator": "Kay Lousberg (KayKit)",
+  "sourceDirectory": "assets/3d/kaykit-medieval-hex/gltf/buildings",
+  "importer": "glTFast 6.14.1; originals preserved as glTF plus binary buffers and texture atlases",
+  "items": [
+    {
+      "assetId": "kaykit.medieval-hex.blue.building_archeryrange_blue_bin",
+      "path": "gltf/buildings/blue/building_archeryrange_blue.bin",
+      "sha256": "10c8477c5c7d53e8d6062e9dd45f24e79114fe44bdd1b94b0cb5152c3e6fb3a9",
+      "bytes": 202372
+    },
+    {
+      "assetId": "kaykit.medieval-hex.blue.building_archeryrange_blue_gltf",
+      "path": "gltf/buildings/blue/building_archeryrange_blue.gltf",
+      "sha256": "d1bda2174779c08e01ef3ea79695a8bad11ba710ce19f49c3934386568eedb85",
+      "bytes": 3090
+    },
+    {
+      "assetId": "kaykit.medieval-hex.blue.building_barracks_blue_bin",
+      "path": "gltf/buildings/blue/building_barracks_blue.bin",
+      "sha256": "e3613795eeb9a6366920771b7b1c2b67b2b1df8c39b3ac82edc22d816c18499e",
+      "bytes": 229676
+    },
+    {
+      "assetId": "kaykit.medieval-hex.blue.building_barracks_blue_gltf",
+      "path": "gltf/buildings/blue/building_barracks_blue.gltf",
+      "sha256": "a4f3aaa7ebb33cf0d86a139941b350e580e3e1376e3ead99a5aaecb5de2f3817",
+      "bytes": 3078
+    },
+    {
+      "assetId": "kaykit.medieval-hex.blue.building_blacksmith_blue_bin",
+      "path": "gltf/buildings/blue/building_blacksmith_blue.bin",
+      "sha256": "2b5f91972249f3b4acee5d293b0291769213f3bd6272bd3fdacbd2b113b82853",
+      "bytes": 123036
+    },
+    {
+      "assetId": "kaykit.medieval-hex.blue.building_blacksmith_blue_gltf",
+      "path": "gltf/buildings/blue/building_blacksmith_blue.gltf",
+      "sha256": "b9b76474cde5a379334b31cf8ef108c26e8051b6f7560402cd7c2a100fb4bf54",
+      "bytes": 3103
+    },
+    {
+      "assetId": "kaykit.medieval-hex.blue.building_castle_blue_bin",
+      "path": "gltf/buildings/blue/building_castle_blue.bin",
+      "sha256": "519004b02fe38eeadecf1f12722e47e40c342fa4bb01ade370734c63936d66a5",
+      "bytes": 317732
+    },
+    {
+      "assetId": "kaykit.medieval-hex.blue.building_castle_blue_gltf",
+      "path": "gltf/buildings/blue/building_castle_blue.gltf",
+      "sha256": "f23ede8641122d2226f02a5fdb4957dfedec99accf27240f07ef7fb312696759",
+      "bytes": 3072
+    },
+    {
+      "assetId": "kaykit.medieval-hex.blue.building_church_blue_bin",
+      "path": "gltf/buildings/blue/building_church_blue.bin",
+      "sha256": "f1609a2910972dd82f948b7265e65646a93cbe303d5deb7c69d5b3d6f4f50dda",
+      "bytes": 89736
+    },
+    {
+      "assetId": "kaykit.medieval-hex.blue.building_church_blue_gltf",
+      "path": "gltf/buildings/blue/building_church_blue.gltf",
+      "sha256": "ac2d9dfbdcffd1604e1522ddb26fe27c1feae2bc01bf90664c8044b22926867b",
+      "bytes": 3089
+    },
+    {
+      "assetId": "kaykit.medieval-hex.blue.building_home_A_blue_bin",
+      "path": "gltf/buildings/blue/building_home_A_blue.bin",
+      "sha256": "31c30bc9d4fb9ac6182e20331f2501ec153131ca01a57d8412a6b8e6219c23fd",
+      "bytes": 55348
+    },
+    {
+      "assetId": "kaykit.medieval-hex.blue.building_home_A_blue_gltf",
+      "path": "gltf/buildings/blue/building_home_A_blue.gltf",
+      "sha256": "60b3568e086d586b491eed8168c46acb61bb9670fb2c296faa64929b18dfcbea",
+      "bytes": 3090
+    },
+    {
+      "assetId": "kaykit.medieval-hex.blue.building_home_B_blue_bin",
+      "path": "gltf/buildings/blue/building_home_B_blue.bin",
+      "sha256": "a9736eef43b33d8963f1f54b709eb4395cd5069aa6317b09856687d4045059ca",
+      "bytes": 82120
+    },
+    {
+      "assetId": "kaykit.medieval-hex.blue.building_home_B_blue_gltf",
+      "path": "gltf/buildings/blue/building_home_B_blue.gltf",
+      "sha256": "bf503f4edcd3a744a021ccdd5b9215f6c8934ef87fa44d95632cb653422797eb",
+      "bytes": 3090
+    },
+    {
+      "assetId": "kaykit.medieval-hex.blue.building_lumbermill_blue_bin",
+      "path": "gltf/buildings/blue/building_lumbermill_blue.bin",
+      "sha256": "48833c0baee78d6f896fbeda6210492b303101dd5aea686b529614ebb9888247",
+      "bytes": 166284
+    },
+    {
+      "assetId": "kaykit.medieval-hex.blue.building_lumbermill_blue_gltf",
+      "path": "gltf/buildings/blue/building_lumbermill_blue.gltf",
+      "sha256": "bf6ff5811c7e4aac10dbd32d0cb26b2dda6e31b894726bf9d567371a0fb1f1b4",
+      "bytes": 7358
+    },
+    {
+      "assetId": "kaykit.medieval-hex.blue.building_market_blue_bin",
+      "path": "gltf/buildings/blue/building_market_blue.bin",
+      "sha256": "35713e17b24a26274ba38def66f17fe838987e4e8f803cf680140b3754676442",
+      "bytes": 152160
+    },
+    {
+      "assetId": "kaykit.medieval-hex.blue.building_market_blue_gltf",
+      "path": "gltf/buildings/blue/building_market_blue.gltf",
+      "sha256": "24874a4651dfff0d1aea31e15a32b9c35122958764c6f968ca55f286285ffbe9",
+      "bytes": 3091
+    },
+    {
+      "assetId": "kaykit.medieval-hex.blue.building_mine_blue_bin",
+      "path": "gltf/buildings/blue/building_mine_blue.bin",
+      "sha256": "aaceea5aebc4039839feeade050616c9dd49e1c67d0f90442fa9a24f5aef186e",
+      "bytes": 66020
+    },
+    {
+      "assetId": "kaykit.medieval-hex.blue.building_mine_blue_gltf",
+      "path": "gltf/buildings/blue/building_mine_blue.gltf",
+      "sha256": "fe21db192f3ee7d40bd5f64a1d3782c6301b92a6676ca8a4d43e8c3e85ab7695",
+      "bytes": 3084
+    },
+    {
+      "assetId": "kaykit.medieval-hex.blue.building_tavern_blue_bin",
+      "path": "gltf/buildings/blue/building_tavern_blue.bin",
+      "sha256": "00a4f91c275d168a4fcaea5f35cd4839047b498232f5f807d29ec17aa9490fe9",
+      "bytes": 170848
+    },
+    {
+      "assetId": "kaykit.medieval-hex.blue.building_tavern_blue_gltf",
+      "path": "gltf/buildings/blue/building_tavern_blue.gltf",
+      "sha256": "58a3573cf468f9c5f1d03a6da74fbc884f5f662ccddbfef2a10860abfe50109b",
+      "bytes": 3093
+    },
+    {
+      "assetId": "kaykit.medieval-hex.blue.building_tower_A_blue_bin",
+      "path": "gltf/buildings/blue/building_tower_A_blue.bin",
+      "sha256": "5feb3e59e0a48d3bfaf852374c870b28452526c795ac54c344a23e57f4e5211d",
+      "bytes": 112860
+    },
+    {
+      "assetId": "kaykit.medieval-hex.blue.building_tower_A_blue_gltf",
+      "path": "gltf/buildings/blue/building_tower_A_blue.gltf",
+      "sha256": "792eee30a2c4524a1c26eace28cd7b324ef86a72120766399e695923ea06058c",
+      "bytes": 5047
+    },
+    {
+      "assetId": "kaykit.medieval-hex.blue.building_tower_B_blue_bin",
+      "path": "gltf/buildings/blue/building_tower_B_blue.bin",
+      "sha256": "3b01d5ece1aa3a8f5ebb48ae344f0be8678d329ec68822634955e27468a5bc85",
+      "bytes": 130956
+    },
+    {
+      "assetId": "kaykit.medieval-hex.blue.building_tower_B_blue_gltf",
+      "path": "gltf/buildings/blue/building_tower_B_blue.gltf",
+      "sha256": "41c06933eec6ddcd043c2411e4e6c82ba2efd8371e09d8565b22e14b7d57b33e",
+      "bytes": 5048
+    },
+    {
+      "assetId": "kaykit.medieval-hex.blue.building_tower_base_blue_bin",
+      "path": "gltf/buildings/blue/building_tower_base_blue.bin",
+      "sha256": "3f2e11bc4c7cde36a01c9d5fb5dbb98d78d02e6708800fe12b7914698e34da35",
+      "bytes": 81708
+    },
+    {
+      "assetId": "kaykit.medieval-hex.blue.building_tower_base_blue_gltf",
+      "path": "gltf/buildings/blue/building_tower_base_blue.gltf",
+      "sha256": "60c9ea992b4dd584f57183a6c9b89619ff36eda2c81be71cefdb8704bdf84f4a",
+      "bytes": 3065
+    },
+    {
+      "assetId": "kaykit.medieval-hex.blue.building_tower_catapult_blue_bin",
+      "path": "gltf/buildings/blue/building_tower_catapult_blue.bin",
+      "sha256": "d82e0c0670fb6c749ad087b6af240a45c24a072fbd011fb9ec0bbeb529f00856",
+      "bytes": 145184
+    },
+    {
+      "assetId": "kaykit.medieval-hex.blue.building_tower_catapult_blue_gltf",
+      "path": "gltf/buildings/blue/building_tower_catapult_blue.gltf",
+      "sha256": "cc23de622ab29c4850e0eb4343f35a2db2b3e54662d0dc4192e3febf327d2f42",
+      "bytes": 7298
+    },
+    {
+      "assetId": "kaykit.medieval-hex.blue.building_watermill_blue_bin",
+      "path": "gltf/buildings/blue/building_watermill_blue.bin",
+      "sha256": "043cdc74fab6d256ddac1eeb512c99d03f1cefd6ef90b7b2ac8d572effdae003",
+      "bytes": 111336
+    },
+    {
+      "assetId": "kaykit.medieval-hex.blue.building_watermill_blue_gltf",
+      "path": "gltf/buildings/blue/building_watermill_blue.gltf",
+      "sha256": "281a21d9965f3c09126482412a52442b8c008a26a148ee51a73d6dd090bc3d78",
+      "bytes": 5235
+    },
+    {
+      "assetId": "kaykit.medieval-hex.blue.building_well_blue_bin",
+      "path": "gltf/buildings/blue/building_well_blue.bin",
+      "sha256": "5c50811c6666df2a9b43afc1a83ccccf19678c0f8e40c3ca0bf341722dc5133f",
+      "bytes": 42340
+    },
+    {
+      "assetId": "kaykit.medieval-hex.blue.building_well_blue_gltf",
+      "path": "gltf/buildings/blue/building_well_blue.gltf",
+      "sha256": "66305823322b2e6a7f1cb8d8bf0d91ed9b94b8d96f61d0f7af77bd0d09f6463e",
+      "bytes": 3083
+    },
+    {
+      "assetId": "kaykit.medieval-hex.blue.building_windmill_blue_bin",
+      "path": "gltf/buildings/blue/building_windmill_blue.bin",
+      "sha256": "ced3ff9447703352a7d57e2beb5b5e6f0c661c4d6c623a5d4efc22740103f467",
+      "bytes": 141680
+    },
+    {
+      "assetId": "kaykit.medieval-hex.blue.building_windmill_blue_gltf",
+      "path": "gltf/buildings/blue/building_windmill_blue.gltf",
+      "sha256": "a98412d4bcd016ce63f66b5d7193adf664867c3649829707b04586fb73e31f38",
+      "bytes": 7328
+    },
+    {
+      "assetId": "kaykit.medieval-hex.blue.hexagons_medieval_png",
+      "path": "gltf/buildings/blue/hexagons_medieval.png",
+      "sha256": "5301a06866ba3be68dcc14cc429bd6d0f69004b72884283715d7e233f2e9782e",
+      "bytes": 15783
+    },
+    {
+      "assetId": "kaykit.medieval-hex.green.building_archeryrange_green_bin",
+      "path": "gltf/buildings/green/building_archeryrange_green.bin",
+      "sha256": "1d688555b2410a87d7112e4318c7954f3333cc96d594c64b678151d9d8b64a57",
+      "bytes": 202372
+    },
+    {
+      "assetId": "kaykit.medieval-hex.green.building_archeryrange_green_gltf",
+      "path": "gltf/buildings/green/building_archeryrange_green.gltf",
+      "sha256": "cf9fa4021ef5327645607bbfb3547040a03b6543f0ff9a765d3240b8338b1a6d",
+      "bytes": 3093
+    },
+    {
+      "assetId": "kaykit.medieval-hex.green.building_barracks_green_bin",
+      "path": "gltf/buildings/green/building_barracks_green.bin",
+      "sha256": "3f0f2bf64bb51fa16eeab8c5a5fdbc7c7dea9b248c12a6ee0bcdb0f490ac04fb",
+      "bytes": 229676
+    },
+    {
+      "assetId": "kaykit.medieval-hex.green.building_barracks_green_gltf",
+      "path": "gltf/buildings/green/building_barracks_green.gltf",
+      "sha256": "60c13c9844f88f96c7d1261aa4605ea9356b0a1cd820a23bdb9d2f6381174a1e",
+      "bytes": 3081
+    },
+    {
+      "assetId": "kaykit.medieval-hex.green.building_blacksmith_green_bin",
+      "path": "gltf/buildings/green/building_blacksmith_green.bin",
+      "sha256": "3ed1427c327fcfb7e51bb6933827d54a4343c6ed900dd2a21b262a0d610ae5bc",
+      "bytes": 123036
+    },
+    {
+      "assetId": "kaykit.medieval-hex.green.building_blacksmith_green_gltf",
+      "path": "gltf/buildings/green/building_blacksmith_green.gltf",
+      "sha256": "7328601cdb99a756bdf59974562a106cbdb4aa266081a74795532ca0549c4792",
+      "bytes": 3106
+    },
+    {
+      "assetId": "kaykit.medieval-hex.green.building_castle_green_bin",
+      "path": "gltf/buildings/green/building_castle_green.bin",
+      "sha256": "80dde2497fdd208a8a9b29b8168533b1cbef7ae05962b408459dcc6a0abcd8fe",
+      "bytes": 317732
+    },
+    {
+      "assetId": "kaykit.medieval-hex.green.building_castle_green_gltf",
+      "path": "gltf/buildings/green/building_castle_green.gltf",
+      "sha256": "6739f651daf33b406c0abb0b91af49315059a0e70012bd01b77b30695f4bd98c",
+      "bytes": 3075
+    },
+    {
+      "assetId": "kaykit.medieval-hex.green.building_church_green_bin",
+      "path": "gltf/buildings/green/building_church_green.bin",
+      "sha256": "ec1b00b7b6e8644c0b6885fa2f5b39bbc4be701090d40051969f2651f37223ae",
+      "bytes": 89736
+    },
+    {
+      "assetId": "kaykit.medieval-hex.green.building_church_green_gltf",
+      "path": "gltf/buildings/green/building_church_green.gltf",
+      "sha256": "e5e21972f5d24198e2cac2cf76f985954e9348c7e89ffe500f7aea2bbe265e8c",
+      "bytes": 3092
+    },
+    {
+      "assetId": "kaykit.medieval-hex.green.building_home_A_green_bin",
+      "path": "gltf/buildings/green/building_home_A_green.bin",
+      "sha256": "cd4992c75bf0c3ea3f21de2f0cf14f7783b158aa6b94cc3d433848cece0bfc04",
+      "bytes": 55348
+    },
+    {
+      "assetId": "kaykit.medieval-hex.green.building_home_A_green_gltf",
+      "path": "gltf/buildings/green/building_home_A_green.gltf",
+      "sha256": "43eec5e22564befc0ad5d283d92a577e0271682501c348ae3b22067e5b43a59e",
+      "bytes": 3093
+    },
+    {
+      "assetId": "kaykit.medieval-hex.green.building_home_B_green_bin",
+      "path": "gltf/buildings/green/building_home_B_green.bin",
+      "sha256": "b9802b0ffb9692475264566ad76ee23f99c331093cf2670b3a8a1b0f72202373",
+      "bytes": 82120
+    },
+    {
+      "assetId": "kaykit.medieval-hex.green.building_home_B_green_gltf",
+      "path": "gltf/buildings/green/building_home_B_green.gltf",
+      "sha256": "228e13e5ad7f78ad03407d4a2d7496d566b4657a0ec6736591dca9328427cafc",
+      "bytes": 3093
+    },
+    {
+      "assetId": "kaykit.medieval-hex.green.building_lumbermill_green_bin",
+      "path": "gltf/buildings/green/building_lumbermill_green.bin",
+      "sha256": "94153bb2bef6a9d72ebdd311e0e47d01a00703722c0717c6eb1fc463e5604b0c",
+      "bytes": 166284
+    },
+    {
+      "assetId": "kaykit.medieval-hex.green.building_lumbermill_green_gltf",
+      "path": "gltf/buildings/green/building_lumbermill_green.gltf",
+      "sha256": "fbbfa52b3a53cf3aa0df0f18f7a21709e7ae0c04d24862ec0e4b710f47debc7a",
+      "bytes": 7365
+    },
+    {
+      "assetId": "kaykit.medieval-hex.green.building_market_green_bin",
+      "path": "gltf/buildings/green/building_market_green.bin",
+      "sha256": "1f432aaf7f203d8f2a4804115a9a70e010d5a62f2efe81667a6bb132bb4b3c92",
+      "bytes": 152160
+    },
+    {
+      "assetId": "kaykit.medieval-hex.green.building_market_green_gltf",
+      "path": "gltf/buildings/green/building_market_green.gltf",
+      "sha256": "c573569fbdce0634fab7fe2260c58c436b2904a71ff789d63f2f6b9297f60994",
+      "bytes": 3094
+    },
+    {
+      "assetId": "kaykit.medieval-hex.green.building_mine_green_bin",
+      "path": "gltf/buildings/green/building_mine_green.bin",
+      "sha256": "e99c0eb333234832ee1e00372897a85af91eb787de32923baa3d2b44b7051ded",
+      "bytes": 66020
+    },
+    {
+      "assetId": "kaykit.medieval-hex.green.building_mine_green_gltf",
+      "path": "gltf/buildings/green/building_mine_green.gltf",
+      "sha256": "2ddc0a7f59fc845cb1dd7a8d063d7d325cfff5aa0d1abedeb0286c85d9d0e79d",
+      "bytes": 3087
+    },
+    {
+      "assetId": "kaykit.medieval-hex.green.building_tavern_green_bin",
+      "path": "gltf/buildings/green/building_tavern_green.bin",
+      "sha256": "6c5efd723218f11285837ba740bab0d246f649589860a67c590db6b6c6cb2647",
+      "bytes": 170848
+    },
+    {
+      "assetId": "kaykit.medieval-hex.green.building_tavern_green_gltf",
+      "path": "gltf/buildings/green/building_tavern_green.gltf",
+      "sha256": "ed40d681c06989e9bffb440526ddbd133e805dd92601bfaf4a77f7347c59252f",
+      "bytes": 3096
+    },
+    {
+      "assetId": "kaykit.medieval-hex.green.building_tower_A_green_bin",
+      "path": "gltf/buildings/green/building_tower_A_green.bin",
+      "sha256": "56fd1f8c7233706b77aa704a73dc65dfb178e706e0e33d41bdaf69b799b4aa9e",
+      "bytes": 112860
+    },
+    {
+      "assetId": "kaykit.medieval-hex.green.building_tower_A_green_gltf",
+      "path": "gltf/buildings/green/building_tower_A_green.gltf",
+      "sha256": "8d144181835e2069bdbc55fc53bbe1639a0db6c9b005e0f21f71543151ebd5ac",
+      "bytes": 5052
+    },
+    {
+      "assetId": "kaykit.medieval-hex.green.building_tower_B_green_bin",
+      "path": "gltf/buildings/green/building_tower_B_green.bin",
+      "sha256": "1949858ca4d0f1f468d33af49b020c3fe787583ff09c4681e095fa1d7d829c53",
+      "bytes": 130956
+    },
+    {
+      "assetId": "kaykit.medieval-hex.green.building_tower_B_green_gltf",
+      "path": "gltf/buildings/green/building_tower_B_green.gltf",
+      "sha256": "bdea3426dcfd1afb61065f632794da9dbd1aae3a196ef55a43bc72222987932c",
+      "bytes": 5053
+    },
+    {
+      "assetId": "kaykit.medieval-hex.green.building_tower_base_green_bin",
+      "path": "gltf/buildings/green/building_tower_base_green.bin",
+      "sha256": "7bdb019ce8f12b6d8dc8d6c497e89d6aedcf39c835126e04e1c7dd0d809d4a1a",
+      "bytes": 81708
+    },
+    {
+      "assetId": "kaykit.medieval-hex.green.building_tower_base_green_gltf",
+      "path": "gltf/buildings/green/building_tower_base_green.gltf",
+      "sha256": "da56a8e76954aca4e4dfddf0a9a6c12bce37d2b00a4afd2846651e8c1ec4c3ed",
+      "bytes": 3068
+    },
+    {
+      "assetId": "kaykit.medieval-hex.green.building_tower_catapult_green_bin",
+      "path": "gltf/buildings/green/building_tower_catapult_green.bin",
+      "sha256": "5903461ea3fe0c2887a915cf46cbfaf89871e0c10125f8ceceb3e40b7b350277",
+      "bytes": 145184
+    },
+    {
+      "assetId": "kaykit.medieval-hex.green.building_tower_catapult_green_gltf",
+      "path": "gltf/buildings/green/building_tower_catapult_green.gltf",
+      "sha256": "5897198b0f5caf37ea614365be1272dc7eba9aa05502e1e1157ff174117878d7",
+      "bytes": 7305
+    },
+    {
+      "assetId": "kaykit.medieval-hex.green.building_watermill_green_bin",
+      "path": "gltf/buildings/green/building_watermill_green.bin",
+      "sha256": "eb1d69559820ab521d616651d308fb2e2a6fcd6e27b1b36f0b8be34664bf6f01",
+      "bytes": 111336
+    },
+    {
+      "assetId": "kaykit.medieval-hex.green.building_watermill_green_gltf",
+      "path": "gltf/buildings/green/building_watermill_green.gltf",
+      "sha256": "4083fc4f0c05d12edfe83d20ad42f79539b5fa4b28074566d1a3429420026e23",
+      "bytes": 5240
+    },
+    {
+      "assetId": "kaykit.medieval-hex.green.building_well_green_bin",
+      "path": "gltf/buildings/green/building_well_green.bin",
+      "sha256": "3fd2b9f0d8196aeb653d837020673a72521e2ecfa40bc46363f75010eeb0b488",
+      "bytes": 42340
+    },
+    {
+      "assetId": "kaykit.medieval-hex.green.building_well_green_gltf",
+      "path": "gltf/buildings/green/building_well_green.gltf",
+      "sha256": "845605b6030ad56f186f509a268fc9da01c1f6672bf1dda4996fbba264404dcb",
+      "bytes": 3086
+    },
+    {
+      "assetId": "kaykit.medieval-hex.green.building_windmill_green_bin",
+      "path": "gltf/buildings/green/building_windmill_green.bin",
+      "sha256": "dfa1b20f6131ba09bf416bd0b541a3df2611c0123d3a0811996a9119fde928fb",
+      "bytes": 141680
+    },
+    {
+      "assetId": "kaykit.medieval-hex.green.building_windmill_green_gltf",
+      "path": "gltf/buildings/green/building_windmill_green.gltf",
+      "sha256": "1347f00075b4cb8e3f14f8d5f2988443008c98d7915dba3bc4d771a91ac5058d",
+      "bytes": 7335
+    },
+    {
+      "assetId": "kaykit.medieval-hex.green.hexagons_medieval_png",
+      "path": "gltf/buildings/green/hexagons_medieval.png",
+      "sha256": "5301a06866ba3be68dcc14cc429bd6d0f69004b72884283715d7e233f2e9782e",
+      "bytes": 15783
+    },
+    {
+      "assetId": "kaykit.medieval-hex.neutral.building_bridge_A_bin",
+      "path": "gltf/buildings/neutral/building_bridge_A.bin",
+      "sha256": "dc78350862e173e7d948dab4dbb3e32234f3ab2302a149da8d0c0da9380040d5",
+      "bytes": 25576
+    },
+    {
+      "assetId": "kaykit.medieval-hex.neutral.building_bridge_A_gltf",
+      "path": "gltf/buildings/neutral/building_bridge_A.gltf",
+      "sha256": "7f3a7e8b3e72a66dec70d6a00eb87e62d3ca5c6892b9b965c675cb9d193e4d29",
+      "bytes": 3039
+    },
+    {
+      "assetId": "kaykit.medieval-hex.neutral.building_bridge_B_bin",
+      "path": "gltf/buildings/neutral/building_bridge_B.bin",
+      "sha256": "3303ed6240dc693d38befac1e8adbccfe370490183bc74382ebd7a47e1f73815",
+      "bytes": 25576
+    },
+    {
+      "assetId": "kaykit.medieval-hex.neutral.building_bridge_B_gltf",
+      "path": "gltf/buildings/neutral/building_bridge_B.gltf",
+      "sha256": "b5f8d508c1b5cfd528a2276f6105627a386a75a77d987e2068605b1b7762a71d",
+      "bytes": 3039
+    },
+    {
+      "assetId": "kaykit.medieval-hex.neutral.building_destroyed_bin",
+      "path": "gltf/buildings/neutral/building_destroyed.bin",
+      "sha256": "7f022ee7422b3af497d95b586fd38940b5be0e390e42071f8c696923d92d6bbf",
+      "bytes": 56684
+    },
+    {
+      "assetId": "kaykit.medieval-hex.neutral.building_destroyed_gltf",
+      "path": "gltf/buildings/neutral/building_destroyed.gltf",
+      "sha256": "e5cd1027e9c2f7981a29a7d9e036504f6b168680b017a0289313a8fdcbc634bc",
+      "bytes": 3079
+    },
+    {
+      "assetId": "kaykit.medieval-hex.neutral.building_dirt_bin",
+      "path": "gltf/buildings/neutral/building_dirt.bin",
+      "sha256": "67ec3d19c646ad42d2f46dbd546fa41a595d5a2a2a98a4000da09c53dcab4d86",
+      "bytes": 7360
+    },
+    {
+      "assetId": "kaykit.medieval-hex.neutral.building_dirt_gltf",
+      "path": "gltf/buildings/neutral/building_dirt.gltf",
+      "sha256": "dd7d0f3e4740b0465615d69024a553f87314385998431c8555788bef354aed16",
+      "bytes": 3056
+    },
+    {
+      "assetId": "kaykit.medieval-hex.neutral.building_grain_bin",
+      "path": "gltf/buildings/neutral/building_grain.bin",
+      "sha256": "09793d41dfecbd5ace3a2fae3de7a5117d740b7b1ba2a2e85fbe7d1b75bf0297",
+      "bytes": 13636
+    },
+    {
+      "assetId": "kaykit.medieval-hex.neutral.building_grain_gltf",
+      "path": "gltf/buildings/neutral/building_grain.gltf",
+      "sha256": "f0369ab4750c4b60d34b6afdcef3d5545cb80d94c10c322d4a66aebe7b209d89",
+      "bytes": 3041
+    },
+    {
+      "assetId": "kaykit.medieval-hex.neutral.building_scaffolding_bin",
+      "path": "gltf/buildings/neutral/building_scaffolding.bin",
+      "sha256": "eed989f5f3c82d0e251b2dd2fc7e0cc350705160892a409a337c73b5f448fa54",
+      "bytes": 165536
+    },
+    {
+      "assetId": "kaykit.medieval-hex.neutral.building_scaffolding_gltf",
+      "path": "gltf/buildings/neutral/building_scaffolding.gltf",
+      "sha256": "1c11a7545694863a7edc58780ee60510b55676b97d6c5eee7e0dc7c256185c7a",
+      "bytes": 3092
+    },
+    {
+      "assetId": "kaykit.medieval-hex.neutral.building_stage_A_bin",
+      "path": "gltf/buildings/neutral/building_stage_A.bin",
+      "sha256": "d18c8bd6cac535ea1be929f316b4dbd1367c24c49918df1980ffc29fe7322b3e",
+      "bytes": 41792
+    },
+    {
+      "assetId": "kaykit.medieval-hex.neutral.building_stage_A_gltf",
+      "path": "gltf/buildings/neutral/building_stage_A.gltf",
+      "sha256": "43ef26645bfab5fc2ef1a66b27173857485f0392e0e96b2243ceed53fd9043d5",
+      "bytes": 3077
+    },
+    {
+      "assetId": "kaykit.medieval-hex.neutral.building_stage_B_bin",
+      "path": "gltf/buildings/neutral/building_stage_B.bin",
+      "sha256": "4878dffc475b69081778e703feca790f5c7aa39b18f11435a381beff1c6295f0",
+      "bytes": 49316
+    },
+    {
+      "assetId": "kaykit.medieval-hex.neutral.building_stage_B_gltf",
+      "path": "gltf/buildings/neutral/building_stage_B.gltf",
+      "sha256": "c45eec59415c78576c8488711bf0120705d08e0b50834c88c90606f590671a1b",
+      "bytes": 3076
+    },
+    {
+      "assetId": "kaykit.medieval-hex.neutral.building_stage_C_bin",
+      "path": "gltf/buildings/neutral/building_stage_C.bin",
+      "sha256": "5a796b17dd2d9ff514ccccbc6018c1756827e33a2fd098e473c6644151e21d8c",
+      "bytes": 68908
+    },
+    {
+      "assetId": "kaykit.medieval-hex.neutral.building_stage_C_gltf",
+      "path": "gltf/buildings/neutral/building_stage_C.gltf",
+      "sha256": "9de7e1e3b336905b3eee72c7bc010b4fb803fa07b9adb91411d5aff0861e3446",
+      "bytes": 3077
+    },
+    {
+      "assetId": "kaykit.medieval-hex.neutral.fence_stone_straight_gate_bin",
+      "path": "gltf/buildings/neutral/fence_stone_straight_gate.bin",
+      "sha256": "2ea58679c76618ae4ef052df5c036ab4d20eb31c96e4771645c90b33b2cb949f",
+      "bytes": 16112
+    },
+    {
+      "assetId": "kaykit.medieval-hex.neutral.fence_stone_straight_gate_gltf",
+      "path": "gltf/buildings/neutral/fence_stone_straight_gate.gltf",
+      "sha256": "f1589d939722ad0b59503cc42bd453628583cce92c8524078c81e6f3b4766c7a",
+      "bytes": 5224
+    },
+    {
+      "assetId": "kaykit.medieval-hex.neutral.fence_stone_straight_bin",
+      "path": "gltf/buildings/neutral/fence_stone_straight.bin",
+      "sha256": "a8b6f2cd8f0f67996b1e6fb4675a707d1cc43b5d5c743ac6af7c0aec695e3aa9",
+      "bytes": 13800
+    },
+    {
+      "assetId": "kaykit.medieval-hex.neutral.fence_stone_straight_gltf",
+      "path": "gltf/buildings/neutral/fence_stone_straight.gltf",
+      "sha256": "9738b7f152b3e4d9912cbad772435d9bd8247982be81e713b9b3ddc7579d1439",
+      "bytes": 3079
+    },
+    {
+      "assetId": "kaykit.medieval-hex.neutral.fence_wood_straight_gate_bin",
+      "path": "gltf/buildings/neutral/fence_wood_straight_gate.bin",
+      "sha256": "baeccfc22cfaea7ebc8b676278b2faf8d09ce4c638420d10a995fdebcd1d1c4d",
+      "bytes": 19384
+    },
+    {
+      "assetId": "kaykit.medieval-hex.neutral.fence_wood_straight_gate_gltf",
+      "path": "gltf/buildings/neutral/fence_wood_straight_gate.gltf",
+      "sha256": "ca9cc002a5896f387754e562f2109d5544ab5cf0e6f9555f2fa6a051664258eb",
+      "bytes": 5220
+    },
+    {
+      "assetId": "kaykit.medieval-hex.neutral.fence_wood_straight_bin",
+      "path": "gltf/buildings/neutral/fence_wood_straight.bin",
+      "sha256": "fa71b68019e2fe287621f3a5b06b7e18d1dcdd74a6f1c38af7888a8fb0c0078b",
+      "bytes": 15032
+    },
+    {
+      "assetId": "kaykit.medieval-hex.neutral.fence_wood_straight_gltf",
+      "path": "gltf/buildings/neutral/fence_wood_straight.gltf",
+      "sha256": "5a2af87c5a6b90875e3bc11f289a321a5d4b2459975dba52351edbc58b2132e3",
+      "bytes": 3061
+    },
+    {
+      "assetId": "kaykit.medieval-hex.neutral.hexagons_medieval_png",
+      "path": "gltf/buildings/neutral/hexagons_medieval.png",
+      "sha256": "5301a06866ba3be68dcc14cc429bd6d0f69004b72884283715d7e233f2e9782e",
+      "bytes": 15783
+    },
+    {
+      "assetId": "kaykit.medieval-hex.neutral.projectile_catapult_bin",
+      "path": "gltf/buildings/neutral/projectile_catapult.bin",
+      "sha256": "6baeee13f5ce52976212f8acef4de7cfd55ce604ee3d239f94f6660ffdff9f51",
+      "bytes": 12264
+    },
+    {
+      "assetId": "kaykit.medieval-hex.neutral.projectile_catapult_gltf",
+      "path": "gltf/buildings/neutral/projectile_catapult.gltf",
+      "sha256": "237483a212c16b392216e9318010a6eaa6ba8849d5b71470967eaa1c313f618b",
+      "bytes": 3081
+    },
+    {
+      "assetId": "kaykit.medieval-hex.neutral.wall_corner_A_gate_bin",
+      "path": "gltf/buildings/neutral/wall_corner_A_gate.bin",
+      "sha256": "e2deefa09580faac03bd12e15393091a83e817afad574ca31ca4d68cb2ebfd8f",
+      "bytes": 45704
+    },
+    {
+      "assetId": "kaykit.medieval-hex.neutral.wall_corner_A_gate_gltf",
+      "path": "gltf/buildings/neutral/wall_corner_A_gate.gltf",
+      "sha256": "f7e73af802b3a74f6fd4b5144c343576030a7a26b5184cb8a8241fe3784a629e",
+      "bytes": 7304
+    },
+    {
+      "assetId": "kaykit.medieval-hex.neutral.wall_corner_A_inside_bin",
+      "path": "gltf/buildings/neutral/wall_corner_A_inside.bin",
+      "sha256": "295f780d2a9465e260a63fbb7ed6bbb22b4cae553fcd69bc13cc62d53afa4202",
+      "bytes": 21352
+    },
+    {
+      "assetId": "kaykit.medieval-hex.neutral.wall_corner_A_inside_gltf",
+      "path": "gltf/buildings/neutral/wall_corner_A_inside.gltf",
+      "sha256": "53a9a2b04c310e109f33d218c15613a03d46a36cd7aadf301475a7638de04eb0",
+      "bytes": 3061
+    },
+    {
+      "assetId": "kaykit.medieval-hex.neutral.wall_corner_A_outside_bin",
+      "path": "gltf/buildings/neutral/wall_corner_A_outside.bin",
+      "sha256": "8c899f68972f3c78589fd69a99540fd537886f207bdeb37f78ef0bd3f06f255f",
+      "bytes": 24788
+    },
+    {
+      "assetId": "kaykit.medieval-hex.neutral.wall_corner_A_outside_gltf",
+      "path": "gltf/buildings/neutral/wall_corner_A_outside.gltf",
+      "sha256": "75a1adaba70ec6df4ead3a955d3ac02007c8d7b45081ba087584748e805ebd61",
+      "bytes": 3063
+    },
+    {
+      "assetId": "kaykit.medieval-hex.neutral.wall_corner_B_inside_bin",
+      "path": "gltf/buildings/neutral/wall_corner_B_inside.bin",
+      "sha256": "d7a2b6e2de7074939117c3a6db5e19588db60c301a535e7760b3b07bf2cdf6bf",
+      "bytes": 16672
+    },
+    {
+      "assetId": "kaykit.medieval-hex.neutral.wall_corner_B_inside_gltf",
+      "path": "gltf/buildings/neutral/wall_corner_B_inside.gltf",
+      "sha256": "af8f44595b3a310f984379558ade394175eaa2fedd835e18f2c44b89ea10c01a",
+      "bytes": 3062
+    },
+    {
+      "assetId": "kaykit.medieval-hex.neutral.wall_corner_B_outside_bin",
+      "path": "gltf/buildings/neutral/wall_corner_B_outside.bin",
+      "sha256": "4131375e0b108530aaa36c74ab0409819974aa738e0873dbd1aa6930dddbe3c5",
+      "bytes": 22752
+    },
+    {
+      "assetId": "kaykit.medieval-hex.neutral.wall_corner_B_outside_gltf",
+      "path": "gltf/buildings/neutral/wall_corner_B_outside.gltf",
+      "sha256": "6197f7f730745813a3a7ae5070c5884355e572a56b63b7d7c698ab6200dd3dba",
+      "bytes": 3066
+    },
+    {
+      "assetId": "kaykit.medieval-hex.neutral.wall_straight_gate_bin",
+      "path": "gltf/buildings/neutral/wall_straight_gate.bin",
+      "sha256": "9e64ec5b8c23113bc1bdb57ae824e067216dcf3d8475e6303e3198556fb8da28",
+      "bytes": 47288
+    },
+    {
+      "assetId": "kaykit.medieval-hex.neutral.wall_straight_gate_gltf",
+      "path": "gltf/buildings/neutral/wall_straight_gate.gltf",
+      "sha256": "877f3e95f89c23741c38b9d2f8f307c1369042ec5c354d7858d72ab2b9666c3a",
+      "bytes": 7198
+    },
+    {
+      "assetId": "kaykit.medieval-hex.neutral.wall_straight_bin",
+      "path": "gltf/buildings/neutral/wall_straight.bin",
+      "sha256": "919cfc7da53ddfba6143eccfbdf8bdffa4bdb5a01e7099d289b99832971d18f4",
+      "bytes": 31088
+    },
+    {
+      "assetId": "kaykit.medieval-hex.neutral.wall_straight_gltf",
+      "path": "gltf/buildings/neutral/wall_straight.gltf",
+      "sha256": "7f466420a00fac9c6eb568178a81ef2719ac3c710f1fdc4027f8fc46a262ad7a",
+      "bytes": 3009
+    },
+    {
+      "assetId": "kaykit.medieval-hex.red.building_archeryrange_red_bin",
+      "path": "gltf/buildings/red/building_archeryrange_red.bin",
+      "sha256": "9dd286b1e4c3933578a6be17b7f85f645f7b6584f04ca2eb007657cbae99d3dd",
+      "bytes": 202372
+    },
+    {
+      "assetId": "kaykit.medieval-hex.red.building_archeryrange_red_gltf",
+      "path": "gltf/buildings/red/building_archeryrange_red.gltf",
+      "sha256": "03f828556593baba7ecda5001d7a2b9a55a40ffc8c89a21a73191128f6b1106d",
+      "bytes": 3087
+    },
+    {
+      "assetId": "kaykit.medieval-hex.red.building_barracks_red_bin",
+      "path": "gltf/buildings/red/building_barracks_red.bin",
+      "sha256": "9968c3176de8c0c3d16c7efc59306183a531802b9728ef42c58c584538653b15",
+      "bytes": 229676
+    },
+    {
+      "assetId": "kaykit.medieval-hex.red.building_barracks_red_gltf",
+      "path": "gltf/buildings/red/building_barracks_red.gltf",
+      "sha256": "3a10bf352be40343281658a0cffa28cef84bb452636c08fe1cc68e35af1b2665",
+      "bytes": 3075
+    },
+    {
+      "assetId": "kaykit.medieval-hex.red.building_blacksmith_red_bin",
+      "path": "gltf/buildings/red/building_blacksmith_red.bin",
+      "sha256": "7c2cc20a5def985cc7a2378d66fb606a8c830dd902d92ca0653a1699849b9c13",
+      "bytes": 123036
+    },
+    {
+      "assetId": "kaykit.medieval-hex.red.building_blacksmith_red_gltf",
+      "path": "gltf/buildings/red/building_blacksmith_red.gltf",
+      "sha256": "5689a8f37fa59a956927b4deaeb6d8ee48228fe29c2c61b71048bec04a7b086f",
+      "bytes": 3100
+    },
+    {
+      "assetId": "kaykit.medieval-hex.red.building_castle_red_bin",
+      "path": "gltf/buildings/red/building_castle_red.bin",
+      "sha256": "41423a51068adeadbb1630503d55c4088498200f12ff8286e949c316ab5cdada",
+      "bytes": 317732
+    },
+    {
+      "assetId": "kaykit.medieval-hex.red.building_castle_red_gltf",
+      "path": "gltf/buildings/red/building_castle_red.gltf",
+      "sha256": "a9006907e13955578e803f0230a8b641d20bc499aeb6e4ead546e6e6894f4e9c",
+      "bytes": 3069
+    },
+    {
+      "assetId": "kaykit.medieval-hex.red.building_church_red_bin",
+      "path": "gltf/buildings/red/building_church_red.bin",
+      "sha256": "27849f3449092502cb18ca014825199a92073e87f00b877382c2f970a4733ada",
+      "bytes": 89736
+    },
+    {
+      "assetId": "kaykit.medieval-hex.red.building_church_red_gltf",
+      "path": "gltf/buildings/red/building_church_red.gltf",
+      "sha256": "e4dc40472c3c0039c0dde205630ebb3a4e51da2ddf55109a3c2f9a8ba91ad2c3",
+      "bytes": 3086
+    },
+    {
+      "assetId": "kaykit.medieval-hex.red.building_home_A_red_bin",
+      "path": "gltf/buildings/red/building_home_A_red.bin",
+      "sha256": "5d527ca5908c1bbbe80ffbd9443135e9387654bf2187a94796d018d00c6c5726",
+      "bytes": 55348
+    },
+    {
+      "assetId": "kaykit.medieval-hex.red.building_home_A_red_gltf",
+      "path": "gltf/buildings/red/building_home_A_red.gltf",
+      "sha256": "158bcb4149f4d6db461774d7bd67d264262f30145762eddd0a8def8be292286c",
+      "bytes": 3087
+    },
+    {
+      "assetId": "kaykit.medieval-hex.red.building_home_B_red_bin",
+      "path": "gltf/buildings/red/building_home_B_red.bin",
+      "sha256": "4267fe933fff7c58649368f5273346908ad0b5300278e5faa9e923a524fd5c40",
+      "bytes": 82120
+    },
+    {
+      "assetId": "kaykit.medieval-hex.red.building_home_B_red_gltf",
+      "path": "gltf/buildings/red/building_home_B_red.gltf",
+      "sha256": "0c43594d4fd7eadf098de4189414764476b18cfbc6ea6c695c1dda01c768fffe",
+      "bytes": 3087
+    },
+    {
+      "assetId": "kaykit.medieval-hex.red.building_lumbermill_red_bin",
+      "path": "gltf/buildings/red/building_lumbermill_red.bin",
+      "sha256": "ee99d690207c27c4df8070a50ab2ae5f2f76a23f21215a290c1b17031089b90c",
+      "bytes": 166284
+    },
+    {
+      "assetId": "kaykit.medieval-hex.red.building_lumbermill_red_gltf",
+      "path": "gltf/buildings/red/building_lumbermill_red.gltf",
+      "sha256": "dc9405e3c1c718c69c690c9dfa03a4aa606f5a43f6c680881a4a03dc8c7a10a3",
+      "bytes": 7351
+    },
+    {
+      "assetId": "kaykit.medieval-hex.red.building_market_red_bin",
+      "path": "gltf/buildings/red/building_market_red.bin",
+      "sha256": "bd83dace5d97f01c74fbb21eac6844537f264359f3a40b1e25b168e6915b1a2a",
+      "bytes": 152160
+    },
+    {
+      "assetId": "kaykit.medieval-hex.red.building_market_red_gltf",
+      "path": "gltf/buildings/red/building_market_red.gltf",
+      "sha256": "d58ea12f4f1bdd052a9d3bf815be5aca2cf253627e6614ef26ee22fc4d5733b6",
+      "bytes": 3088
+    },
+    {
+      "assetId": "kaykit.medieval-hex.red.building_mine_red_bin",
+      "path": "gltf/buildings/red/building_mine_red.bin",
+      "sha256": "1085c8f2c854f6309ae636da492102345091508ca2160793e67f9e63df9e6b53",
+      "bytes": 66020
+    },
+    {
+      "assetId": "kaykit.medieval-hex.red.building_mine_red_gltf",
+      "path": "gltf/buildings/red/building_mine_red.gltf",
+      "sha256": "8246b8e65424240a27421bb7dd5913e9d727991f24a5a0f595fddd3b045c732a",
+      "bytes": 3081
+    },
+    {
+      "assetId": "kaykit.medieval-hex.red.building_tavern_red_bin",
+      "path": "gltf/buildings/red/building_tavern_red.bin",
+      "sha256": "a197beeeb25efe3471a6263adcc824143689e7aa2ed5c3ec6fa12a063e6d6550",
+      "bytes": 170848
+    },
+    {
+      "assetId": "kaykit.medieval-hex.red.building_tavern_red_gltf",
+      "path": "gltf/buildings/red/building_tavern_red.gltf",
+      "sha256": "0c34d801a6c0583ec270ba76cff323188ad6b43b763bb67dc593327b63e06f7c",
+      "bytes": 3090
+    },
+    {
+      "assetId": "kaykit.medieval-hex.red.building_tower_A_red_bin",
+      "path": "gltf/buildings/red/building_tower_A_red.bin",
+      "sha256": "fb30b7d713c3c28a6c7113bafec5a0d6c0555803d35c20978bfb4fc84534bd12",
+      "bytes": 112860
+    },
+    {
+      "assetId": "kaykit.medieval-hex.red.building_tower_A_red_gltf",
+      "path": "gltf/buildings/red/building_tower_A_red.gltf",
+      "sha256": "9275233fb07f3906111f82da7ef43b5c81195922662396a2c4106095ea94bf27",
+      "bytes": 5042
+    },
+    {
+      "assetId": "kaykit.medieval-hex.red.building_tower_B_red_bin",
+      "path": "gltf/buildings/red/building_tower_B_red.bin",
+      "sha256": "258731d5116a6885f950fec0896b7412b2b133640178923790d390dbdad56c81",
+      "bytes": 130956
+    },
+    {
+      "assetId": "kaykit.medieval-hex.red.building_tower_B_red_gltf",
+      "path": "gltf/buildings/red/building_tower_B_red.gltf",
+      "sha256": "ea0d5107771df1532eb1dffe20d5c69c34eced9e67515eef8c7218736cb592b2",
+      "bytes": 5043
+    },
+    {
+      "assetId": "kaykit.medieval-hex.red.building_tower_base_red_bin",
+      "path": "gltf/buildings/red/building_tower_base_red.bin",
+      "sha256": "aadf84125da5dd0e925ed15617f8edcc5b6d024506b4a5a61f2c09cdafe73044",
+      "bytes": 81708
+    },
+    {
+      "assetId": "kaykit.medieval-hex.red.building_tower_base_red_gltf",
+      "path": "gltf/buildings/red/building_tower_base_red.gltf",
+      "sha256": "6180b9765ede8c378823175b18c834aadbca3e69f08738a02750572ae3f2396f",
+      "bytes": 3062
+    },
+    {
+      "assetId": "kaykit.medieval-hex.red.building_tower_catapult_red_bin",
+      "path": "gltf/buildings/red/building_tower_catapult_red.bin",
+      "sha256": "a0ae8566b37251199e31347350126ea23e5090961e86a632a6ac47b8c3e696fc",
+      "bytes": 145184
+    },
+    {
+      "assetId": "kaykit.medieval-hex.red.building_tower_catapult_red_gltf",
+      "path": "gltf/buildings/red/building_tower_catapult_red.gltf",
+      "sha256": "338440a8120a9180f166e43504c9638d5cc743ae922c486df76b250fe64f5169",
+      "bytes": 7291
+    },
+    {
+      "assetId": "kaykit.medieval-hex.red.building_watermill_red_bin",
+      "path": "gltf/buildings/red/building_watermill_red.bin",
+      "sha256": "4a625b4eeae54cc38bc1d44691d685c53611711d639d194961c0c5e6ca8bd9a8",
+      "bytes": 111336
+    },
+    {
+      "assetId": "kaykit.medieval-hex.red.building_watermill_red_gltf",
+      "path": "gltf/buildings/red/building_watermill_red.gltf",
+      "sha256": "11866b077aaac2321bba4569196e1ca211dc006ddd7ba2dcdb0be5036e02d1f0",
+      "bytes": 5230
+    },
+    {
+      "assetId": "kaykit.medieval-hex.red.building_well_red_bin",
+      "path": "gltf/buildings/red/building_well_red.bin",
+      "sha256": "4c1502df214e4c571c14f60aa199a4a9d610f0161bc31e52065e70daeb311e3d",
+      "bytes": 42340
+    },
+    {
+      "assetId": "kaykit.medieval-hex.red.building_well_red_gltf",
+      "path": "gltf/buildings/red/building_well_red.gltf",
+      "sha256": "ed5b51f67c15ee80e65a685ddae9f2b5809aef75d4f8d8691270353698041ed8",
+      "bytes": 3080
+    },
+    {
+      "assetId": "kaykit.medieval-hex.red.building_windmill_red_bin",
+      "path": "gltf/buildings/red/building_windmill_red.bin",
+      "sha256": "2fa075b2a19a5c8811db95cb8e36402fda881e894de280bc424f33a1562f6dd5",
+      "bytes": 141680
+    },
+    {
+      "assetId": "kaykit.medieval-hex.red.building_windmill_red_gltf",
+      "path": "gltf/buildings/red/building_windmill_red.gltf",
+      "sha256": "0a32ab29ec4a424e0a272e4116d0d5c471336c6a32470fa5599928eb67944983",
+      "bytes": 7321
+    },
+    {
+      "assetId": "kaykit.medieval-hex.red.hexagons_medieval_png",
+      "path": "gltf/buildings/red/hexagons_medieval.png",
+      "sha256": "5301a06866ba3be68dcc14cc429bd6d0f69004b72884283715d7e233f2e9782e",
+      "bytes": 15783
+    },
+    {
+      "assetId": "kaykit.medieval-hex.yellow.building_archeryrange_yellow_bin",
+      "path": "gltf/buildings/yellow/building_archeryrange_yellow.bin",
+      "sha256": "67eedac597cbfab6ec1b63097a276afa3eef0700f25c75da510db057e7bbace5",
+      "bytes": 202372
+    },
+    {
+      "assetId": "kaykit.medieval-hex.yellow.building_archeryrange_yellow_gltf",
+      "path": "gltf/buildings/yellow/building_archeryrange_yellow.gltf",
+      "sha256": "2ab98737cb2eab32a3d22b8270990d3b8dd68df02a8dc4d0a296a035719aa285",
+      "bytes": 3096
+    },
+    {
+      "assetId": "kaykit.medieval-hex.yellow.building_barracks_yellow_bin",
+      "path": "gltf/buildings/yellow/building_barracks_yellow.bin",
+      "sha256": "6c88deed57f04aa2fe878f0fb3da4dd56664d816c1f30a10199f0832d85813d3",
+      "bytes": 229676
+    },
+    {
+      "assetId": "kaykit.medieval-hex.yellow.building_barracks_yellow_gltf",
+      "path": "gltf/buildings/yellow/building_barracks_yellow.gltf",
+      "sha256": "30d4a6a887aed972c7628b0f68ecb6e3c332f83b8c5fe6f8e828dd8355a7e4cb",
+      "bytes": 3084
+    },
+    {
+      "assetId": "kaykit.medieval-hex.yellow.building_blacksmith_yellow_bin",
+      "path": "gltf/buildings/yellow/building_blacksmith_yellow.bin",
+      "sha256": "f520dc33fa16a1370e9142171d4a3fa3629fdaaa61ed7c829173fba34737b366",
+      "bytes": 123036
+    },
+    {
+      "assetId": "kaykit.medieval-hex.yellow.building_blacksmith_yellow_gltf",
+      "path": "gltf/buildings/yellow/building_blacksmith_yellow.gltf",
+      "sha256": "153a9da8cdc7c971cf04c98fde7d0dd51089e1e0fcd21274c59e0edb9b42a3fc",
+      "bytes": 3109
+    },
+    {
+      "assetId": "kaykit.medieval-hex.yellow.building_castle_yellow_bin",
+      "path": "gltf/buildings/yellow/building_castle_yellow.bin",
+      "sha256": "67cd8d2326e81c70f73501481769d295f89b23638989efd316fa5d05fc500e10",
+      "bytes": 317732
+    },
+    {
+      "assetId": "kaykit.medieval-hex.yellow.building_castle_yellow_gltf",
+      "path": "gltf/buildings/yellow/building_castle_yellow.gltf",
+      "sha256": "35df7f30de4719f9045041a0fe4cac10611423037def09a0f0821f147670f1a3",
+      "bytes": 3078
+    },
+    {
+      "assetId": "kaykit.medieval-hex.yellow.building_church_yellow_bin",
+      "path": "gltf/buildings/yellow/building_church_yellow.bin",
+      "sha256": "a3008a71244b72f7213b8fce619cff66ca4d6284349147ff52b7026bf37f328c",
+      "bytes": 89736
+    },
+    {
+      "assetId": "kaykit.medieval-hex.yellow.building_church_yellow_gltf",
+      "path": "gltf/buildings/yellow/building_church_yellow.gltf",
+      "sha256": "947ec198e476155de7333ffb6b3a6249a1080bfe0e58781e4b9d8df7dca3f2af",
+      "bytes": 3095
+    },
+    {
+      "assetId": "kaykit.medieval-hex.yellow.building_home_A_yellow_bin",
+      "path": "gltf/buildings/yellow/building_home_A_yellow.bin",
+      "sha256": "185af95cb6869566765786a3e74836c4c7eba1421e08767c792a1b35fabdc394",
+      "bytes": 55348
+    },
+    {
+      "assetId": "kaykit.medieval-hex.yellow.building_home_A_yellow_gltf",
+      "path": "gltf/buildings/yellow/building_home_A_yellow.gltf",
+      "sha256": "da777a7f28a34491df582f9ed00c652078b4386a0bbfd05695e42e6ae2b28a92",
+      "bytes": 3096
+    },
+    {
+      "assetId": "kaykit.medieval-hex.yellow.building_home_B_yellow_bin",
+      "path": "gltf/buildings/yellow/building_home_B_yellow.bin",
+      "sha256": "955702462e8d796858532f7df01200a508263c00de37e3accfcf1be26ef5153e",
+      "bytes": 82120
+    },
+    {
+      "assetId": "kaykit.medieval-hex.yellow.building_home_B_yellow_gltf",
+      "path": "gltf/buildings/yellow/building_home_B_yellow.gltf",
+      "sha256": "0e5d8c6ebc919f7fb5ade9b6956f5edfa5bca5c81cfecdd04e77d2633c367d64",
+      "bytes": 3096
+    },
+    {
+      "assetId": "kaykit.medieval-hex.yellow.building_lumbermill_yellow_bin",
+      "path": "gltf/buildings/yellow/building_lumbermill_yellow.bin",
+      "sha256": "4f6a40eb17cdff35b41eba8053785e5d9a95733bdfdb8d91df297c74876fda51",
+      "bytes": 166284
+    },
+    {
+      "assetId": "kaykit.medieval-hex.yellow.building_lumbermill_yellow_gltf",
+      "path": "gltf/buildings/yellow/building_lumbermill_yellow.gltf",
+      "sha256": "bacf932bf927b3350a9b90ea5372cc46447c109f09845f5c0e62ce39c2cbaea9",
+      "bytes": 7372
+    },
+    {
+      "assetId": "kaykit.medieval-hex.yellow.building_market_yellow_bin",
+      "path": "gltf/buildings/yellow/building_market_yellow.bin",
+      "sha256": "7efd2a56207ea84411f7f0868773e9edf2c2a7599425452b82bfab4523e989ef",
+      "bytes": 152160
+    },
+    {
+      "assetId": "kaykit.medieval-hex.yellow.building_market_yellow_gltf",
+      "path": "gltf/buildings/yellow/building_market_yellow.gltf",
+      "sha256": "a3d5ede18799db7c46b0fa35cc1d22d5f71baed11331008ac4435f4d42c4e289",
+      "bytes": 3097
+    },
+    {
+      "assetId": "kaykit.medieval-hex.yellow.building_mine_yellow_bin",
+      "path": "gltf/buildings/yellow/building_mine_yellow.bin",
+      "sha256": "1d5694a6585ddeebd1662096cc91c5c77124034a50657aea5059267bc6dae1c2",
+      "bytes": 66020
+    },
+    {
+      "assetId": "kaykit.medieval-hex.yellow.building_mine_yellow_gltf",
+      "path": "gltf/buildings/yellow/building_mine_yellow.gltf",
+      "sha256": "fa6b36f80fcccd86088604be07a01f817c4dae41ab5b49bdde2c835a1694f42c",
+      "bytes": 3090
+    },
+    {
+      "assetId": "kaykit.medieval-hex.yellow.building_tavern_yellow_bin",
+      "path": "gltf/buildings/yellow/building_tavern_yellow.bin",
+      "sha256": "e130369558c33c644e442e73e6acfde9283b8c55203230afe77673b8e33f2fff",
+      "bytes": 170848
+    },
+    {
+      "assetId": "kaykit.medieval-hex.yellow.building_tavern_yellow_gltf",
+      "path": "gltf/buildings/yellow/building_tavern_yellow.gltf",
+      "sha256": "4f6ebf17da8632873329ad2738af514dede43815c2b639ed7124fd365e67a008",
+      "bytes": 3099
+    },
+    {
+      "assetId": "kaykit.medieval-hex.yellow.building_tower_A_yellow_bin",
+      "path": "gltf/buildings/yellow/building_tower_A_yellow.bin",
+      "sha256": "c9b14fc433439dae000334fd7b08cf7c5d615a579482744dc858a9851873f49b",
+      "bytes": 112860
+    },
+    {
+      "assetId": "kaykit.medieval-hex.yellow.building_tower_A_yellow_gltf",
+      "path": "gltf/buildings/yellow/building_tower_A_yellow.gltf",
+      "sha256": "e0b1906fb9bac8c5136145251af02b98707b71d25f01e620d975b97a05cc72a2",
+      "bytes": 5057
+    },
+    {
+      "assetId": "kaykit.medieval-hex.yellow.building_tower_B_yellow_bin",
+      "path": "gltf/buildings/yellow/building_tower_B_yellow.bin",
+      "sha256": "397fcfee527d464ed4ee5a9072af5212675c6017fef2e47d9f6c758b4abe98e1",
+      "bytes": 130956
+    },
+    {
+      "assetId": "kaykit.medieval-hex.yellow.building_tower_B_yellow_gltf",
+      "path": "gltf/buildings/yellow/building_tower_B_yellow.gltf",
+      "sha256": "a38e28357a053173c3f48e48e45d46169b20baa730b1b58de8079ec765830f70",
+      "bytes": 5058
+    },
+    {
+      "assetId": "kaykit.medieval-hex.yellow.building_tower_base_yellow_bin",
+      "path": "gltf/buildings/yellow/building_tower_base_yellow.bin",
+      "sha256": "38ac8a0efa392aac938ee0ef768410b8cc0621307876700f933325e0f9e6c974",
+      "bytes": 81708
+    },
+    {
+      "assetId": "kaykit.medieval-hex.yellow.building_tower_base_yellow_gltf",
+      "path": "gltf/buildings/yellow/building_tower_base_yellow.gltf",
+      "sha256": "aace8c9f039a4a87bc555f4e2a226ea8eb38163f3f26ad0c13cb05a3e85c194d",
+      "bytes": 3071
+    },
+    {
+      "assetId": "kaykit.medieval-hex.yellow.building_tower_catapult_yellow_bin",
+      "path": "gltf/buildings/yellow/building_tower_catapult_yellow.bin",
+      "sha256": "1fa293003e653d84278bac002df6d2324df5f52da22d44e30c0e09fd2b73fe01",
+      "bytes": 145184
+    },
+    {
+      "assetId": "kaykit.medieval-hex.yellow.building_tower_catapult_yellow_gltf",
+      "path": "gltf/buildings/yellow/building_tower_catapult_yellow.gltf",
+      "sha256": "ef8fcaf4554ee0507847a1b0162eac1234a25ea32fe83378d55e41727706ca74",
+      "bytes": 7312
+    },
+    {
+      "assetId": "kaykit.medieval-hex.yellow.building_watermill_yellow_bin",
+      "path": "gltf/buildings/yellow/building_watermill_yellow.bin",
+      "sha256": "f1f80890b81a94635814546c17822a68a1ee70daea44b0322629e014eb7caf6d",
+      "bytes": 111336
+    },
+    {
+      "assetId": "kaykit.medieval-hex.yellow.building_watermill_yellow_gltf",
+      "path": "gltf/buildings/yellow/building_watermill_yellow.gltf",
+      "sha256": "c3df98d9808f5ead3d2bb30a755ae43a0ea1f0ce6eedde6f0e5950678c9676ca",
+      "bytes": 5245
+    },
+    {
+      "assetId": "kaykit.medieval-hex.yellow.building_well_yellow_bin",
+      "path": "gltf/buildings/yellow/building_well_yellow.bin",
+      "sha256": "738c2e03435718c0efe701373e08d360e05a6ae26df7fe5c7f2787bb06d20f6b",
+      "bytes": 42340
+    },
+    {
+      "assetId": "kaykit.medieval-hex.yellow.building_well_yellow_gltf",
+      "path": "gltf/buildings/yellow/building_well_yellow.gltf",
+      "sha256": "ee8ca64071a19e0146365fe5de80e4661a1ca1e5b0562062df678656db51e65b",
+      "bytes": 3089
+    },
+    {
+      "assetId": "kaykit.medieval-hex.yellow.building_windmill_yellow_bin",
+      "path": "gltf/buildings/yellow/building_windmill_yellow.bin",
+      "sha256": "b449e55209ccb33a34511cb0b3dbcaa5846be0a964e01005ea3c0118830d0d73",
+      "bytes": 141680
+    },
+    {
+      "assetId": "kaykit.medieval-hex.yellow.building_windmill_yellow_gltf",
+      "path": "gltf/buildings/yellow/building_windmill_yellow.gltf",
+      "sha256": "410d8ac4486479c1dd7d88c4371febaacab2a497bac61fb505e20f22e260f412",
+      "bytes": 7342
+    },
+    {
+      "assetId": "kaykit.medieval-hex.yellow.hexagons_medieval_png",
+      "path": "gltf/buildings/yellow/hexagons_medieval.png",
+      "sha256": "5301a06866ba3be68dcc14cc429bd6d0f69004b72884283715d7e233f2e9782e",
+      "bytes": 15783
+    }
+  ],
+  "excludedSourceFiles": "Godot .import sidecars",
+  "license": "CC0-1.0",
+  "sourceRevision": "84fa4e91af6a88989be7c99e0891cede11f2ca38",
+  "sourceRepository": "KayKit-Game-Assets/KayKit-Medieval-Hexagon-Pack-1.0",
+  "assetPack": "KayKit Medieval Hexagon Pack",
+  "attributionFile": "ATTRIBUTION.md",
+  "stableId": "kaykit.medieval-hex",
+  "licenseFile": "LICENSE.txt"
+}

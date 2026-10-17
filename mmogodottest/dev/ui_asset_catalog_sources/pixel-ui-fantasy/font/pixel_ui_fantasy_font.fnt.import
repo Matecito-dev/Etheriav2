@@ -1,0 +1,17 @@
+[remap]
+
+importer="font_data_bmfont"
+type="FontFile"
+uid="uid://bx5rchp41lfcy"
+path="res://.godot/imported/pixel_ui_fantasy_font.fnt-37541cfefafe1d2a0b6aa3d6ad7bec04.fontdata"
+
+[deps]
+
+source_file="res://dev/ui_asset_catalog_sources/pixel-ui-fantasy/font/pixel_ui_fantasy_font.fnt"
+dest_files=["res://.godot/imported/pixel_ui_fantasy_font.fnt-37541cfefafe1d2a0b6aa3d6ad7bec04.fontdata"]
+
+[params]
+
+fallbacks=[]
+compress=true
+scaling_mode=2

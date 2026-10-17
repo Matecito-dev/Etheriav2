@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="PackedScene" path="res://features/buildings/common/building_visual.tscn" id="1_common"]
+
+[node name="Aserradero" instance=ExtResource("1_common")]
+metadata/etheria_building_type = "LUMBER_MILL"

@@ -1,0 +1,950 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements">
+    <ui:Style src="../Styles/AppShell.uss" />
+    <ui:Style src="../Styles/HUDRedesign.uss" />
+    <ui:Style src="../Styles/AuthWelcome.uss" />
+    <ui:Style src="../Styles/FrontendKitIntegration.uss" />
+    <ui:Style src="../Styles/HudCompletion.uss" />
+    <ui:Style src="../Styles/HudOverhaul.uss" />
+    <ui:VisualElement class="app-root">
+        <ui:VisualElement name="pre-game-backdrop" class="pre-game-backdrop" picking-mode="Ignore" />
+        <ui:VisualElement name="welcome-backdrop" class="landing-backdrop landing-home-backdrop" picking-mode="Ignore" />
+        <ui:VisualElement name="login-backdrop" class="landing-backdrop landing-login-backdrop" picking-mode="Ignore" />
+        <ui:VisualElement name="register-backdrop" class="landing-backdrop landing-register-backdrop" picking-mode="Ignore" />
+        <ui:VisualElement name="world-selection-backdrop" class="landing-backdrop world-selection-backdrop" picking-mode="Ignore" />
+        <ui:ScrollView name="screen-scroll" class="screen-scroll" mode="Vertical" vertical-scroller-visibility="Hidden" horizontal-scroller-visibility="Hidden">
+            <ui:VisualElement name="welcome-screen" class="screen welcome-screen">
+                <ui:VisualElement class="welcome-scrim" picking-mode="Ignore" />
+                <ui:VisualElement class="welcome-content">
+                    <ui:VisualElement class="welcome-logo" picking-mode="Ignore" />
+                    <ui:VisualElement class="welcome-changelog">
+                        <ui:VisualElement class="welcome-changelog-heading">
+                            <ui:Label text="NOVEDADES" class="welcome-changelog-title" />
+                            <ui:Label text="ALPHA · v0.0.1" class="welcome-version-tag" />
+                        </ui:VisualElement>
+                        <ui:VisualElement class="welcome-update-row">
+                            <ui:VisualElement class="welcome-update-mark" picking-mode="Ignore" />
+                            <ui:Label text="Aldea voxel y edificios interactivos" class="welcome-update-copy" />
+                        </ui:VisualElement>
+                        <ui:VisualElement class="welcome-update-row">
+                            <ui:VisualElement class="welcome-update-mark" picking-mode="Ignore" />
+                            <ui:Label text="World Map con ciudades y campamentos" class="welcome-update-copy" />
+                        </ui:VisualElement>
+                        <ui:VisualElement class="welcome-update-row">
+                            <ui:VisualElement class="welcome-update-mark" picking-mode="Ignore" />
+                            <ui:Label text="Clima dinámico y vida en la aldea" class="welcome-update-copy" />
+                        </ui:VisualElement>
+                    </ui:VisualElement>
+
+                </ui:VisualElement>
+            </ui:VisualElement>
+
+            <ui:VisualElement name="auth-screen" class="screen auth-screen hidden">
+                <ui:VisualElement class="auth-scrim" picking-mode="Ignore" />
+                <ui:Button name="auth-back-welcome" class="auth-back-button auth-art-button auth-back-art-button" tooltip="Volver a bienvenida" />
+                <ui:VisualElement class="auth-layout">
+                    <ui:VisualElement class="auth-intro-panel">
+                        <ui:VisualElement class="auth-brand-mark" picking-mode="Ignore" />
+                        <ui:VisualElement class="eyebrow-row">
+                            <ui:VisualElement class="eyebrow-line" />
+                            <ui:Label text="TU HISTORIA CONTINÚA" class="eyebrow" />
+                        </ui:VisualElement>
+                        <ui:Label name="auth-title" text="Volvé a tu reino" class="screen-title" />
+                        <ui:Label name="auth-subtitle" text="Entrá para continuar donde dejaste tu ciudad." class="screen-lede" />
+                        <ui:VisualElement class="auth-promise-row">
+                            <ui:VisualElement class="auth-promise-icon auth-promise-city" />
+                            <ui:VisualElement class="auth-promise-copy"><ui:Label text="Tu ciudad" class="auth-promise-title" /><ui:Label text="Construí un reino que perdure." class="auth-promise-detail" /></ui:VisualElement>
+                        </ui:VisualElement>
+                        <ui:VisualElement class="auth-promise-row">
+                            <ui:VisualElement class="auth-promise-icon auth-promise-world" />
+                            <ui:VisualElement class="auth-promise-copy"><ui:Label text="Un mundo vivo" class="auth-promise-title" /><ui:Label text="Compartí la historia con tu alianza." class="auth-promise-detail" /></ui:VisualElement>
+                        </ui:VisualElement>
+                    </ui:VisualElement>
+
+                    <ui:VisualElement class="auth-form-content">
+                        <ui:VisualElement class="auth-form-heading">
+                            <ui:Label name="auth-form-eyebrow" text="ACCESO AL REINO" class="eyebrow" />
+                            <ui:Label name="auth-form-title" text="Iniciar sesión" class="auth-form-title" />
+                        </ui:VisualElement>
+                        <ui:TextField name="email-field" label="Correo electrónico" class="form-field auth-form-field" />
+                        <ui:TextField name="password-field" label="Contraseña" class="form-field auth-form-field" is-password-field="true" />
+                        <ui:VisualElement name="register-fields" class="register-fields hidden">
+                            <ui:TextField name="player-name-field" label="Nombre de jugador" class="form-field auth-form-field" />
+                            <ui:TextField name="city-name-register" label="Nombre de tu aldea" class="form-field auth-form-field" />
+                        </ui:VisualElement>
+                        <ui:Toggle name="remember-toggle" label="Mantener sesión iniciada" class="remember-toggle" />
+                        <ui:Button name="submit-auth" class="primary-button auth-submit-button auth-art-button auth-submit-login" tooltip="Iniciar sesión" />
+                        <ui:VisualElement class="auth-switch-row">
+                            <ui:Label name="auth-switch-copy" text="¿Todavía no tenés cuenta?" class="auth-switch-copy" />
+                            <ui:Button name="toggle-auth-mode" class="text-button auth-switch-button auth-art-button auth-switch-register" tooltip="Registrarse" />
+                        </ui:VisualElement>
+                        <ui:VisualElement class="auth-secure-note"><ui:VisualElement class="auth-secure-icon" /><ui:Label text="Tu progreso está protegido" class="footnote" /></ui:VisualElement>
+                    </ui:VisualElement>
+                </ui:VisualElement>
+            </ui:VisualElement>
+
+            <ui:VisualElement name="world-screen" class="screen world-screen hidden">
+                <ui:VisualElement class="world-screen-scrim" picking-mode="Ignore" />
+                <ui:VisualElement class="world-screen-heading">
+                    <ui:VisualElement class="world-screen-heading-copy">
+                        <ui:VisualElement class="eyebrow-row"><ui:VisualElement class="eyebrow-line" /><ui:Label text="SELECCIÓN DE MUNDO" class="eyebrow" /></ui:VisualElement>
+                        <ui:Label text="Elegí tu mundo" class="screen-title" />
+                        <ui:Label text="Volvé a tus ciudades o comenzá una nueva historia." class="screen-lede" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="world-screen-emblem"><ui:VisualElement class="world-screen-emblem-icon" /></ui:VisualElement>
+                </ui:VisualElement>
+                <ui:VisualElement class="world-list-toolbar">
+                    <ui:Label name="world-player-greeting" text="TUS REINOS" class="world-list-kicker" />
+                    <ui:Button name="refresh-worlds" text="↻ Actualizar" class="world-refresh-button" />
+                </ui:VisualElement>
+                <ui:ScrollView name="world-cards" class="world-cards" mode="Vertical" />
+                <ui:VisualElement name="world-empty-state" class="world-empty-state hidden">
+                    <ui:VisualElement class="world-empty-icon" />
+                    <ui:Label text="Todavía no hay mundos disponibles" class="world-empty-title" />
+                    <ui:Label text="Volvé a intentarlo en un momento. Pronto habrá nuevos mundos para explorar." class="world-empty-copy" />
+                    <ui:Button name="world-empty-refresh" text="Volver a consultar" class="secondary-button" />
+                </ui:VisualElement>
+                <ui:VisualElement name="race-form" class="form-card hidden">
+                    <ui:Label text="Fundar una ciudad" class="section-title" />
+                    <ui:Label text="Elegí la cultura con la que querés comenzar tu historia." class="muted-copy" />
+                    <ui:DropdownField name="race-picker" label="Raza" class="form-field" />
+                    <ui:TextField name="city-name-bootstrap" label="Nombre de la aldea" class="form-field" />
+                    <ui:Button name="submit-bootstrap" text="Fundar ciudad" class="primary-button" />
+                    <ui:Button name="cancel-bootstrap" text="Cancelar" class="text-button" />
+                </ui:VisualElement>
+                <ui:Button name="logout-world" text="Cerrar sesión" class="text-button" />
+            </ui:VisualElement>
+
+            
+        </ui:ScrollView>
+
+        <ui:VisualElement name="welcome-bottom-action" class="welcome-bottom-action">
+            <ui:Button name="welcome-play" class="welcome-art-button welcome-play-button" />
+        </ui:VisualElement>
+
+            <ui:VisualElement name="city-screen" class="screen city-screen hidden">
+                <ui:VisualElement class="game-topnav hud-iron-frame">
+                    <ui:VisualElement class="player-city-block">
+                        <ui:VisualElement name="player-banner" class="player-banner"><ui:VisualElement name="player-banner-art" class="player-banner-art" picking-mode="Ignore" /></ui:VisualElement>
+                        <ui:VisualElement class="player-city-copy">
+                            <ui:Label name="city-value" text="Aldea" class="hud-city-name" tooltip="Doble toque para cambiar el nombre" />
+                            <ui:TextField name="city-rename-field" class="city-rename-field hidden" label="" max-length="30" />
+                            <ui:VisualElement class="player-world-row">
+                                <ui:Label name="player-value" text="Jugador" class="hud-player-name profile-open-link" tooltip="Abrir perfil del jugador" />
+                                <ui:Label name="world-value" text="Mundo" class="hud-world-name" />
+                            </ui:VisualElement>
+                        </ui:VisualElement>
+                    </ui:VisualElement>
+                    <ui:VisualElement class="resource-bar">
+                        <ui:VisualElement class="resource-cell" tooltip="Oro">
+                            <ui:VisualElement class="resource-icon gold-icon" />
+                            <ui:VisualElement class="resource-copy"><ui:Label text="ORO" class="resource-name" /><ui:Label name="gold-value" text="—" class="resource-amount" /><ui:Label name="gold-production" text="—" class="resource-rate" /><ui:VisualElement class="resource-capacity-track"><ui:VisualElement name="gold-capacity-fill" class="resource-capacity-fill gold-capacity-fill" /></ui:VisualElement></ui:VisualElement>
+                        </ui:VisualElement>
+                        <ui:VisualElement class="resource-cell" tooltip="Madera">
+                            <ui:VisualElement class="resource-icon wood-icon" />
+                            <ui:VisualElement class="resource-copy"><ui:Label text="MADERA" class="resource-name" /><ui:Label name="wood-value" text="—" class="resource-amount" /><ui:Label name="wood-production" text="—" class="resource-rate" /><ui:VisualElement class="resource-capacity-track"><ui:VisualElement name="wood-capacity-fill" class="resource-capacity-fill wood-capacity-fill" /></ui:VisualElement></ui:VisualElement>
+                        </ui:VisualElement>
+                        <ui:VisualElement class="resource-cell" tooltip="Piedra">
+                            <ui:VisualElement class="resource-icon stone-icon" />
+                            <ui:VisualElement class="resource-copy"><ui:Label text="PIEDRA" class="resource-name" /><ui:Label name="stone-value" text="—" class="resource-amount" /><ui:Label name="stone-production" text="—" class="resource-rate" /><ui:VisualElement class="resource-capacity-track"><ui:VisualElement name="stone-capacity-fill" class="resource-capacity-fill stone-capacity-fill" /></ui:VisualElement></ui:VisualElement>
+                        </ui:VisualElement>
+                        <ui:VisualElement class="resource-cell" tooltip="Alimento">
+                            <ui:VisualElement class="resource-icon food-icon" />
+                            <ui:VisualElement class="resource-copy"><ui:Label text="ALIMENTO" class="resource-name" /><ui:Label name="food-value" text="—" class="resource-amount" /><ui:Label name="food-production" text="—" class="resource-rate" /><ui:VisualElement class="resource-capacity-track"><ui:VisualElement name="food-capacity-fill" class="resource-capacity-fill food-capacity-fill" /></ui:VisualElement></ui:VisualElement>
+                        </ui:VisualElement>
+                        <ui:VisualElement class="resource-cell gems-cell" tooltip="Gemas">
+                            <ui:VisualElement class="resource-icon gem-icon" />
+                            <ui:VisualElement class="resource-copy"><ui:Label text="GEMAS" class="resource-name" /><ui:Label name="gems-value" text="—" class="resource-amount" /><ui:Label text="SIN PRODUCCIÓN" class="resource-rate gem-note" /></ui:VisualElement>
+                        </ui:VisualElement>
+                    </ui:VisualElement>
+                </ui:VisualElement>
+
+                <ui:VisualElement name="queue-strip" class="queue-strip hud-iron-frame">
+                    <ui:VisualElement class="queue-chip"><ui:VisualElement class="queue-icon build-queue-icon" /><ui:VisualElement class="queue-copy"><ui:Label text="OBRA" class="queue-title" /><ui:Label name="build-queue-value" text="Sin actividad" class="queue-value" /><ui:VisualElement class="queue-progress"><ui:VisualElement name="build-queue-progress" class="queue-progress-fill build-progress-fill" /></ui:VisualElement></ui:VisualElement></ui:VisualElement>
+                    <ui:VisualElement class="queue-chip"><ui:VisualElement class="queue-icon training-queue-icon" /><ui:VisualElement class="queue-copy"><ui:Label text="EJÉRCITO" class="queue-title" /><ui:Label name="training-queue-value" text="Sin actividad" class="queue-value" /><ui:VisualElement class="queue-progress"><ui:VisualElement name="training-queue-progress" class="queue-progress-fill training-progress-fill" /></ui:VisualElement></ui:VisualElement></ui:VisualElement>
+                    <ui:VisualElement class="queue-chip queue-last"><ui:VisualElement class="queue-icon research-queue-icon" /><ui:VisualElement class="queue-copy"><ui:Label text="ESTUDIO" class="queue-title" /><ui:Label name="research-queue-value" text="Sin actividad" class="queue-value" /><ui:VisualElement class="queue-progress"><ui:VisualElement name="research-queue-progress" class="queue-progress-fill research-progress-fill" /></ui:VisualElement></ui:VisualElement></ui:VisualElement>
+                </ui:VisualElement>
+
+                <ui:VisualElement name="world-status-strip" class="world-status-strip">
+                    <ui:Button name="world-status-button" class="world-status-button" tooltip="Estación, clima y efectos activos">
+                        <ui:VisualElement class="world-status-season-icon" />
+                        <ui:Label name="world-status-season" text="Estación" class="world-status-season" />
+                        <ui:Label name="world-status-separator" text="·" class="world-status-separator" />
+                        <ui:Label name="world-status-event" text="Sin evento activo" class="world-status-event" />
+                    </ui:Button>
+                </ui:VisualElement>
+
+                <ui:VisualElement name="hud-activity-rail" class="hud-activity-rail hidden">
+                    <ui:VisualElement class="hud-activity-heading">
+                        <ui:Label name="hud-activity-title" text="EN MARCHA" class="hud-activity-title" />
+                        <ui:Label name="hud-activity-count" text="0" class="hud-activity-count" />
+                        <ui:Button name="hud-activity-open" text="Ver" class="hud-activity-open" />
+                    </ui:VisualElement>
+                    <ui:ScrollView name="hud-activity-list" class="hud-activity-list" mode="Vertical" />
+                </ui:VisualElement>
+
+                <ui:VisualElement name="world-map-tools" class="world-map-tools hidden">
+                    <ui:Button name="world-search-toggle" text="⌕" class="world-map-tool-button" tooltip="Buscar ciudades y ubicaciones" />
+                    <ui:Button name="world-zoom-in" text="＋" class="world-map-tool-button" tooltip="Acercar" />
+                    <ui:Button name="world-zoom-out" text="−" class="world-map-tool-button" tooltip="Alejar" />
+                    <ui:Button name="world-center-home" text="⌂" class="world-map-tool-button world-map-center-button" tooltip="Centrar en mi ciudad" />
+                </ui:VisualElement>
+
+                <ui:VisualElement name="world-map-context" class="world-map-context hidden">
+                    <ui:VisualElement class="world-map-context-icon" />
+                    <ui:VisualElement class="world-map-context-copy">
+                        <ui:Label text="MAPA ESTRATÉGICO" class="world-map-context-kicker" />
+                        <ui:Label name="world-map-context-world" text="Mundo" class="world-map-context-world" />
+                        <ui:Label name="world-map-context-hint" text="Arrastrá para explorar · tocá una ciudad para inspeccionarla" class="world-map-context-hint" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+
+                <ui:VisualElement name="world-map-search-panel" class="world-map-search-panel hidden">
+                    <ui:VisualElement class="world-search-header">
+                        <ui:VisualElement>
+                            <ui:Label text="EXPLORAR EL MUNDO" class="eyebrow" />
+                            <ui:Label text="Buscar y guardar" class="world-search-title" />
+                        </ui:VisualElement>
+                        <ui:Button name="world-search-close" text="×" class="panel-close" tooltip="Cerrar" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="world-search-tabs">
+                        <ui:Button name="world-search-tab" text="Buscar" class="world-search-tab world-search-tab-selected" />
+                        <ui:Button name="world-favorites-tab" text="Guardados" class="world-search-tab" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="world-search-form">
+                        <ui:TextField name="world-search-query" class="world-search-query" label="" />
+                        <ui:Button name="world-search-submit" text="Ir" class="primary-button world-search-submit" />
+                    </ui:VisualElement>
+                    <ui:DropdownField name="world-search-kind" label="Buscar en" class="world-search-kind" />
+                    <ui:Button name="world-save-center" text="☆ Guardar el centro actual del mapa" class="world-save-center" />
+                    <ui:Label name="world-search-state" text="Buscá por nombre o escribí X, Y para ir a una coordenada." class="world-search-state" />
+                    <ui:ScrollView name="world-search-results" class="world-location-list" mode="Vertical" />
+                    <ui:ScrollView name="world-favorites-results" class="world-location-list hidden" mode="Vertical" />
+                </ui:VisualElement>
+
+                <ui:VisualElement class="village-side-actions">
+                    <ui:Button name="notifications-button" class="round-action-button notification-action-button" tooltip="Notificaciones">
+                        <ui:VisualElement class="side-action-icon notifications-icon" />
+                        <ui:Label name="notifications-unread-badge" text="" class="nav-unread-badge hidden" />
+                    </ui:Button>
+                    <ui:Button name="season-button" class="round-action-button" tooltip="Estación y efectos"><ui:VisualElement class="side-action-icon season-icon" /></ui:Button>
+                    <ui:Button name="events-button" class="round-action-button" tooltip="Eventos"><ui:VisualElement class="side-action-icon events-icon" /></ui:Button>
+                    <ui:Button name="missions-button" class="round-action-button" tooltip="Misiones"><ui:VisualElement class="side-action-icon missions-icon" /></ui:Button>
+                    <ui:Button name="ranking-button" class="round-action-button" tooltip="Rankings"><ui:VisualElement class="side-action-icon ranking-icon" /></ui:Button>
+                    <ui:Button name="reports-button" class="round-action-button" tooltip="Informes"><ui:VisualElement class="side-action-icon reports-icon"/><ui:Label name="reports-unread-badge" text="" class="nav-unread-badge hidden"/></ui:Button>
+                </ui:VisualElement>
+
+                <ui:VisualElement name="more-menu" class="more-menu hud-iron-frame hidden">
+                    <ui:VisualElement class="more-menu-heading"><ui:VisualElement><ui:Label text="REINO" class="eyebrow"/><ui:Label text="Accesos" class="more-menu-title"/></ui:VisualElement><ui:Button name="close-more-menu" text="×" class="more-menu-close" tooltip="Cerrar"/></ui:VisualElement>
+                    <ui:VisualElement class="more-race-row"><ui:Label text="Facción" class="more-menu-muted"/><ui:Label name="race-value" text="—" class="race-chip"/></ui:VisualElement>
+                    <ui:Button name="nav-troops" class="more-menu-button"><ui:VisualElement class="more-menu-icon troops-menu-icon"/><ui:Label text="Tropas y marchas" class="more-menu-copy"/></ui:Button>
+                    <ui:Button name="market-button" class="more-menu-button"><ui:VisualElement class="more-menu-icon market-menu-icon"/><ui:Label text="Mercado y caravanas" class="more-menu-copy"/></ui:Button>
+                    <ui:Button name="settings-button" class="more-menu-button"><ui:VisualElement class="more-menu-icon settings-menu-icon"/><ui:Label text="Ajustes" class="more-menu-copy"/></ui:Button>
+                    <ui:Button name="more-achievements" class="more-menu-button"><ui:VisualElement class="more-menu-icon achievements-menu-icon"/><ui:Label text="Logros" class="more-menu-copy"/></ui:Button>
+                    <ui:Button name="more-activity-feed" class="more-menu-button"><ui:VisualElement class="more-menu-icon activity-menu-icon"/><ui:Label text="Actividad del mundo" class="more-menu-copy"/></ui:Button>
+                    <ui:Button name="more-wonder" class="more-menu-button"><ui:VisualElement class="more-menu-icon wonder-menu-icon"/><ui:Label text="La Maravilla" class="more-menu-copy"/></ui:Button>
+                    <ui:Button name="logout-city" text="Cerrar sesión" class="more-menu-logout" />
+                </ui:VisualElement>
+
+                <ui:VisualElement name="building-panel" class="building-panel building-page hidden">
+                    <ui:VisualElement class="building-page-header">
+                        <ui:Button name="close-building-panel" text="‹" class="building-page-back" tooltip="Volver a la aldea" />
+                        <ui:VisualElement class="building-page-heading">
+                            <ui:Label text="CIUDAD · EDIFICIO" class="eyebrow" />
+                            <ui:Label name="building-title" text="—" class="building-title" />
+                            <ui:Label name="building-level" text="—" class="building-page-level" />
+                        </ui:VisualElement>
+                    </ui:VisualElement>
+                    <ui:VisualElement class="building-page-content">
+                        <ui:VisualElement class="building-page-summary">
+                            <ui:Label text="ESTRUCTURA DE LA CIUDAD" class="eyebrow" />
+                            <ui:Label text="Consulta sus detalles y prepara la próxima mejora de tu ciudad." class="building-page-copy" />
+                        </ui:VisualElement>
+                        <ui:VisualElement class="building-page-actions">
+                            <ui:Button name="upgrade-building" text="Mejorar edificio" class="primary-button building-upgrade-button" />
+                            <ui:Button name="open-build-modal-from-building" text="Ver catálogo de edificios" class="secondary-button building-catalog-button" />
+                        </ui:VisualElement>
+                    </ui:VisualElement>
+                </ui:VisualElement>
+
+                <ui:VisualElement class="bottom-nav hud-iron-frame">
+                    <ui:Button name="nav-village" class="bottom-nav-button nav-selected"><ui:VisualElement class="bottom-nav-icon nav-village-icon"/><ui:Label text="Aldea" class="bottom-nav-copy"/></ui:Button>
+                    <ui:Button name="nav-world" class="bottom-nav-button"><ui:VisualElement class="bottom-nav-icon nav-world-icon"/><ui:Label text="Mundo" class="bottom-nav-copy"/></ui:Button>
+                    <ui:Button name="nav-alliance" class="bottom-nav-button"><ui:VisualElement class="bottom-nav-icon nav-alliance-icon"/><ui:Label text="Alianza" class="bottom-nav-copy"/></ui:Button>
+                    <ui:Button name="nav-mail" class="bottom-nav-button"><ui:VisualElement class="bottom-nav-icon nav-mail-icon"/><ui:Label text="Correo" class="bottom-nav-copy"/><ui:Label name="nav-mail-badge" text="" class="nav-unread-badge hidden"/></ui:Button>
+                    <ui:Button name="nav-more" class="bottom-nav-button"><ui:VisualElement class="bottom-nav-icon nav-more-icon"/><ui:Label text="Más" class="bottom-nav-copy"/></ui:Button>
+                </ui:VisualElement>
+
+                <ui:VisualElement name="chat-drawer" class="chat-drawer hidden">
+                    <ui:VisualElement class="chat-drawer-header">
+                        <ui:VisualElement class="chat-header-copy">
+                            <ui:Label text="COMUNICACIONES" class="eyebrow" />
+                            <ui:Label name="chat-title" text="Chat del mundo" class="chat-title" />
+                            <ui:Label name="chat-context" text="Mensajes del mundo activo" class="chat-context" />
+                        </ui:VisualElement>
+                        <ui:VisualElement class="chat-header-actions">
+                            <ui:Button name="chat-manage-blocks" text="⚑" class="chat-header-button" tooltip="Administrar jugadores bloqueados" />
+                            <ui:Button name="chat-refresh" text="↻" class="chat-header-button" tooltip="Actualizar" />
+                            <ui:Button name="chat-close" text="×" class="chat-header-button" tooltip="Cerrar chat" />
+                        </ui:VisualElement>
+                    </ui:VisualElement>
+                    <ui:VisualElement class="chat-tabs">
+                        <ui:Button name="chat-tab-global" text="Global" class="chat-tab chat-tab-selected" />
+                        <ui:Button name="chat-tab-alliance" text="Alianza" class="chat-tab" />
+                        <ui:Button name="chat-tab-private" text="Privados" class="chat-tab" />
+                    </ui:VisualElement>
+                    <ui:Label name="chat-local-status" text="Tus conversaciones aparecerán aquí." class="chat-local-status" />
+                    <ui:VisualElement name="chat-block-list-view" class="chat-block-list-view hidden">
+                        <ui:VisualElement class="chat-private-toolbar">
+                            <ui:Label text="Jugadores bloqueados" class="chat-section-heading" />
+                            <ui:Button name="chat-back-from-blocks" text="‹ Volver al chat" class="chat-back-button" />
+                        </ui:VisualElement>
+                        <ui:ScrollView name="chat-block-list" class="chat-block-list" mode="Vertical" />
+                    </ui:VisualElement>
+                    <ui:VisualElement name="chat-private-list-view" class="chat-private-list-view hidden">
+                        <ui:VisualElement class="chat-private-toolbar">
+                            <ui:Label text="Conversaciones" class="chat-section-heading" />
+                            <ui:Button name="chat-new-private" text="＋ Nuevo" class="chat-new-button" />
+                        </ui:VisualElement>
+                        <ui:ScrollView name="chat-conversation-list" class="chat-conversation-list" mode="Vertical" />
+                        <ui:VisualElement name="chat-player-picker" class="chat-player-picker hidden">
+                            <ui:Label text="Jugadores de este mundo" class="chat-section-heading" />
+                            <ui:ScrollView name="chat-player-list" class="chat-player-list" mode="Vertical" />
+                        </ui:VisualElement>
+                    </ui:VisualElement>
+                    <ui:VisualElement name="chat-message-view" class="chat-message-view">
+                        <ui:VisualElement class="chat-message-toolbar">
+                            <ui:Button name="chat-back-conversations" text="‹ Conversaciones" class="chat-back-button hidden" />
+                            <ui:Label name="chat-channel-label" text="Canal global" class="chat-channel-label" />
+                            <ui:Button name="chat-show-pins" text="⚑ Fijados" class="chat-older-button hidden" />
+                            <ui:Button name="chat-load-older" text="Anteriores" class="chat-older-button hidden" />
+                            <ui:Button name="chat-back-pins" text="‹ Mensajes" class="chat-back-button hidden" />
+                        </ui:VisualElement>
+                        <ui:ScrollView name="chat-message-list" class="chat-message-list" mode="Vertical" />
+                        <ui:VisualElement class="chat-composer">
+                            <ui:TextField name="chat-composer-field" class="chat-composer-field" multiline="true" />
+                            <ui:Button name="chat-share-coordinate" text="⌖" class="chat-share-button" tooltip="Compartir el centro del World Map" />
+                            <ui:Button name="chat-share-report" text="▤" class="chat-share-button hidden" tooltip="Compartir informe en esta conversación" />
+                            <ui:Button name="chat-send" text="➤" class="chat-send-button" tooltip="Enviar mensaje" />
+                        </ui:VisualElement>
+                        <ui:VisualElement name="chat-report-picker" class="chat-report-picker hidden">
+                            <ui:VisualElement class="chat-report-picker-header">
+                                <ui:Label text="Compartir un informe" class="chat-section-heading" />
+                                <ui:Button name="chat-report-picker-close" text="×" class="chat-header-button" tooltip="Cerrar" />
+                            </ui:VisualElement>
+                            <ui:ScrollView name="chat-report-list" class="chat-report-list" mode="Vertical" />
+                        </ui:VisualElement>
+                        <ui:Label text="Texto plano · máximo 280 caracteres" class="chat-footnote" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+                <ui:Button name="chat-handle" class="chat-handle" tooltip="Abrir chat">
+                    <ui:VisualElement class="chat-handle-icon" picking-mode="Ignore" />
+                    <ui:Label name="chat-handle-arrow" text="‹" class="chat-handle-arrow" />
+                    <ui:Label text="CHAT" class="chat-handle-copy" />
+                    <ui:Label name="chat-unread-badge" text="" class="chat-unread-badge hidden" />
+                </ui:Button>
+
+                <ui:VisualElement name="modal-host" class="modal-host hidden">
+                <ui:VisualElement name="profile-settings-modal" class="game-modal-overlay hidden">
+                    <ui:VisualElement class="game-modal-card profile-settings-modal-card">
+                        <ui:VisualElement class="game-modal-header">
+                            <ui:VisualElement>
+                                <ui:Label text="CUENTA Y CLIENTE" class="eyebrow" />
+                                <ui:Label text="Perfil y ajustes" class="game-modal-title" />
+                            </ui:VisualElement>
+                            <ui:VisualElement class="communications-header-actions">
+                                <ui:Button name="profile-settings-refresh" text="↻" class="communications-refresh" tooltip="Actualizar perfil" />
+                                <ui:Button name="close-profile-settings" text="×" class="panel-close modal-close" />
+                            </ui:VisualElement>
+                        </ui:VisualElement>
+                        <ui:VisualElement class="progression-tabs">
+                            <ui:Button name="profile-settings-tab-profile" text="Perfil" class="progression-tab progression-tab-selected" />
+                            <ui:Button name="profile-settings-tab-settings" text="Ajustes" class="progression-tab" />
+                        </ui:VisualElement>
+                        <ui:Label name="profile-settings-status" text="Preparando tu perfil…" class="training-modal-state" />
+                        <ui:ScrollView class="profile-settings-content" mode="Vertical">
+                            <ui:VisualElement name="profile-settings-profile-page" class="profile-settings-page">
+                                <ui:VisualElement class="profile-identity-card">
+                                    <ui:VisualElement name="player-heraldry-preview" class="player-heraldry-preview"><ui:Label name="player-heraldry-symbol" text="🐺" class="player-heraldry-symbol" /></ui:VisualElement>
+                                    <ui:VisualElement class="profile-identity-copy">
+                                        <ui:Label name="player-profile-identity" text="Comandante" class="profile-player-name" />
+                                        <ui:Label name="player-profile-email" text="Correo de la cuenta" class="profile-player-email" />
+                                        <ui:Label name="player-profile-city" text="Ciudad · Raza" class="profile-player-email" />
+                                    </ui:VisualElement>
+                                </ui:VisualElement>
+                                <ui:VisualElement class="profile-settings-section">
+                                    <ui:Label name="player-profile-meta" text="Poder · ranking · alianza" class="progression-highlight" />
+                                    <ui:Label name="player-profile-stats" text="Estadísticas del mundo" class="profile-stats-copy" />
+                                </ui:VisualElement>
+                                <ui:VisualElement class="profile-settings-section">
+                                    <ui:Label text="ESTANDARTE DEL JUGADOR" class="military-section-title" />
+                                    <ui:VisualElement class="alliance-edit-row"><ui:DropdownField name="player-heraldry-shape" label="Forma" class="alliance-field" /><ui:DropdownField name="player-heraldry-pattern" label="Patrón" class="alliance-field" /></ui:VisualElement>
+                                    <ui:VisualElement class="alliance-edit-row"><ui:DropdownField name="player-heraldry-symbol-choice" label="Símbolo" class="alliance-field" /><ui:TextField name="player-heraldry-primary" label="Color principal" max-length="7" class="alliance-field" /></ui:VisualElement>
+                                    <ui:TextField name="player-heraldry-secondary" label="Color secundario" max-length="7" class="alliance-field" />
+                                    <ui:Label name="player-heraldry-description" text="Escudo · color liso · lobo" class="profile-settings-help" />
+                                    <ui:Button name="player-heraldry-save" text="Guardar estandarte" class="primary-button" />
+                                </ui:VisualElement>
+                            </ui:VisualElement>
+                            <ui:VisualElement name="profile-settings-settings-page" class="profile-settings-page hidden">
+                                <ui:VisualElement class="profile-settings-section">
+                                    <ui:Label text="RENDIMIENTO" class="military-section-title" />
+                                    <ui:DropdownField name="settings-quality" label="Calidad gráfica" class="alliance-field" />
+                                    <ui:Label text="Aplica el nivel de calidad configurado por Unity en este dispositivo." class="profile-settings-help" />
+                                </ui:VisualElement>
+                                <ui:VisualElement class="profile-settings-section">
+                                    <ui:Label text="AUDIO" class="military-section-title" />
+                                    <ui:Toggle name="settings-mute-toggle" label="Silenciar todo" class="profile-settings-toggle" />
+                                    <ui:VisualElement class="profile-volume-heading"><ui:Label text="Volumen general" class="profile-settings-help" /><ui:Label name="settings-master-value" text="80%" class="profile-volume-value" /></ui:VisualElement>
+                                    <ui:Slider name="settings-master-volume" low-value="0" high-value="1" value="0.8" class="profile-volume-slider" />
+                                    <ui:VisualElement class="profile-volume-heading"><ui:Label text="Música" class="profile-settings-help" /><ui:Label name="settings-audio-music-value" text="50%" class="profile-volume-value" /></ui:VisualElement>
+                                    <ui:Slider name="settings-audio-music" low-value="0" high-value="1" value="0.5" class="profile-volume-slider" />
+                                    <ui:VisualElement class="profile-volume-heading"><ui:Label text="Ambiente" class="profile-settings-help" /><ui:Label name="settings-audio-ambience-value" text="30%" class="profile-volume-value" /></ui:VisualElement>
+                                    <ui:Slider name="settings-audio-ambience" low-value="0" high-value="1" value="0.3" class="profile-volume-slider" />
+                                    <ui:VisualElement class="profile-volume-heading"><ui:Label text="Edificios y construcción" class="profile-settings-help" /><ui:Label name="settings-audio-buildings-value" text="45%" class="profile-volume-value" /></ui:VisualElement>
+                                    <ui:Slider name="settings-audio-buildings" low-value="0" high-value="1" value="0.45" class="profile-volume-slider" />
+                                    <ui:VisualElement class="profile-volume-heading"><ui:Label text="Unidades" class="profile-settings-help" /><ui:Label name="settings-audio-units-value" text="45%" class="profile-volume-value" /></ui:VisualElement>
+                                    <ui:Slider name="settings-audio-units" low-value="0" high-value="1" value="0.45" class="profile-volume-slider" />
+                                    <ui:VisualElement class="profile-volume-heading"><ui:Label text="Interfaz" class="profile-settings-help" /><ui:Label name="settings-audio-interface-value" text="35%" class="profile-volume-value" /></ui:VisualElement>
+                                    <ui:Slider name="settings-audio-interface" low-value="0" high-value="1" value="0.35" class="profile-volume-slider" />
+                                    <ui:VisualElement class="profile-volume-heading"><ui:Label text="Combate" class="profile-settings-help" /><ui:Label name="settings-audio-combat-value" text="45%" class="profile-volume-value" /></ui:VisualElement>
+                                    <ui:Slider name="settings-audio-combat" low-value="0" high-value="1" value="0.45" class="profile-volume-slider" />
+                                    <ui:Label text="Las categorías y el volumen general se guardan en este dispositivo." class="profile-settings-help" />
+                                </ui:VisualElement>
+                                <ui:VisualElement class="profile-settings-section">
+                                    <ui:Label text="SESIÓN" class="military-section-title" />
+                                    <ui:Label text="Al cerrar sesión, tendrás que volver a ingresar tus credenciales." class="profile-settings-help" />
+                                    <ui:Button name="profile-settings-logout" text="Cerrar sesión" class="profile-logout-button" />
+                                </ui:VisualElement>
+                            </ui:VisualElement>
+                        </ui:ScrollView>
+                    </ui:VisualElement>
+                </ui:VisualElement>
+                <ui:VisualElement name="progression-modal" class="game-modal-overlay hidden">
+                    <ui:VisualElement class="game-modal-card progression-modal-card">
+                        <ui:VisualElement class="game-modal-header">
+                            <ui:VisualElement>
+                                <ui:Label text="PROGRESO DEL REINO" class="eyebrow" />
+                                <ui:Label text="Misiones, eventos y rankings" class="game-modal-title" />
+                            </ui:VisualElement>
+                            <ui:VisualElement class="communications-header-actions">
+                                <ui:Button name="progression-refresh" text="↻" class="communications-refresh" tooltip="Actualizar datos" />
+                                <ui:Button name="close-progression-modal" text="×" class="panel-close modal-close" />
+                            </ui:VisualElement>
+                        </ui:VisualElement>
+                        <ui:VisualElement class="progression-tabs">
+                            <ui:Button name="progression-tab-missions" text="Misiones" class="progression-tab progression-tab-selected" />
+                            <ui:Button name="progression-tab-events" text="Eventos" class="progression-tab" />
+                            <ui:Button name="progression-tab-rankings" text="Ranking" class="progression-tab" />
+                            <ui:Button name="progression-tab-achievements" text="Logros" class="progression-tab" />
+                        </ui:VisualElement>
+                        <ui:Label name="progression-status" text="Preparando tus actividades…" class="training-modal-state progression-status" />
+                        <ui:ScrollView class="progression-content" mode="Vertical">
+                            <ui:VisualElement name="progression-missions-page" class="progression-page">
+                                <ui:VisualElement class="progression-section">
+                                    <ui:Label text="CAMPAÑA" class="military-section-title" />
+                                    <ui:VisualElement name="progression-quests-list" class="progression-list" />
+                                </ui:VisualElement>
+                                <ui:VisualElement class="progression-section">
+                                    <ui:Label text="MISIONES DIARIAS" class="military-section-title" />
+                                    <ui:VisualElement name="progression-daily-list" class="progression-list" />
+                                </ui:VisualElement>
+                            </ui:VisualElement>
+                            <ui:VisualElement name="progression-events-page" class="progression-page hidden">
+                                <ui:VisualElement class="progression-section">
+                                    <ui:Label text="CALENDARIO DEL MUNDO" class="military-section-title" />
+                                    <ui:Label name="progression-current-event" text="Evento actual" class="progression-highlight" />
+                                    <ui:Label name="progression-next-event" text="Próximo evento" class="progression-highlight progression-highlight-secondary" />
+                                </ui:VisualElement>
+                                <ui:VisualElement class="progression-section">
+                                    <ui:Label text="ROTACIÓN SEMANAL" class="military-section-title" />
+                                    <ui:VisualElement name="progression-event-schedule" class="progression-list" />
+                                </ui:VisualElement>
+                            </ui:VisualElement>
+                            <ui:VisualElement name="progression-rankings-page" class="progression-page hidden">
+                                <ui:VisualElement class="progression-section">
+                                    <ui:DropdownField name="progression-ranking-category" label="Categoría" class="alliance-field" />
+                                    <ui:Label name="progression-my-rank" text="Tu posición se mostrará aquí." class="progression-highlight progression-highlight-secondary" />
+                                    <ui:Label name="progression-ranking-summary" text="Ranking del mundo activo" class="progression-card-copy" />
+                                    <ui:VisualElement name="progression-ranking-list" class="progression-list" />
+                                </ui:VisualElement>
+                            </ui:VisualElement>
+                            <ui:VisualElement name="progression-achievements-page" class="progression-page hidden">
+                                <ui:VisualElement class="progression-section">
+                                    <ui:Label text="LOGROS DE LA CUENTA" class="military-section-title" />
+                                    <ui:VisualElement name="progression-achievement-list" class="progression-list" />
+                                </ui:VisualElement>
+                            </ui:VisualElement>
+                        </ui:ScrollView>
+                    </ui:VisualElement>
+                </ui:VisualElement>
+                <ui:VisualElement name="market-modal" class="game-modal-overlay hidden">
+                    <ui:VisualElement class="game-modal-card market-modal-card">
+                        <ui:VisualElement class="game-modal-header">
+                            <ui:VisualElement>
+                                <ui:Label text="COMERCIO DEL MUNDO" class="eyebrow" />
+                                <ui:Label text="Mercado y caravanas" class="game-modal-title" />
+                            </ui:VisualElement>
+                            <ui:VisualElement class="market-header-actions">
+                                <ui:Button name="market-refresh" text="↻" class="communications-refresh" tooltip="Actualizar ofertas y caravanas" />
+                                <ui:Button name="close-market-modal" text="×" class="panel-close modal-close" />
+                            </ui:VisualElement>
+                        </ui:VisualElement>
+                        <ui:Label name="market-status" text="Revisá las ofertas, los costos y los envíos disponibles." class="training-modal-state" />
+                        <ui:ScrollView class="market-content" mode="Vertical">
+                            <ui:VisualElement class="market-balance-panel">
+                                <ui:Label text="RECURSOS DISPONIBLES" class="military-section-title" />
+                                <ui:Label name="market-balance" text="Oro — · Madera — · Piedra — · Alimento — · Gemas —" class="market-balance-copy" />
+                                <ui:Label name="market-access" text="Construí un Mercado para comerciar desde esta ciudad." class="military-help" />
+                            </ui:VisualElement>
+                            <ui:VisualElement class="market-section">
+                                <ui:Label text="PUBLICAR OFERTA" class="military-section-title" />
+                                <ui:VisualElement class="market-offer-form-row">
+                                    <ui:DropdownField name="market-give-resource" label="Entregás" class="market-field" />
+                                    <ui:LongField name="market-give-amount" label="Cantidad" value="100" class="market-amount-field" />
+                                </ui:VisualElement>
+                                <ui:VisualElement class="market-offer-form-row">
+                                    <ui:DropdownField name="market-want-resource" label="Recibís" class="market-field" />
+                                    <ui:LongField name="market-want-amount" label="Cantidad" value="100" class="market-amount-field" />
+                                </ui:VisualElement>
+                                <ui:Label text="La comisión se descontará al publicar la oferta." class="military-help" />
+                                <ui:Button name="market-create-offer" text="Publicar oferta" class="primary-button market-primary" />
+                            </ui:VisualElement>
+                            <ui:VisualElement class="market-section">
+                                <ui:VisualElement class="market-list-heading">
+                                    <ui:Label text="OFERTAS ABIERTAS" class="military-section-title" />
+                                    <ui:Label name="market-offer-count" text="0" class="queue-slot-count" />
+                                </ui:VisualElement>
+                                <ui:ScrollView name="market-offer-list" class="market-offer-list" mode="Vertical" />
+                            </ui:VisualElement>
+                            <ui:VisualElement class="market-section">
+                                <ui:Label text="ENVIAR CARAVANA" class="military-section-title" />
+                                <ui:DropdownField name="caravan-target" label="Ciudad destino" class="market-field" />
+                                <ui:VisualElement class="caravan-resource-grid">
+                                    <ui:LongField name="caravan-gold" label="Oro" value="0" class="caravan-amount-field" />
+                                    <ui:LongField name="caravan-wood" label="Madera" value="0" class="caravan-amount-field" />
+                                    <ui:LongField name="caravan-stone" label="Piedra" value="0" class="caravan-amount-field" />
+                                    <ui:LongField name="caravan-food" label="Alimento" value="0" class="caravan-amount-field" />
+                                    <ui:LongField name="caravan-gems" label="Gemas" value="0" class="caravan-amount-field" />
+                                </ui:VisualElement>
+                                <ui:Label name="caravan-status" text="Elegí destino y al menos un recurso." class="military-help" />
+                                <ui:Button name="caravan-send" text="Enviar recursos" class="primary-button market-primary" />
+                            </ui:VisualElement>
+                            <ui:VisualElement class="market-section">
+                                <ui:VisualElement class="market-list-heading">
+                                    <ui:Label text="CARAVANAS ACTIVAS" class="military-section-title" />
+                                    <ui:Label name="caravan-count" text="0" class="queue-slot-count" />
+                                </ui:VisualElement>
+                                <ui:ScrollView name="caravan-list" class="market-caravan-list" mode="Vertical" />
+                            </ui:VisualElement>
+                        </ui:ScrollView>
+                    </ui:VisualElement>
+                </ui:VisualElement>
+                <ui:VisualElement name="military-modal" class="game-modal-overlay hidden">
+                    <ui:VisualElement class="game-modal-card military-modal-card">
+                        <ui:VisualElement class="game-modal-header">
+                            <ui:VisualElement>
+                                <ui:Label text="EJÉRCITO Y EXPLORACIÓN" class="eyebrow" />
+                                <ui:Label text="Operaciones militares" class="game-modal-title" />
+                            </ui:VisualElement>
+                            <ui:VisualElement class="military-header-actions">
+                                <ui:Button name="military-refresh" text="↻" class="communications-refresh" tooltip="Actualizar marchas y objetivos" />
+                                <ui:Button name="close-military-modal" text="×" class="panel-close modal-close" />
+                            </ui:VisualElement>
+                        </ui:VisualElement>
+                        <ui:Label name="military-status" text="Preparando tus órdenes…" class="training-modal-state" />
+                        <ui:ScrollView class="military-content" mode="Vertical">
+                            <ui:VisualElement class="military-section">
+                                <ui:Label text="OBJETIVO" class="military-section-title" />
+                                <ui:DropdownField name="military-target" label="Ciudad enemiga" class="military-field" />
+                                <ui:Label name="military-target-meta" text="Elegí una ciudad del mismo mundo." class="military-help" />
+                            </ui:VisualElement>
+                            <ui:VisualElement name="military-camp-section" class="military-section military-camp-section hidden">
+                                <ui:Label text="CAMPAMENTO SELECCIONADO EN EL MAPA" class="military-section-title" />
+                                <ui:Label name="military-camp-name" text="Campamento bárbaro" class="profile-player-name" />
+                                <ui:Label name="military-camp-meta" text="Seleccioná un campamento del World Map." class="military-help" />
+                                <ui:Label name="military-camp-army" text="Defensas no consultadas." class="military-help" />
+                                <ui:Label name="military-camp-reward" text="Recompensa estimada no consultada." class="military-help" />
+                                <ui:VisualElement class="military-action-row">
+                                    <ui:Button name="military-camp-attack" text="Atacar campamento" class="primary-button military-primary" />
+                                    <ui:Button name="military-camp-scout" text="Reconocer" class="military-secondary" />
+                                </ui:VisualElement>
+                                <ui:Label text="Tus tropas partirán juntas y el resultado se conocerá al regresar." class="military-help" />
+                            </ui:VisualElement>
+                            <ui:VisualElement class="military-section">
+                                <ui:Label text="FUERZA DE ATAQUE" class="military-section-title" />
+                                <ui:Label text="Indicá cuántas unidades de cada tipo querés enviar." class="military-help" />
+                                <ui:ScrollView name="military-unit-list" class="military-unit-list" mode="Vertical" />
+                                <ui:Button name="military-attack" text="Enviar ataque" class="primary-button military-primary" />
+                                <ui:Label text="Solo podrás enviar tropas si el objetivo y las unidades están disponibles." class="military-help" />
+                            </ui:VisualElement>
+                            <ui:VisualElement class="military-section military-rally-section">
+                                <ui:Label text="RALLY DE ALIANZA" class="military-section-title" />
+                                <ui:Label text="El rally reunirá las unidades que elegiste antes de partir." class="military-help" />
+                                <ui:VisualElement class="alliance-edit-row">
+                                    <ui:IntegerField name="military-rally-minutes" label="Sale en minutos" value="30" class="military-field" />
+                                    <ui:Button name="military-rally-create" text="Crear rally" class="military-secondary" />
+                                </ui:VisualElement>
+                                <ui:DropdownField name="military-rally-picker" label="Rally abierto de tu alianza" class="military-field" />
+                        <ui:Label name="military-rally-summary" text="Tus rallies aparecerán aquí." class="military-help" />
+                                <ui:VisualElement class="military-action-row">
+                                    <ui:Button name="military-rally-join" text="Unirme con las unidades elegidas" class="military-secondary" />
+                                    <ui:Button name="military-rally-cancel" text="Cancelar mi rally" class="military-secondary" />
+                                </ui:VisualElement>
+                            </ui:VisualElement>
+                            <ui:VisualElement class="military-section military-scout-section">
+                                <ui:Label text="INFORMACIÓN DEL OBJETIVO" class="military-section-title" />
+                                <ui:VisualElement class="military-action-row">
+                                    <ui:Button name="military-scout" text="Reconocer" class="military-secondary" />
+                                    <ui:Button name="military-spy" text="Enviar espía" class="military-secondary" />
+                                </ui:VisualElement>
+                                <ui:Label text="Reconocer genera un informe; enviar espía inicia una misión con tiempo de viaje." class="military-help" />
+                            </ui:VisualElement>
+                            <ui:VisualElement class="military-section">
+                                <ui:VisualElement class="military-list-heading">
+                                    <ui:Label text="MARCHAS ACTIVAS" class="military-section-title" />
+                                    <ui:Label name="military-battle-count" text="0" class="queue-slot-count" />
+                                </ui:VisualElement>
+                                <ui:ScrollView name="military-battle-list" class="military-operation-list" mode="Vertical" />
+                            </ui:VisualElement>
+                            <ui:VisualElement class="military-section">
+                                <ui:VisualElement class="military-list-heading">
+                                    <ui:Label text="MISIONES DE ESPIONAJE" class="military-section-title" />
+                                    <ui:Label name="military-spy-count" text="0" class="queue-slot-count" />
+                                </ui:VisualElement>
+                                <ui:ScrollView name="military-spy-list" class="military-operation-list military-spy-list" mode="Vertical" />
+                            </ui:VisualElement>
+                            <ui:Button name="military-open-training" text="Abrir entrenamiento de tropas" class="text-button military-training-link" />
+                        </ui:ScrollView>
+                    </ui:VisualElement>
+                </ui:VisualElement>
+                <ui:VisualElement name="queue-modal" class="game-modal-overlay hidden">
+                    <ui:VisualElement class="game-modal-card queue-modal-card">
+                        <ui:VisualElement class="game-modal-header">
+                            <ui:VisualElement>
+                                <ui:Label text="CENTRO DE ACTIVIDAD" class="eyebrow" />
+                                <ui:Label text="Colas de la ciudad" class="game-modal-title" />
+                            </ui:VisualElement>
+                            <ui:Button name="close-queue-modal" text="×" class="panel-close modal-close" />
+                        </ui:VisualElement>
+                        <ui:ScrollView name="queue-modal-scroll" class="queue-modal-scroll" mode="Vertical">
+                            <ui:VisualElement class="queue-modal-section">
+                                <ui:VisualElement class="queue-section-heading"><ui:Label text="Construcción" class="queue-section-title"/><ui:Label name="build-queue-slots" text="0/3" class="queue-slot-count"/></ui:VisualElement>
+                                <ui:VisualElement name="build-queue-list" class="queue-modal-list" />
+                                <ui:Button name="open-build-modal" text="Catálogo · construir edificio" class="primary-button research-open-button" />
+                            </ui:VisualElement>
+                            <ui:VisualElement class="queue-modal-section">
+                                <ui:VisualElement class="queue-section-heading"><ui:Label text="Entrenamiento" class="queue-section-title"/><ui:Label name="training-queue-slots" text="0/3" class="queue-slot-count"/></ui:VisualElement>
+                                <ui:VisualElement name="training-queue-list" class="queue-modal-list" />
+                            </ui:VisualElement>
+                            <ui:VisualElement class="queue-modal-section">
+                                <ui:VisualElement class="queue-section-heading"><ui:Label text="Investigación" class="queue-section-title"/><ui:Label name="research-queue-slots" text="0/3" class="queue-slot-count"/></ui:VisualElement>
+                                <ui:VisualElement name="research-queue-list" class="queue-modal-list" />
+                                <ui:Button name="open-research-modal" text="Explorar tecnologías" class="primary-button research-open-button" />
+                            </ui:VisualElement>
+                        </ui:ScrollView>
+                        <ui:Label text="Cancelar devuelve el 50 % de los recursos invertidos. La aceleración con gemas llegará pronto." class="queue-modal-footnote" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+
+                <ui:VisualElement name="training-modal" class="game-modal-overlay hidden">
+                    <ui:VisualElement class="game-modal-card training-modal-card">
+                        <ui:VisualElement class="game-modal-header">
+                            <ui:VisualElement>
+                                <ui:Label text="CUARTEL Y ESTABLO" class="eyebrow" />
+                                <ui:Label text="Reclutar tropas" class="game-modal-title" />
+                            </ui:VisualElement>
+                            <ui:Button name="close-training-modal" text="×" class="panel-close modal-close" />
+                        </ui:VisualElement>
+                        <ui:Label name="training-modal-queue-state" text="Cola de entrenamiento" class="training-modal-state" />
+                        <ui:ScrollView name="training-unit-list" class="training-unit-list" mode="Vertical" />
+                        <ui:VisualElement class="training-selected-panel">
+                            <ui:VisualElement class="training-selected-heading">
+                                <ui:Label name="training-selected-title" text="Elegí una unidad" class="queue-entry-title" />
+                                <ui:Label name="training-owned-count" text="En la ciudad: 0" class="queue-entry-time" />
+                            </ui:VisualElement>
+                            <ui:Label name="training-unit-stats" text="" class="training-unit-stats" />
+                            <ui:VisualElement class="training-count-row">
+                                <ui:Label text="Cantidad" class="queue-section-title" />
+                                <ui:Button name="training-count-minus" text="−" class="training-count-button" />
+                                <ui:Label name="training-count-value" text="1" class="training-count-value" />
+                                <ui:Button name="training-count-plus" text="+" class="training-count-button" />
+                            </ui:VisualElement>
+                            <ui:Label name="training-cost-preview" text="Costo estimado: —" class="training-cost-preview" />
+                            <ui:Button name="start-training" text="Iniciar entrenamiento" class="primary-button building-upgrade-button" />
+                        </ui:VisualElement>
+                    </ui:VisualElement>
+                </ui:VisualElement>
+
+                <ui:VisualElement name="research-modal" class="game-modal-overlay hidden">
+                    <ui:VisualElement class="game-modal-card research-modal-card">
+                        <ui:VisualElement class="game-modal-header">
+                            <ui:VisualElement>
+                                <ui:Label text="BIBLIOTECA" class="eyebrow" />
+                                <ui:Label text="Investigación" class="game-modal-title" />
+                            </ui:VisualElement>
+                            <ui:Button name="close-research-modal" text="×" class="panel-close modal-close" />
+                        </ui:VisualElement>
+                        <ui:Label name="research-modal-queue-state" text="Tecnologías disponibles" class="training-modal-state" />
+                        <ui:ScrollView name="research-tech-list" class="research-tech-list" mode="Vertical" />
+                        <ui:VisualElement class="research-selected-panel">
+                            <ui:VisualElement class="training-selected-heading">
+                                <ui:Label name="research-selected-title" text="Elegí una tecnología" class="queue-entry-title" />
+                                <ui:Label name="research-selected-level" text="Nivel —" class="queue-entry-time" />
+                            </ui:VisualElement>
+                            <ui:Label name="research-selected-description" text="" class="research-selected-description" />
+                            <ui:Label name="research-prerequisites" text="" class="research-prerequisites" />
+                            <ui:Label name="research-cost-preview" text="Costo y duración no disponibles." class="training-cost-preview" />
+                            <ui:Button name="start-research" text="Iniciar investigación" class="primary-button building-upgrade-button" />
+                        </ui:VisualElement>
+                    </ui:VisualElement>
+                </ui:VisualElement>
+
+                <ui:VisualElement name="build-modal" class="game-modal-overlay hidden">
+                    <ui:VisualElement class="game-modal-card build-modal-card">
+                        <ui:VisualElement class="game-modal-header">
+                            <ui:VisualElement>
+                                <ui:Label text="OBRAS DE LA CIUDAD" class="eyebrow" />
+                                <ui:Label text="Construir edificio" class="game-modal-title" />
+                            </ui:VisualElement>
+                            <ui:Button name="close-build-modal" text="×" class="panel-close modal-close" />
+                        </ui:VisualElement>
+                        <ui:Label name="build-modal-state" text="Elegí un edificio para consultar sus requisitos." class="training-modal-state" />
+                        <ui:ScrollView name="build-option-list" class="build-option-list" mode="Vertical" />
+                        <ui:VisualElement class="build-selected-panel">
+                            <ui:VisualElement class="training-selected-heading">
+                                <ui:Label name="build-selected-title" text="Elegí un edificio" class="queue-entry-title" />
+                                <ui:Label name="build-selected-status" text="—" class="queue-entry-time" />
+                            </ui:VisualElement>
+                            <ui:Label name="build-position-preview" text="La ubicación se confirmará al iniciar la construcción." class="research-prerequisites" />
+                            <ui:Label name="build-cost-preview" text="Costo no disponible." class="training-cost-preview" />
+                            <ui:Button name="start-building" text="Construir" class="primary-button building-upgrade-button" />
+                        </ui:VisualElement>
+                    </ui:VisualElement>
+                </ui:VisualElement>
+                <ui:VisualElement name="communications-modal" class="game-modal-overlay hidden">
+                    <ui:VisualElement class="game-modal-card communications-modal-card">
+                        <ui:VisualElement class="game-modal-header">
+                            <ui:VisualElement>
+                                <ui:Label text="MENSAJES Y CRÓNICAS" class="eyebrow" />
+                                <ui:Label text="Correo e informes" class="game-modal-title" />
+                            </ui:VisualElement>
+                            <ui:VisualElement class="communications-header-actions">
+                                <ui:Label name="communications-unread" text="Sin leer · 0" class="queue-slot-count" />
+                                <ui:Button name="communications-refresh" text="↻" class="communications-refresh" tooltip="Actualizar" />
+                                <ui:Button name="close-communications" text="×" class="panel-close modal-close" />
+                            </ui:VisualElement>
+                        </ui:VisualElement>
+                        <ui:VisualElement class="communications-tabs">
+                            <ui:Button name="communications-tab-inbox" text="Entrada" class="communications-tab tab-selected" />
+                            <ui:Button name="communications-tab-sent" text="Enviados" class="communications-tab" />
+                            <ui:Button name="communications-tab-reports" text="Informes" class="communications-tab" />
+                            <ui:Button name="communications-tab-compose" text="Redactar" class="communications-tab" />
+                        </ui:VisualElement>
+                        <ui:Label name="communications-status" text="Preparando tus conversaciones…" class="communications-status" />
+                        <ui:ScrollView name="communications-scroll" class="communications-scroll" mode="Vertical">
+                            <ui:VisualElement name="communications-message-list" class="communications-list" />
+                            <ui:VisualElement name="communications-message-detail" class="communications-detail hidden">
+                                <ui:Label name="communications-detail-kicker" text="MENSAJE" class="eyebrow" />
+                                <ui:Label name="communications-detail-title" text="Seleccioná un mensaje" class="communications-detail-title" />
+                                <ui:Label name="communications-detail-meta" text="" class="communications-detail-meta" />
+                                <ui:Label name="communications-detail-body" text="" class="communications-detail-body" />
+                                <ui:Button name="communications-toggle-read" text="Marcar como no leído" class="text-button communications-read-action hidden" />
+                            </ui:VisualElement>
+                            <ui:VisualElement name="communications-report-list" class="communications-list hidden" />
+                            <ui:VisualElement name="communications-report-detail" class="communications-detail hidden">
+                                <ui:Label name="communications-report-kicker" text="INFORME" class="eyebrow" />
+                                <ui:Label name="communications-report-title" text="Seleccioná un informe" class="communications-detail-title" />
+                                <ui:Label name="communications-report-meta" text="" class="communications-detail-meta" />
+                                <ui:Label name="communications-report-body" text="" class="communications-detail-body" />
+                                <ui:Button name="communications-report-read" text="Marcar como leído" class="text-button communications-read-action hidden" />
+                            </ui:VisualElement>
+                            <ui:VisualElement name="communications-compose" class="communications-compose hidden">
+                                <ui:Label text="ENVIAR A UNA CIUDAD DEL MUNDO ACTIVO" class="eyebrow" />
+                                <ui:DropdownField name="communications-recipient" label="Destinatario" class="communications-input" />
+                                <ui:TextField name="communications-subject" label="Asunto" max-length="80" class="communications-input" />
+                                <ui:TextField name="communications-body" label="Mensaje" max-length="1200" multiline="true" class="communications-input communications-body-input" />
+                                <ui:Button name="communications-send" text="Enviar mensaje" class="primary-button communications-send" />
+                            </ui:VisualElement>
+                        </ui:ScrollView>
+                    </ui:VisualElement>
+                </ui:VisualElement>
+                <ui:VisualElement name="alliance-modal" class="game-modal-overlay hidden">
+                    <ui:VisualElement class="game-modal-card alliance-modal-card">
+                        <ui:VisualElement class="game-modal-header">
+                            <ui:VisualElement>
+                                <ui:Label text="DIPLOMACIA Y HERÁLDICA" class="eyebrow" />
+                                <ui:Label text="Alianza" class="game-modal-title" />
+                            </ui:VisualElement>
+                            <ui:VisualElement class="communications-header-actions">
+                                <ui:Button name="alliance-refresh" text="↻" class="communications-refresh" tooltip="Actualizar alianza" />
+                                <ui:Button name="close-alliance-modal" text="×" class="panel-close modal-close" />
+                            </ui:VisualElement>
+                        </ui:VisualElement>
+                        <ui:Label name="alliance-status" text="Gestioná tus alianzas y pactos." class="training-modal-state" />
+                        <ui:ScrollView class="alliance-content" mode="Vertical">
+                            <ui:VisualElement name="alliance-gate-panel" class="alliance-section hidden">
+                                <ui:Label text="CENTRO DE ALIANZAS" class="military-section-title" />
+                                <ui:Label name="alliance-gate-copy" text="Tu ciudad aún no cumple las condiciones para acceder a esta opción." class="market-balance-copy" />
+                            </ui:VisualElement>
+                            <ui:VisualElement name="alliance-browser" class="alliance-section hidden">
+                                <ui:Label text="FUNDAR ALIANZA" class="military-section-title" />
+                                <ui:TextField name="alliance-create-name" label="Nombre (2–32)" max-length="32" class="alliance-field" />
+                                <ui:TextField name="alliance-create-tag" label="Etiqueta (2–6)" max-length="6" class="alliance-field" />
+                                <ui:Button name="alliance-create" text="Fundar alianza" class="primary-button alliance-primary" />
+                                <ui:Label text="ALIANZAS DE ESTE MUNDO" class="military-section-title alliance-subheading" />
+                                <ui:VisualElement name="alliance-list" class="alliance-list" />
+                            </ui:VisualElement>
+                            <ui:VisualElement name="alliance-member-view" class="hidden">
+                                <ui:VisualElement class="alliance-section">
+                                    <ui:Label text="TU ALIANZA" class="military-section-title" />
+                                    <ui:Label name="alliance-identity" text="[—] Alianza" class="alliance-identity" />
+                                    <ui:Label name="alliance-meta" text="Rol · honor · tratados" class="market-balance-copy" />
+                                    <ui:Label name="alliance-public-intro" text="" class="military-help alliance-copy" />
+                                    <ui:Label name="alliance-heraldry" text="Estandarte no configurado" class="military-help alliance-copy" />
+                                </ui:VisualElement>
+                                <ui:VisualElement name="alliance-edit-section" class="alliance-section hidden">
+                                    <ui:Label text="PRESENTACIÓN Y FORO" class="military-section-title" />
+                                    <ui:TextField name="alliance-edit-intro" label="Presentación pública · máx. 600" max-length="600" multiline="true" class="alliance-field alliance-textarea" />
+                                    <ui:TextField name="alliance-edit-forum" label="Mensaje del foro · máx. 2400" max-length="2400" multiline="true" class="alliance-field alliance-textarea" />
+                                    <ui:Button name="alliance-save-presentation" text="Guardar presentación" class="military-secondary" />
+                                    <ui:Label text="ESTANDARTE" class="military-section-title alliance-subheading" />
+                                    <ui:VisualElement class="alliance-edit-row"><ui:DropdownField name="alliance-heraldry-shape" label="Forma" class="alliance-field" /><ui:DropdownField name="alliance-heraldry-pattern" label="Patrón" class="alliance-field" /></ui:VisualElement>
+                                    <ui:VisualElement class="alliance-edit-row"><ui:DropdownField name="alliance-heraldry-symbol" label="Símbolo" class="alliance-field" /><ui:TextField name="alliance-heraldry-primary" label="Color principal" max-length="7" class="alliance-field" /></ui:VisualElement>
+                                    <ui:TextField name="alliance-heraldry-secondary" label="Color secundario" max-length="7" class="alliance-field" />
+                                    <ui:Button name="alliance-save-heraldry" text="Guardar estandarte" class="military-secondary" />
+                                </ui:VisualElement>
+                                <ui:VisualElement class="alliance-section">
+                                    <ui:VisualElement class="market-list-heading"><ui:Label text="MIEMBROS" class="military-section-title" /><ui:Label name="alliance-member-count" text="0" class="queue-slot-count" /></ui:VisualElement>
+                                    <ui:VisualElement name="alliance-member-list" class="alliance-list" />
+                                </ui:VisualElement>
+                                <ui:VisualElement class="alliance-section">
+                                    <ui:Label text="DIPLOMACIA" class="military-section-title" />
+                                    <ui:VisualElement name="alliance-peace-controls" class="alliance-peace-controls hidden">
+                                        <ui:DropdownField name="alliance-peace-target" label="Alianza" class="alliance-field" />
+                                        <ui:IntegerField name="alliance-peace-hours" label="Duración · horas" value="24" class="alliance-field" />
+                                        <ui:Button name="alliance-propose-peace" text="Proponer / aceptar paz" class="military-secondary" />
+                                    </ui:VisualElement>
+                                    <ui:VisualElement name="alliance-treaty-list" class="alliance-list" />
+                                </ui:VisualElement>
+                                <ui:VisualElement class="alliance-section"><ui:Label text="OBJETIVOS COMPARTIDOS" class="military-section-title" /><ui:VisualElement name="alliance-objective-list" class="alliance-list" /></ui:VisualElement>
+                                <ui:VisualElement class="alliance-section"><ui:Label text="EFECTOS ACTIVOS" class="military-section-title" /><ui:VisualElement name="alliance-effect-list" class="alliance-list" /></ui:VisualElement>
+                                <ui:VisualElement class="alliance-section"><ui:Label text="HISTORIAL" class="military-section-title" /><ui:VisualElement name="alliance-event-list" class="alliance-list" /></ui:VisualElement>
+                                <ui:VisualElement class="alliance-section alliance-membership-actions">
+                                    <ui:Button name="alliance-leave" text="Abandonar alianza" class="military-secondary" />
+                                    <ui:Button name="alliance-disband" text="Disolver alianza" class="text-button hidden" />
+                                </ui:VisualElement>
+                            </ui:VisualElement>
+                        </ui:ScrollView>
+                    </ui:VisualElement>
+                </ui:VisualElement>
+                <ui:VisualElement name="notifications-modal" class="game-modal-overlay hidden">
+                    <ui:VisualElement class="game-modal-card hud-feed-modal-card">
+                        <ui:VisualElement class="game-modal-header">
+                            <ui:VisualElement>
+                                <ui:Label text="AVISOS DEL REINO" class="eyebrow" />
+                                <ui:Label text="Notificaciones" class="game-modal-title" />
+                            </ui:VisualElement>
+                            <ui:VisualElement class="communications-header-actions">
+                                <ui:Button name="notifications-read-all" text="Leer todas" class="communications-refresh" tooltip="Marcar todas como leídas" />
+                                <ui:Button name="notifications-refresh" text="↻" class="communications-refresh" tooltip="Actualizar notificaciones" />
+                                <ui:Button name="close-notifications-modal" text="×" class="panel-close modal-close" />
+                            </ui:VisualElement>
+                        </ui:VisualElement>
+                        <ui:Label name="notifications-status" text="No hay novedades recientes." class="training-modal-state" />
+                        <ui:ScrollView name="notifications-list" class="hud-feed-list" mode="Vertical" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+                <ui:VisualElement name="activity-feed-modal" class="game-modal-overlay hidden">
+                    <ui:VisualElement class="game-modal-card hud-feed-modal-card">
+                        <ui:VisualElement class="game-modal-header">
+                            <ui:VisualElement>
+                                <ui:Label text="CRÓNICA PÚBLICA" class="eyebrow" />
+                                <ui:Label text="Actividad del mundo" class="game-modal-title" />
+                            </ui:VisualElement>
+                            <ui:VisualElement class="communications-header-actions">
+                                <ui:Button name="activity-feed-refresh" text="↻" class="communications-refresh" tooltip="Actualizar actividad" />
+                                <ui:Button name="close-activity-feed-modal" text="×" class="panel-close modal-close" />
+                            </ui:VisualElement>
+                        </ui:VisualElement>
+                        <ui:Label name="activity-feed-status" text="La crónica del reino" class="training-modal-state" />
+                        <ui:ScrollView name="activity-feed-list" class="hud-feed-list" mode="Vertical" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+                <ui:VisualElement name="wonder-modal" class="game-modal-overlay hidden">
+                    <ui:VisualElement class="game-modal-card hud-wonder-modal-card">
+                        <ui:VisualElement class="game-modal-header">
+                            <ui:VisualElement>
+                                <ui:Label text="OBJETIVO DE TEMPORADA" class="eyebrow" />
+                                <ui:Label text="La Maravilla" class="game-modal-title" />
+                            </ui:VisualElement>
+                            <ui:VisualElement class="communications-header-actions">
+                                <ui:Button name="wonder-refresh" text="↻" class="communications-refresh" tooltip="Actualizar control" />
+                                <ui:Button name="close-wonder-modal" text="×" class="panel-close modal-close" />
+                            </ui:VisualElement>
+                        </ui:VisualElement>
+                        <ui:Label name="wonder-status" text="El destino de La Maravilla" class="training-modal-state" />
+                        <ui:ScrollView class="hud-wonder-content" mode="Vertical">
+                            <ui:VisualElement class="hud-wonder-hero">
+                                <ui:VisualElement class="hud-wonder-icon" />
+                                <ui:Label name="wonder-holder" text="La Maravilla no tiene dueño" class="hud-wonder-holder" />
+                                <ui:Label name="wonder-holder-detail" text="El control se decide en el mundo activo." class="hud-wonder-detail" />
+                            </ui:VisualElement>
+                            <ui:VisualElement class="hud-wonder-progress-card">
+                                <ui:VisualElement class="hud-wonder-progress-copy">
+                                    <ui:Label text="Control de temporada" class="military-section-title" />
+                                    <ui:Label name="wonder-progress-label" text="0 / 7 días" class="hud-wonder-progress-label" />
+                                </ui:VisualElement>
+                                <ui:VisualElement class="hud-wonder-progress-track"><ui:VisualElement name="wonder-progress-fill" class="hud-wonder-progress-fill" /></ui:VisualElement>
+                            </ui:VisualElement>
+                            <ui:VisualElement class="hud-wonder-units-panel">
+                                <ui:Label text="FUERZA PARA EL ASEDIO" class="military-section-title" />
+                                <ui:Label text="Elegí las tropas que querés comprometer. Revisá las cantidades antes de confirmar." class="military-help" />
+                                <ui:ScrollView name="wonder-unit-list" class="hud-wonder-unit-list" mode="Vertical" />
+                            </ui:VisualElement>
+                            <ui:Button name="wonder-attack" text="Atacar La Maravilla" class="primary-button hud-wonder-attack" />
+                        </ui:ScrollView>
+                    </ui:VisualElement>
+                </ui:VisualElement>
+                <ui:VisualElement name="season-effects-modal" class="game-modal-overlay hidden">
+                    <ui:VisualElement class="game-modal-card hud-season-modal-card">
+                        <ui:VisualElement class="game-modal-header">
+                            <ui:VisualElement>
+                                <ui:Label text="ESTADO DEL MUNDO" class="eyebrow" />
+                                <ui:Label name="season-modal-title" text="Estación y efectos" class="game-modal-title" />
+                            </ui:VisualElement>
+                            <ui:VisualElement class="communications-header-actions">
+                                <ui:Button name="season-effects-refresh" text="↻" class="communications-refresh" tooltip="Actualizar estación y eventos" />
+                                <ui:Button name="close-season-effects-modal" text="×" class="panel-close modal-close" />
+                            </ui:VisualElement>
+                        </ui:VisualElement>
+                        <ui:Label name="season-effects-status" text="Efectos de la estación" class="training-modal-state" />
+                        <ui:ScrollView class="hud-season-content" mode="Vertical">
+                            <ui:VisualElement class="hud-season-card">
+                                <ui:Label text="ESTACIÓN" class="military-section-title" />
+                                <ui:Label name="season-current-name" text="—" class="hud-season-name" />
+                                <ui:Label name="season-phase-copy" text="Fase —" class="hud-season-copy" />
+                                <ui:Label name="season-next-copy" text="Próxima transición —" class="hud-season-copy" />
+                            </ui:VisualElement>
+                            <ui:VisualElement class="hud-season-card">
+                                <ui:Label text="EVENTO ACTIVO" class="military-section-title" />
+                                <ui:Label name="season-event-name" text="No hay un evento activo" class="hud-season-name" />
+                                <ui:Label name="season-event-effect" text="Los horarios del evento usan UTC." class="hud-season-copy" />
+                                <ui:Label name="season-next-event" text="Próximo evento —" class="hud-season-copy" />
+                            </ui:VisualElement>
+                            <ui:VisualElement name="winter-pressure-card" class="hud-season-card hidden">
+                                <ui:Label text="PRESIÓN INVERNAL" class="military-section-title" />
+                                <ui:Label name="winter-pressure-summary" text="—" class="hud-season-copy" />
+                            </ui:VisualElement>
+                            <ui:VisualElement class="hud-season-card">
+                                <ui:Label text="CÓMO AFECTA A TU CIUDAD" class="military-section-title" />
+                                <ui:Label name="season-effects-summary" text="Consulta los efectos de la estación actual." class="hud-season-copy" />
+                            </ui:VisualElement>
+                        </ui:ScrollView>
+                    </ui:VisualElement>
+                </ui:VisualElement>
+                </ui:VisualElement>
+            </ui:VisualElement>
+
+        <ui:Label name="status-label" text="" class="status-label" />
+
+    </ui:VisualElement>
+</ui:UXML>

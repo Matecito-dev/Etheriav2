@@ -1,0 +1,13 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <ui:Button name="training-unit-option" class="training-unit-option">
+        <ui:VisualElement class="training-unit-icon-shell">
+            <ui:Image name="training-unit-icon" class="training-unit-icon" />
+            <ui:Label name="training-unit-symbol" text="⚔" class="training-unit-symbol" />
+        </ui:VisualElement>
+        <ui:VisualElement class="training-unit-option-copy">
+            <ui:Label name="training-unit-option-name" text="Unidad" class="training-unit-option-name" />
+            <ui:Label name="training-unit-option-status" text="Estado" class="training-unit-option-status" />
+        </ui:VisualElement>
+        <ui:Label name="training-unit-option-count" text="×0" class="training-unit-option-count" />
+    </ui:Button>
+</ui:UXML>

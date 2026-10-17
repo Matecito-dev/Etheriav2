@@ -1,0 +1,105 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://features/chat/ui/chat_message_card.gd" id="1_card"]
+
+[node name="Tarjeta de mensaje" type="PanelContainer"]
+custom_minimum_size = Vector2(0, 72)
+size_flags_horizontal = 3
+script = ExtResource("1_card")
+
+[node name="Margin" type="MarginContainer" parent="."]
+layout_mode = 2
+theme_override_constants/margin_left = 9
+theme_override_constants/margin_top = 7
+theme_override_constants/margin_right = 9
+theme_override_constants/margin_bottom = 7
+
+[node name="Content" type="VBoxContainer" parent="Margin"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Header" type="HBoxContainer" parent="Margin/Content"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Heraldry" type="TextureRect" parent="Margin/Content/Header"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(25, 25)
+layout_mode = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Sender" type="Label" parent="Margin/Content/Header"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 13
+text = "Comandante"
+
+[node name="Time" type="Label" parent="Margin/Content/Header"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.6156863, 0.6, 0.5411765, 1)
+theme_override_font_sizes/font_size = 10
+
+[node name="Body" type="Label" parent="Margin/Content"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9098039, 0.8784314, 0.80784315, 1)
+theme_override_font_sizes/font_size = 13
+text = "Mensaje de ejemplo"
+autowrap_mode = 3
+
+[node name="ActivityType" type="Label" parent="Margin/Content"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_colors/font_color = Color(0.65882355, 0.8352941, 0.69803923, 1)
+theme_override_font_sizes/font_size = 9
+text = "ACTIVIDAD DE ALIANZA"
+
+[node name="SharedReference" type="Button" parent="Margin/Content"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(0, 32)
+layout_mode = 2
+text = "Ver referencia"
+
+[node name="Actions" type="HBoxContainer" parent="Margin/Content"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 3
+
+[node name="ReactionLike" type="Button" parent="Margin/Content/Actions"]
+custom_minimum_size = Vector2(38, 30)
+layout_mode = 2
+text = "👍"
+
+[node name="ReactionHeart" type="Button" parent="Margin/Content/Actions"]
+custom_minimum_size = Vector2(38, 30)
+layout_mode = 2
+text = "❤️"
+
+[node name="ReactionAttack" type="Button" parent="Margin/Content/Actions"]
+custom_minimum_size = Vector2(38, 30)
+layout_mode = 2
+text = "⚔️"
+
+[node name="ReactionShield" type="Button" parent="Margin/Content/Actions"]
+custom_minimum_size = Vector2(38, 30)
+layout_mode = 2
+text = "🛡️"
+
+[node name="PinMessage" type="Button" parent="Margin/Content/Actions"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(38, 30)
+layout_mode = 2
+text = "Fijar"
+
+[node name="Moderation" type="MenuButton" parent="Margin/Content/Actions"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(34, 30)
+layout_mode = 2
+tooltip_text = "Bloquear o denunciar"
+text = "⋯"

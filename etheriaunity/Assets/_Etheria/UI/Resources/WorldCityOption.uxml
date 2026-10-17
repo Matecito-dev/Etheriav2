@@ -1,0 +1,9 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <ui:Button name="world-city-select" class="world-city-select">
+        <ui:VisualElement class="world-city-copy">
+            <ui:Label name="world-city-name" text="Aldea" class="world-city-name" />
+            <ui:Label name="world-city-race" text="Facción" class="world-city-race" />
+        </ui:VisualElement>
+        <ui:VisualElement class="world-city-enter-mark" />
+    </ui:Button>
+</ui:UXML>

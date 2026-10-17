@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://dev/lighting_lab.gd" id="1_lighting"]
+
+[node name="LightingLab" type="Node3D"]
+script = ExtResource("1_lighting")

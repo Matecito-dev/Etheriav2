@@ -1,0 +1,115 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" uid="uid://dfu8lr0jgukvs" path="res://features/village/village_view.gd" id="1_village"]
+[ext_resource type="Script" path="res://features/village/anchors/building_anchor_3d.gd" id="2_anchor"]
+
+[node name="Aldea" type="Node3D"]
+script = ExtResource("1_village")
+
+[node name="EnvironmentRoot" type="Node3D" parent="."]
+
+[node name="CameraRoot" type="Node3D" parent="."]
+
+[node name="BuildingAnchors" type="Node3D" parent="."]
+
+[node name="TOWN_HALL_10_10" type="Marker3D" parent="BuildingAnchors"]
+position = Vector3(0, 0, 0)
+script = ExtResource("2_anchor")
+stable_id = "city.town-hall"
+building_type = "TOWN_HALL"
+slot_key = "10:10"
+
+[node name="BARRACKS_2_10" type="Marker3D" parent="BuildingAnchors"]
+position = Vector3(-7.68, 0, 0)
+script = ExtResource("2_anchor")
+stable_id = "city.barracks"
+building_type = "BARRACKS"
+slot_key = "2:10"
+
+[node name="FARM_10_2" type="Marker3D" parent="BuildingAnchors"]
+position = Vector3(-5.12, 0, 8.07)
+script = ExtResource("2_anchor")
+stable_id = "city.farm"
+building_type = "FARM"
+slot_key = "10:2"
+
+[node name="QUARRY_2_2" type="Marker3D" parent="BuildingAnchors"]
+position = Vector3(16.2, 0, -8.07)
+script = ExtResource("2_anchor")
+stable_id = "city.quarry"
+building_type = "QUARRY"
+slot_key = "2:2"
+
+[node name="GOLD_MINE_18_2" type="Marker3D" parent="BuildingAnchors"]
+position = Vector3(-16.2, 0, -8.07)
+script = ExtResource("2_anchor")
+stable_id = "city.gold-mine"
+building_type = "GOLD_MINE"
+slot_key = "18:2"
+
+[node name="STABLE_16_10" type="Marker3D" parent="BuildingAnchors"]
+position = Vector3(6.4, 0, 8.07)
+script = ExtResource("2_anchor")
+stable_id = "city.stable"
+building_type = "STABLE"
+slot_key = "16:10"
+
+[node name="ALLIANCE_CENTER_2_18" type="Marker3D" parent="BuildingAnchors"]
+position = Vector3(16.2, 0, 8.07)
+script = ExtResource("2_anchor")
+stable_id = "city.alliance-center"
+building_type = "ALLIANCE_CENTER"
+slot_key = "2:18"
+
+[node name="LIBRARY_10_18" type="Marker3D" parent="BuildingAnchors"]
+position = Vector3(-5.12, 0, -8.07)
+script = ExtResource("2_anchor")
+stable_id = "city.library"
+building_type = "LIBRARY"
+slot_key = "10:18"
+
+[node name="STORAGE_18_18" type="Marker3D" parent="BuildingAnchors"]
+position = Vector3(5.97, 0, -8.07)
+script = ExtResource("2_anchor")
+stable_id = "city.storage"
+building_type = "STORAGE"
+slot_key = "18:18"
+
+[node name="LUMBER_MILL_2_6" type="Marker3D" parent="BuildingAnchors"]
+position = Vector3(-16.2, 0, 8.07)
+script = ExtResource("2_anchor")
+stable_id = "city.lumber-mill"
+building_type = "LUMBER_MILL"
+slot_key = "2:6"
+
+[node name="MARKET_16_14" type="Marker3D" parent="BuildingAnchors"]
+position = Vector3(16.2, 0, 0)
+script = ExtResource("2_anchor")
+stable_id = "city.market"
+building_type = "MARKET"
+slot_key = "16:14"
+
+[node name="TOWER_22_10" type="Marker3D" parent="BuildingAnchors"]
+position = Vector3(-16.2, 0, 0)
+script = ExtResource("2_anchor")
+stable_id = "city.tower"
+building_type = "TOWER"
+slot_key = "22:10"
+
+[node name="BackgroundRoot" type="Node3D" parent="."]
+
+[node name="TerrainRoot" type="Node3D" parent="."]
+
+[node name="RoadsRoot" type="Node3D" parent="."]
+
+[node name="WallsRoot" type="Node3D" parent="."]
+
+[node name="PlazaRoot" type="Node3D" parent="."]
+
+[node name="BuildingsRoot" type="Node3D" parent="."]
+
+[node name="DecorationsRoot" type="Node3D" parent="."]
+
+[node name="LampsRoot" type="Node3D" parent="."]
+
+[node name="NPCRoot" type="Node3D" parent="."]

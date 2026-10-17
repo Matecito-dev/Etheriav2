@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://cxbmae6wfqq8m"]
+
+[ext_resource type="Script" uid="uid://d22t6esif5pq" path="res://addons/etheria_world_designer/world_map_authoring_root.gd" id="1_root"]
+
+[node name="EtheriaWorldMapAuthoring" type="Node3D" unique_id=206288639]
+script = ExtResource("1_root")

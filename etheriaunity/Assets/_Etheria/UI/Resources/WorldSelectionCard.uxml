@@ -1,0 +1,16 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <ui:Style src="../Styles/AppShell.uss" />
+    <ui:VisualElement class="world-card">
+        <ui:VisualElement class="world-card-header">
+            <ui:VisualElement class="world-card-seal"><ui:VisualElement class="world-card-seal-icon" /></ui:VisualElement>
+            <ui:VisualElement class="world-card-heading">
+                <ui:Label name="world-title" text="Mundo" class="world-title" />
+                <ui:Label name="world-meta" text="Disponible" class="world-meta" />
+            </ui:VisualElement>
+            <ui:VisualElement class="world-season-chip"><ui:Label name="world-season" text="MUNDO" class="world-season-label" /></ui:VisualElement>
+        </ui:VisualElement>
+        <ui:VisualElement class="world-card-divider" />
+        <ui:VisualElement name="world-city-list" class="world-city-list" />
+        <ui:Button name="world-found" text="Fundar una aldea" class="primary-button world-found-button hidden" />
+    </ui:VisualElement>
+</ui:UXML>

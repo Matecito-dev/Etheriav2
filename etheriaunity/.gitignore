@@ -1,0 +1,23 @@
+[Ll]ibrary/
+[Tt]emp/
+[Oo]bj/
+[Bb]uild/
+[Bb]uilds/
+[Ll]ogs/
+[Uu]serSettings/
+*.csproj
+*.sln
+*.slnx
+*.user
+*.suo
+*.tmp
+*.bak
+.vs/
+.idea/
+.vscode/*
+!\.vscode/extensions.json
+
+# Local authoring fixtures and credentials must never ship or enter source control.
+Assets/_Etheria/EditorFixtures/
+Assets/StreamingAssets/local-secrets.json
+

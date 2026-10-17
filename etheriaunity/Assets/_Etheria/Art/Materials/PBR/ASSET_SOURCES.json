@@ -1,0 +1,27 @@
+{
+  "catalog": "Etheria shared PBR terrain library",
+  "resolution": "1K",
+  "license": "CC0 1.0",
+  "licenseUrl": "https://polyhaven.com/license",
+  "sourceMaps": {
+    "albedo": "Diffuse JPG (sRGB)",
+    "normal": "Normal GL PNG (linear; green channel inverted by Etheria terrain shader)",
+    "arm": "Poly Haven ARM PNG (R=AO, G=roughness, B=metallic; retained as source)"
+  },
+  "etheriaMaskChannels": "R=metallic, G=AO, B=reserved detail mask, A=smoothness (255 - source roughness)",
+  "assets": [
+    { "id": "grass_ground", "use": "village grass and world plains", "page": "https://polyhaven.com/a/grass_ground" },
+    { "id": "forrest_ground_01", "use": "village grass variants and forest biomes", "page": "https://polyhaven.com/a/forrest_ground_01" },
+    { "id": "dirt_floor", "use": "village paths, soil and coast", "page": "https://polyhaven.com/a/dirt_floor" },
+    { "id": "rocky_terrain", "use": "mountain surfaces", "page": "https://polyhaven.com/a/rocky_terrain" },
+    { "id": "rock_01", "use": "voxel rock faces and cliffs", "page": "https://polyhaven.com/a/rock_01" },
+    { "id": "snow_02", "use": "tundra surfaces", "page": "https://polyhaven.com/a/snow_02" },
+    { "id": "cobblestone_floor_001", "use": "village cobbled paths and world roads", "page": "https://polyhaven.com/a/cobblestone_floor_001" },
+    { "id": "fine_grained_wood", "use": "shared wood base for a later building-material stage", "page": "https://polyhaven.com/a/fine_grained_wood" }
+  ],
+  "generatedAssets": {
+    "masks": "GeneratedMasks/<id>_mask.png",
+    "materials": "Materials/",
+    "shader": "Assets/_Etheria/Art/Materials/EtheriaTerrainPBR.shader"
+  }
+}

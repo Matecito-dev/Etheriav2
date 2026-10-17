@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" uid="uid://e4b0d770hrme" path="res://features/village/authoring/village_editor_dock.gd" id="1_dock"]
+
+[node name="EtheriaVillageEditorDock" type="VBoxContainer"]
+script = ExtResource("1_dock")

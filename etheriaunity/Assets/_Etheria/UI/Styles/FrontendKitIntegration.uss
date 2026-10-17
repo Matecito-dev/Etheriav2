@@ -1,0 +1,154 @@
+/* Etheria web art direction, imported as an editable Unity UI Toolkit catalog. */
+.pre-game-backdrop {
+    background-image: url("project://database/Assets/_Etheria/Art/UI/FrontendKit/landing/hero-conquest-of-etheria.jpg");
+    background-color: rgb(7, 14, 16);
+    -unity-background-scale-mode: scale-and-crop;
+    -unity-background-image-tint-color: rgba(225, 232, 238, 1);
+}
+.world-card, .world-empty-state {
+    background-image: none;
+}
+.primary-button {
+    background-image: url("project://database/Assets/_Etheria/Art/UI/FrontendKit/ui/modal-actions/action-button.png");
+    -unity-background-image-tint-color: rgba(255, 255, 255, 0.96);
+    -unity-background-scale-mode: stretch-to-fill;
+    -unity-slice-left: 28;
+    -unity-slice-right: 28;
+    -unity-slice-top: 18;
+    -unity-slice-bottom: 18;
+}
+.game-topnav {
+    background-image: url("project://database/Assets/_Etheria/Art/UI/FrontendKit/ui/panels/topbar-bg.png");
+    -unity-background-scale-mode: stretch-to-fill;
+    -unity-background-image-tint-color: rgba(190, 169, 121, 0.26);
+}
+.player-banner {
+    width: 40px;
+    min-width: 40px;
+    height: 56px;
+    border-width: 0;
+    border-radius: 0;
+    background-color: rgba(0, 0, 0, 0);
+    background-image: url("project://database/Assets/_Etheria/Art/UI/FrontendKit/ui/village-dock/dock-ornament-crest.png");
+    -unity-background-image-tint-color: rgba(255, 255, 255, 1);
+    -unity-background-scale-mode: scale-to-fit;
+}
+.banner-letter { color: rgb(250, 228, 179); font-size: 17px; }
+.resource-bar {
+    background-color: rgba(4, 8, 10, 0.82);
+    background-image: url("project://database/Assets/_Etheria/Art/UI/FrontendKit/ui/panels/resourcebar-bg.png");
+    -unity-background-scale-mode: stretch-to-fill;
+    -unity-background-image-tint-color: rgba(203, 177, 118, 0.34);
+}
+.gold-icon { background-image: url("project://database/Assets/_Etheria/Art/UI/FrontendKit/resources-icons/gold.png"); -unity-background-image-tint-color: rgba(255, 255, 255, 1); }
+.wood-icon { background-image: url("project://database/Assets/_Etheria/Art/UI/FrontendKit/resources-icons/wood.png"); -unity-background-image-tint-color: rgba(255, 255, 255, 1); }
+.stone-icon { background-image: url("project://database/Assets/_Etheria/Art/UI/FrontendKit/resources-icons/stone.png"); -unity-background-image-tint-color: rgba(255, 255, 255, 1); }
+.food-icon { background-image: url("project://database/Assets/_Etheria/Art/UI/FrontendKit/resources-icons/food.png"); -unity-background-image-tint-color: rgba(255, 255, 255, 1); }
+.gem-icon { background-image: url("project://database/Assets/_Etheria/Art/UI/FrontendKit/resources-icons/crystal.png"); -unity-background-image-tint-color: rgba(255, 255, 255, 1); }
+.queue-strip {
+    background-image: url("project://database/Assets/_Etheria/Art/UI/FrontendKit/ui/etheria/fantasy-borders/panel-transparent-center-014.png");
+    -unity-background-scale-mode: stretch-to-fill;
+    -unity-background-image-tint-color: rgba(226, 184, 101, 0.76);
+    -unity-slice-left: 8;
+    -unity-slice-right: 8;
+    -unity-slice-top: 8;
+    -unity-slice-bottom: 8;
+}
+.queue-chip {
+    background-image: url("project://database/Assets/_Etheria/Art/UI/FrontendKit/ui/modal-actions/action-button.png");
+    -unity-background-scale-mode: stretch-to-fill;
+    -unity-background-image-tint-color: rgba(255, 255, 255, 0.88);
+    -unity-slice-left: 24;
+    -unity-slice-right: 24;
+    -unity-slice-top: 17;
+    -unity-slice-bottom: 17;
+}
+.queue-progress { background-image: url("project://database/Assets/_Etheria/Art/UI/FrontendKit/ui/etheria/rpg-expansion/barBack_horizontalMid.png"); -unity-background-scale-mode: stretch-to-fill; }
+.build-progress-fill { background-image: url("project://database/Assets/_Etheria/Art/UI/FrontendKit/ui/etheria/rpg-expansion/barGreen_horizontalMid.png"); -unity-background-scale-mode: stretch-to-fill; }
+.training-progress-fill { background-image: url("project://database/Assets/_Etheria/Art/UI/FrontendKit/ui/etheria/rpg-expansion/barBlue_horizontalBlue.png"); -unity-background-scale-mode: stretch-to-fill; }
+.research-progress-fill { background-image: url("project://database/Assets/_Etheria/Art/UI/FrontendKit/ui/etheria/rpg-expansion/barYellow_horizontalMid.png"); -unity-background-scale-mode: stretch-to-fill; }
+.round-action-button, .world-map-tool-button {
+    background-image: url("project://database/Assets/_Etheria/Art/UI/FrontendKit/ui/etheria/rpg-expansion/buttonRound_brown.png");
+    -unity-background-scale-mode: scale-to-fit;
+    -unity-background-image-tint-color: rgba(255, 255, 255, 0.9);
+}
+.chat-handle, .modal-close {
+    background-image: url("project://database/Assets/_Etheria/Art/UI/FrontendKit/ui/etheria/rpg-expansion/buttonSquare_brown.png");
+    -unity-background-scale-mode: scale-to-fit;
+    -unity-background-image-tint-color: rgba(255, 255, 255, 0.92);
+}
+.bottom-nav {
+    background-color: rgba(5, 10, 12, 0.98);
+    background-image: url("project://database/Assets/_Etheria/Art/UI/FrontendKit/ui/village-dock/dock-ornament-strip.png");
+    -unity-background-scale-mode: stretch-to-fill;
+    -unity-background-image-tint-color: rgba(255, 255, 255, 0.96);
+}
+.bottom-nav-button {
+    border-width: 0;
+    background-color: rgba(0, 0, 0, 0);
+    background-image: url("project://database/Assets/_Etheria/Art/UI/FrontendKit/ui/dock/tab-idle.unity.png");
+    -unity-background-scale-mode: stretch-to-fill;
+}
+.bottom-nav-button.nav-selected, .nav-selected {
+    background-color: rgba(0, 0, 0, 0);
+    background-image: url("project://database/Assets/_Etheria/Art/UI/FrontendKit/ui/dock/tab-active.unity.png");
+    -unity-background-scale-mode: stretch-to-fill;
+}
+.nav-village-icon { background-image: url("project://database/Assets/_Etheria/Art/UI/FrontendKit/ui/nav-icons/village.png"); -unity-background-image-tint-color: rgba(255, 255, 255, 1); }
+.nav-world-icon { background-image: url("project://database/Assets/_Etheria/Art/UI/FrontendKit/ui/nav-icons/map.png"); -unity-background-image-tint-color: rgba(255, 255, 255, 1); }
+.nav-alliance-icon { background-image: url("project://database/Assets/_Etheria/Art/UI/FrontendKit/ui/etheria/icons/game-icons/lorc/eagle-emblem.unity.png"); -unity-background-image-tint-color: rgb(231, 193, 113); }
+.nav-mail-icon { background-image: url("project://database/Assets/_Etheria/Art/UI/FrontendKit/ui/etheria/icons/game-icons/lorc/envelope.unity.png"); -unity-background-image-tint-color: rgb(231, 204, 153); }
+.nav-more-icon { background-image: url("project://database/Assets/_Etheria/Art/UI/FrontendKit/ui/etheria/icons/kenney/menuGrid.png"); -unity-background-image-tint-color: rgb(231, 204, 153); }
+.game-modal-card {
+    background-color: rgba(8, 15, 17, 0.985);
+    background-image: url("project://database/Assets/_Etheria/Art/UI/FrontendKit/ui/etheria/fantasy-borders/panel-transparent-center-014.png");
+    -unity-background-scale-mode: stretch-to-fill;
+    -unity-background-image-tint-color: rgba(226, 184, 101, 0.82);
+    -unity-slice-left: 8;
+    -unity-slice-right: 8;
+    -unity-slice-top: 8;
+    -unity-slice-bottom: 8;
+}
+.queue-modal-card {
+    background-image: url("project://database/Assets/_Etheria/Art/UI/FrontendKit/ui/panels/queue-rail-bg.png");
+    -unity-background-scale-mode: stretch-to-fill;
+    -unity-background-image-tint-color: rgba(169, 153, 123, 0.28);
+}
+.chat-drawer {
+    background-color: rgba(6, 12, 15, 0.98);
+    background-image: url("project://database/Assets/_Etheria/Art/UI/FrontendKit/ui/panels/sidebar-bg.png");
+    -unity-background-scale-mode: stretch-to-fill;
+    -unity-background-image-tint-color: rgba(162, 142, 104, 0.18);
+}
+.more-menu {
+    background-image: url("project://database/Assets/_Etheria/Art/UI/FrontendKit/ui/etheria/rpg-expansion/panelInset_brown.png");
+    -unity-background-scale-mode: stretch-to-fill;
+    -unity-background-image-tint-color: rgba(35, 32, 27, 0.94);
+    -unity-slice-left: 11;
+    -unity-slice-right: 11;
+    -unity-slice-top: 11;
+    -unity-slice-bottom: 11;
+}
+.bottom-nav-icon { width: 27px; height: 27px; margin-bottom: 1px; }
+
+@media (max-width: 480px) {
+    .player-banner { width: 32px; min-width: 32px; height: 47px; }
+    .banner-letter { font-size: 14px; }
+    .bottom-nav-icon { width: 23px; height: 23px; }
+    .bottom-nav { background-image: url("project://database/Assets/_Etheria/Art/UI/FrontendKit/ui/village-dock/dock-ornament-strip.png"); }
+}
+/* High-detail navigation illustrations from the frontend's complete icon set. */
+.build-queue-icon { background-image: url("project://database/Assets/_Etheria/Art/UI/FrontendKit/ui/nav-icons/buildings.png"); -unity-background-image-tint-color: rgba(255, 255, 255, 1); }
+.training-queue-icon { background-image: url("project://database/Assets/_Etheria/Art/UI/FrontendKit/ui/nav-icons/army.png"); -unity-background-image-tint-color: rgba(255, 255, 255, 1); }
+.research-queue-icon { background-image: url("project://database/Assets/_Etheria/Art/UI/FrontendKit/ui/nav-icons/research.png"); -unity-background-image-tint-color: rgba(255, 255, 255, 1); }
+.missions-icon { background-image: url("project://database/Assets/_Etheria/Art/UI/FrontendKit/ui/nav-icons/quests.png"); -unity-background-image-tint-color: rgba(255, 255, 255, 1); }
+.world-map-context-icon { background-image: url("project://database/Assets/_Etheria/Art/UI/FrontendKit/ui/nav-icons/map.png"); -unity-background-image-tint-color: rgba(255, 255, 255, 1); }
+.troops-menu-icon { background-image: url("project://database/Assets/_Etheria/Art/UI/FrontendKit/ui/nav-icons/army.png"); -unity-background-image-tint-color: rgba(255, 255, 255, 1); }
+.resource-icon { width: 17px; min-width: 17px; height: 17px; margin-right: 3px; }
+.bottom-nav-copy { font-size: 8px; }
+@media (max-width: 420px) {
+    .resource-icon { width: 14px; min-width: 14px; height: 14px; margin-right: 1px; }
+    .resource-amount { font-size: 9px; }
+    .resource-rate { font-size: 6px; }
+    .bottom-nav-copy { font-size: 7px; }
+}

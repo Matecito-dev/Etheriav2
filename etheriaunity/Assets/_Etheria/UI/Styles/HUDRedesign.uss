@@ -1,0 +1,189 @@
+/* Canonical portrait MMO HUD. Keep the game controls in one compact row at every width. */
+.game-topnav {
+    left: 6px; right: 6px; top: 6px; height: 68px; min-height: 68px;
+    flex-direction: row; align-items: center; padding: 5px 7px;
+    border-radius: 13px; border-width: 1px; border-color: rgba(214, 177, 99, 0.78);
+    background-color: rgba(7, 14, 16, 0.96);
+    background-image: url("project://database/Assets/_Etheria/Art/UI/FrontendKit/ui/etheria/rpg-expansion/panel_brown.png");
+    -unity-background-image-tint-color: rgba(55, 47, 34, 0.9);
+    -unity-background-scale-mode: stretch-to-fill;
+    -unity-slice-left: 14; -unity-slice-right: 14; -unity-slice-top: 14; -unity-slice-bottom: 14;
+}
+.player-city-block {
+    width: 29%; min-width: 91px; max-width: 225px; min-height: 54px; flex-shrink: 0;
+    flex-direction: row; align-items: center; margin-right: 5px;
+}
+.player-banner {
+    position: relative; top: 2px; width: 35px; min-width: 35px; height: 53px; margin-right: 5px;
+    align-items: center; justify-content: center; border-radius: 8px 8px 13px 13px;
+    border-width: 1px; border-color: rgb(234, 195, 107); background-color: rgb(27, 39, 36);
+}
+.player-city-copy { flex-grow: 1; min-width: 0; }
+.hud-city-name { max-width: 100%; color: rgb(252, 239, 207); font-size: 12px; -unity-font-style: bold; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.player-world-row { flex-direction: row; align-items: center; min-width: 0; }
+.hud-player-name, .hud-world-name { max-width: 50%; color: rgb(182, 191, 177); font-size: 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hud-world-name { display: none; }
+.city-rename-field { width: 100%; min-width: 0; height: 27px; margin: 0; }
+.city-rename-field .unity-base-field__input { min-height: 26px; padding-left: 4px; padding-right: 4px; border-radius: 5px; border-width: 1px; border-color: rgb(215, 176, 93); background-color: rgb(9, 17, 18); color: rgb(249, 235, 199); font-size: 10px; }
+.resource-bar { width: auto; min-width: 0; flex-grow: 1; flex-shrink: 1; height: 52px; margin: 0; padding: 0; flex-direction: row; align-items: stretch; background-color: rgba(4, 10, 11, 0.58); }
+.resource-cell { min-width: 0; flex-grow: 1; flex-basis: 0; flex-direction: row; align-items: center; justify-content: center; padding: 2px 1px; border-right-width: 1px; border-right-color: rgba(218, 190, 127, 0.18); }
+.resource-copy { min-width: 0; flex-grow: 1; flex-direction: column; align-items: center; justify-content: center; }
+.resource-icon { width: 14px; min-width: 14px; height: 14px; margin-right: 2px; background-repeat: no-repeat; background-position: center; -unity-background-scale-mode: scale-to-fit; }
+.gold-icon { background-image: url("project://database/Assets/_Etheria/Art/UI/FrontendKit/ui/etheria/icons/game-icons/delapouite/gold-stack.unity.png"); -unity-background-image-tint-color: rgb(242, 195, 91); }
+.wood-icon { background-image: url("project://database/Assets/_Etheria/Art/UI/FrontendKit/ui/etheria/icons/game-icons/delapouite/wood-pile.unity.png"); -unity-background-image-tint-color: rgb(218, 166, 103); }
+.stone-icon { background-image: url("project://database/Assets/_Etheria/Art/UI/FrontendKit/ui/etheria/icons/game-icons/delapouite/stone-pile.unity.png"); -unity-background-image-tint-color: rgb(190, 203, 201); }
+.food-icon { background-image: url("project://database/Assets/_Etheria/Art/UI/FrontendKit/ui/etheria/icons/game-icons/delapouite/grain-bundle.unity.png"); -unity-background-image-tint-color: rgb(172, 210, 116); }
+.gem-icon { background-image: url("project://database/Assets/_Etheria/Art/UI/FrontendKit/ui/etheria/icons/game-icons/lorc/gems.unity.png"); -unity-background-image-tint-color: rgb(91, 207, 236); }
+.resource-name { display: none; }
+.resource-amount { color: rgb(248, 240, 219); font-size: 9px; -unity-font-style: bold; white-space: nowrap; }
+.resource-rate { color: rgb(81, 225, 167); font-size: 7px; white-space: nowrap; }
+.resource-rate-full { color: rgb(245, 193, 92); -unity-font-style: bold; }
+.resource-cell-full { background-color: rgba(163, 112, 32, 0.16); }
+.resource-capacity-track { width: 100%; max-width: 34px; height: 3px; margin-top: 2px; overflow: hidden; border-radius: 2px; background-color: rgba(220, 213, 190, 0.22); }
+.resource-capacity-fill { height: 100%; background-color: rgb(83, 190, 129); }
+.gold-capacity-fill { background-color: rgb(236, 188, 77); }
+.wood-capacity-fill { background-color: rgb(190, 133, 80); }
+.stone-capacity-fill { background-color: rgb(166, 185, 191); }
+.food-capacity-fill { background-color: rgb(146, 192, 99); }
+.gems-cell .resource-icon { margin-right: 2px; }
+.gems-cell .resource-rate { display: none; }
+
+.queue-strip {
+    left: 7px; right: 7px; top: 80px; min-height: 44px; padding: 5px 6px;
+    border-radius: 11px; border-width: 1px; border-color: rgba(205, 165, 85, 0.54);
+    background-color: rgba(5, 11, 12, 0.82);
+    background-image: url("project://database/Assets/_Etheria/Art/UI/FrontendKit/ui/etheria/rpg-expansion/panel_brown.png");
+    -unity-background-image-tint-color: rgba(35, 29, 23, 0.72);
+    -unity-background-scale-mode: stretch-to-fill;
+    -unity-slice-left: 14; -unity-slice-right: 14; -unity-slice-top: 14; -unity-slice-bottom: 14;
+}
+.queue-chip { min-width: 0; flex-direction: row; align-items: center; padding: 1px 4px; }
+.queue-icon { width: 15px; min-width: 15px; height: 15px; margin-right: 4px; background-repeat: no-repeat; background-position: center; -unity-background-scale-mode: scale-to-fit; }
+.build-queue-icon { background-image: url("project://database/Assets/_Etheria/Art/UI/FrontendKit/ui/etheria/icons/game-icons/delapouite/hammer-break.unity.png"); -unity-background-image-tint-color: rgb(224, 183, 102); }
+.training-queue-icon { background-image: url("project://database/Assets/_Etheria/Art/UI/FrontendKit/ui/etheria/icons/game-icons/delapouite/swords-power.unity.png"); -unity-background-image-tint-color: rgb(212, 159, 102); }
+.research-queue-icon { background-image: url("project://database/Assets/_Etheria/Art/UI/FrontendKit/ui/etheria/icons/game-icons/delapouite/book-pile.unity.png"); -unity-background-image-tint-color: rgb(125, 181, 210); }
+.queue-copy { min-width: 0; flex-grow: 1; flex-direction: column; justify-content: center; }
+.queue-title { color: rgb(203, 174, 113); font-size: 6px; letter-spacing: 0.5px; }
+.queue-value { color: rgb(242, 233, 210); font-size: 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.queue-progress { height: 3px; margin-top: 3px; border-radius: 2px; background-color: rgba(236, 231, 211, 0.2); }
+.queue-progress-fill { height: 100%; border-radius: 2px; }
+
+.village-side-actions { left: 8px; top: 35%; align-items: center; }
+.round-action-button { width: 45px; min-width: 45px; height: 45px; margin-bottom: 8px; border-radius: 23px; border-width: 1px; border-color: rgba(225, 185, 99, 0.86); background-color: rgba(7, 15, 17, 0.94); }
+.side-action-icon { width: 22px; height: 22px; background-repeat: no-repeat; background-position: center; -unity-background-scale-mode: scale-to-fit; }
+.season-icon { background-image: url("project://database/Assets/_Etheria/Art/UI/FrontendKit/ui/etheria/icons/game-icons/delapouite/calendar.unity.png"); -unity-background-image-tint-color: rgb(238, 195, 105); }
+.events-icon { background-image: url("project://database/Assets/_Etheria/Art/UI/FrontendKit/ui/etheria/icons/game-icons/lorc/ringing-bell.unity.png"); -unity-background-image-tint-color: rgb(236, 164, 79); }
+.missions-icon { background-image: url("project://database/Assets/_Etheria/Art/UI/FrontendKit/ui/etheria/icons/game-icons/delapouite/checklist.unity.png"); -unity-background-image-tint-color: rgb(134, 204, 150); }
+.ranking-icon { background-image: url("project://database/Assets/_Etheria/Art/UI/FrontendKit/ui/etheria/icons/game-icons/delapouite/trophy-cup.unity.png"); -unity-background-image-tint-color: rgb(240, 198, 91); }
+.reports-icon { background-image: url("project://database/Assets/_Etheria/Art/UI/FrontendKit/ui/etheria/icons/game-icons/delapouite/scroll-quill.unity.png"); -unity-background-image-tint-color: rgb(213, 185, 131); }
+
+.bottom-nav {
+    left: 5px; right: 5px; bottom: 5px; min-height: 65px; padding: 4px;
+    border-radius: 13px; border-width: 1px; border-color: rgba(220, 180, 95, 0.88);
+    background-color: rgba(6, 12, 13, 0.97);
+    background-image: url("project://database/Assets/_Etheria/Art/UI/FrontendKit/ui/etheria/rpg-expansion/panel_brown.png");
+    -unity-background-image-tint-color: rgba(44, 35, 25, 0.94);
+    -unity-background-scale-mode: stretch-to-fill;
+    -unity-slice-left: 14; -unity-slice-right: 14; -unity-slice-top: 14; -unity-slice-bottom: 14;
+}
+.bottom-nav-button { height: 54px; min-height: 54px; margin: 1px 2px; padding: 3px 1px; border-radius: 9px; border-width: 1px; border-color: rgba(155, 126, 77, 0.42); background-color: rgba(18, 30, 29, 0.96); }
+.bottom-nav-icon { width: 21px; height: 21px; margin-bottom: 2px; background-repeat: no-repeat; background-position: center; -unity-background-scale-mode: scale-to-fit; }
+.bottom-nav-copy { color: rgb(229, 218, 190); font-size: 8px; -unity-text-align: middle-center; }
+.nav-village-icon { background-image: url("project://database/Assets/_Etheria/Art/UI/FrontendKit/ui/etheria/icons/game-icons/delapouite/village.unity.png"); -unity-background-image-tint-color: rgb(240, 199, 111); }
+.nav-world-icon { background-image: url("project://database/Assets/_Etheria/Art/UI/FrontendKit/ui/etheria/icons/game-icons/lorc/world.unity.png"); -unity-background-image-tint-color: rgb(191, 205, 178); }
+.nav-alliance-icon { background-image: url("project://database/Assets/_Etheria/Art/UI/FrontendKit/ui/etheria/icons/game-icons/lorc/eagle-emblem.unity.png"); -unity-background-image-tint-color: rgb(226, 190, 115); }
+.nav-mail-icon { background-image: url("project://database/Assets/_Etheria/Art/UI/FrontendKit/ui/etheria/icons/game-icons/lorc/envelope.unity.png"); -unity-background-image-tint-color: rgb(229, 202, 150); }
+.nav-more-icon { background-image: url("project://database/Assets/_Etheria/Art/UI/FrontendKit/ui/etheria/icons/game-icons/lorc/scales.unity.png"); -unity-background-image-tint-color: rgb(222, 193, 125); }
+.nav-selected { border-color: rgb(240, 200, 109); background-color: rgba(103, 72, 34, 0.96); }
+.nav-selected .bottom-nav-copy { color: rgb(255, 229, 169); }
+
+.more-menu {
+    position: absolute; right: 8px; bottom: 77px; width: 235px; max-width: 84%; padding: 12px;
+    border-radius: 13px; border-width: 1px; border-color: rgba(216, 174, 90, 0.84);
+    background-color: rgba(7, 14, 16, 0.98);
+    background-image: url("project://database/Assets/_Etheria/Art/UI/FrontendKit/ui/etheria/rpg-expansion/panel_brown.png");
+    -unity-background-image-tint-color: rgba(42, 34, 25, 0.9);
+    -unity-background-scale-mode: stretch-to-fill;
+    -unity-slice-left: 14; -unity-slice-right: 14; -unity-slice-top: 14; -unity-slice-bottom: 14;
+}
+.more-menu-heading { flex-direction: row; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+.more-menu-title { margin-top: 2px; color: rgb(243, 226, 188); font-size: 15px; -unity-font-style: bold; }
+.more-menu-close { width: 31px; min-width: 31px; height: 31px; padding: 0; border-radius: 7px; border-width: 1px; border-color: rgba(205, 171, 104, 0.4); background-color: rgba(0, 0, 0, 0.22); color: rgb(239, 217, 176); font-size: 17px; }
+.more-race-row { min-height: 30px; flex-direction: row; align-items: center; justify-content: space-between; margin-bottom: 5px; padding-bottom: 5px; border-bottom-width: 1px; border-bottom-color: rgba(209, 183, 126, 0.23); }
+.more-menu-muted { color: rgb(166, 170, 151); font-size: 10px; }
+.more-menu-button { min-height: 40px; margin-top: 4px; padding: 4px 7px; flex-direction: row; align-items: center; border-radius: 8px; border-width: 1px; border-color: rgba(153, 128, 81, 0.32); background-color: rgba(12, 24, 24, 0.84); }
+.more-menu-icon { width: 20px; min-width: 20px; height: 20px; margin-right: 8px; background-repeat: no-repeat; background-position: center; -unity-background-scale-mode: scale-to-fit; }
+.troops-menu-icon { background-image: url("project://database/Assets/_Etheria/Art/UI/FrontendKit/ui/etheria/icons/game-icons/delapouite/swords-power.unity.png"); -unity-background-image-tint-color: rgb(222, 181, 103); }
+.market-menu-icon { background-image: url("project://database/Assets/_Etheria/Art/UI/FrontendKit/ui/etheria/icons/game-icons/lorc/scales.unity.png"); -unity-background-image-tint-color: rgb(206, 187, 140); }
+.settings-menu-icon { background-image: url("project://database/Assets/_Etheria/Art/UI/FrontendKit/ui/etheria/icons/kenney/gear.png"); -unity-background-image-tint-color: rgb(215, 195, 153); }
+.achievements-menu-icon { background-image: url("project://database/Assets/_Etheria/Art/UI/FrontendKit/ui/etheria/icons/kenney/trophy.png"); -unity-background-image-tint-color: rgb(236, 191, 82); }
+.more-menu-copy { color: rgb(235, 225, 198); font-size: 11px; }
+.more-menu-logout { min-height: 34px; margin-top: 7px; border-width: 0; background-color: rgba(118, 44, 37, 0.22); color: rgb(226, 156, 139); font-size: 10px; }
+
+/* One shared medieval frame for every modal; each feature keeps its own content and layout. */
+.game-modal-card {
+    border-radius: 14px; border-width: 1px; border-color: rgba(223, 180, 91, 0.9);
+    background-color: rgb(9, 17, 18);
+    background-image: url("project://database/Assets/_Etheria/Art/UI/FrontendKit/ui/etheria/rpg-expansion/panel_brown.png");
+    -unity-background-image-tint-color: rgba(38, 31, 24, 0.94);
+    -unity-background-scale-mode: stretch-to-fill;
+    -unity-slice-left: 14; -unity-slice-right: 14; -unity-slice-top: 14; -unity-slice-bottom: 14;
+}
+.game-modal-header { border-bottom-color: rgba(223, 185, 111, 0.36); }
+.modal-close { border-color: rgba(218, 179, 101, 0.52); background-color: rgba(12, 20, 20, 0.78); color: rgb(245, 220, 170); }
+.chat-drawer { border-left-color: rgba(222, 180, 95, 0.82); background-color: rgba(7, 14, 16, 0.985); }
+.chat-composer { border-top-color: rgba(205, 168, 96, 0.35); }
+.chat-handle { border-color: rgba(222, 180, 95, 0.84); border-right-width: 0; background-color: rgba(7, 14, 16, 0.96); }
+
+@media (min-width: 700px) {
+    .game-topnav { left: 12px; right: 12px; top: 10px; height: 72px; min-height: 72px; }
+    .player-city-block { width: 245px; min-width: 210px; margin-right: 10px; }
+    .hud-city-name { font-size: 15px; }
+    .hud-player-name, .hud-world-name { font-size: 10px; }
+    .hud-world-name { display: flex; }
+    .resource-bar { height: 58px; }
+    .resource-name { display: flex; color: rgb(191, 169, 121); font-size: 7px; }
+    .resource-amount { font-size: 12px; }
+    .resource-rate { font-size: 9px; }
+    .resource-icon { width: 18px; min-width: 18px; height: 18px; margin-right: 4px; }
+    .resource-capacity-track { max-width: 54px; }
+    .queue-strip { top: 92px; left: 27%; right: 27%; min-height: 50px; }
+    .queue-title { font-size: 7px; }
+    .queue-value { font-size: 9px; }
+    .queue-icon { width: 18px; min-width: 18px; height: 18px; }
+    .village-side-actions { left: 15px; top: 34%; }
+    .round-action-button { width: 50px; min-width: 50px; height: 50px; }
+    .bottom-nav { left: 50%; right: auto; width: 600px; max-width: 76%; bottom: 10px; transform: translateX(-50%); }
+    .bottom-nav-button { height: 56px; }
+    .more-menu { right: auto; left: 50%; bottom: 86px; transform: translateX(144px); }
+}
+
+@media (max-width: 420px) {
+    .game-topnav { left: 4px; right: 4px; top: 4px; height: 64px; min-height: 64px; padding: 4px; flex-direction: row; }
+    .player-city-block { width: 27%; min-width: 78px; margin-right: 2px; }
+    .player-banner { width: 29px; min-width: 29px; height: 48px; margin-right: 3px; }
+    .banner-letter { font-size: 19px; }
+    .hud-city-name { font-size: 10px; }
+    .hud-player-name { max-width: 100%; font-size: 7px; }
+    .resource-bar { height: 50px; }
+    .resource-cell { padding-left: 0; padding-right: 0; }
+    .resource-icon { width: 11px; min-width: 11px; height: 11px; margin-right: 1px; }
+    .resource-amount { font-size: 8px; }
+    .resource-rate { font-size: 6px; }
+    .resource-capacity-track { max-width: 24px; height: 2px; }
+    .queue-strip { top: 73px; left: 5px; right: 5px; min-height: 41px; padding: 4px; }
+    .queue-chip { padding-left: 2px; padding-right: 2px; }
+    .queue-icon { width: 12px; min-width: 12px; height: 12px; margin-right: 2px; }
+    .queue-title { display: none; }
+    .queue-value { font-size: 7px; }
+    .queue-progress { margin-top: 2px; }
+    .village-side-actions { left: 5px; top: 34%; }
+    .round-action-button { width: 40px; min-width: 40px; height: 40px; margin-bottom: 7px; }
+    .side-action-icon { width: 19px; height: 19px; }
+    .chat-handle { top: 49%; width: 36px; min-width: 36px; height: 68px; }
+    .bottom-nav { left: 4px; right: 4px; bottom: 4px; min-height: 61px; padding: 3px; }
+    .bottom-nav-button { height: 51px; min-height: 51px; margin: 1px; }
+    .bottom-nav-icon { width: 18px; height: 18px; margin-bottom: 1px; }
+    .bottom-nav-copy { font-size: 7px; }
+    .more-menu { right: 5px; bottom: 70px; width: 225px; padding: 10px; }
+}

@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 460f6a956134d92449ce21cf00fea048, type: 3}
+  m_Name: Profession_Merchant
+  m_EditorClassIdentifier: Etheria.Runtime::Etheria.Runtime.Features.Village.VillageNpcProfessionProfile
+  professionId: merchant
+  displayName: Comerciante
+  desiredCount: 2
+  requiredBuildingTypes:
+  - MARKET
+  requiresActiveBuildQueue: 0
+  requiresActiveResearchQueue: 0
+  requiresActiveTrainingQueue: 0
+  primaryBuildingType: MARKET
+  schedule: {fileID: 11400000, guid: a3c6c5b64a30c72438cd8d78e4b78cdb, type: 2}
+  behaviorGraph: {fileID: 0}
+  idleClip: Idle
+  walkingClip: Walking_A
+  walkingSpeed: 1.15
+  seekShelterInBadWeather: 1

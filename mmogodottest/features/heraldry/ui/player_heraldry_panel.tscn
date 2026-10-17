@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://features/heraldry/ui/player_heraldry_panel.gd" id="1"]
+
+[node name="PlayerHeraldryPanel" type="PanelContainer"]
+script = ExtResource("1")
