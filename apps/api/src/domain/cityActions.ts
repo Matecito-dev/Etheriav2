@@ -5,14 +5,14 @@ import { mergeRecordBySelector } from "../infrastructure/matecitoRecord.js";
 import { commitCityResources, withConcurrencyRetry, ConcurrentModificationError } from "./atomicResources.js";
 import { calculateTravelTimeWithMultiplier } from "./battles.js";
 import { getWorldConfig } from "./worldConfig.js";
-import { calculatePathSpeedMultiplier } from "./worldTerrainConfigData.js";
+import { calculateWorldMovementTerrainProfile } from "./worldMovementTerrain.js";
 import {
   calculateCityStats,
   getBuildingCost,
   getBuildingMaxLevelForTownHall,
   getBuildingTime,
 } from "./buildings.js";
-import { calculateResources, canAfford, subtractResources } from "./resources.js";
+import { settleCityResourceLedger, canAfford, subtractResources } from "./resources.js";
 import {
   calculateTechBonuses,
   canResearch,
@@ -25,11 +25,15 @@ import {
   getTrainingTime,
   getUnitCost,
   getUnitStats,
+  getUnitUnlockStatus,
 } from "./units.js";
 import { getCityQueueConfig, type CityQueueKind } from "./queueConfigData.js";
+import { BUILDING_SIZES, CITY_GRID_SIZE } from "./cityBuildingFootprints.js";
 import { advanceQuest } from "./quests.js";
 import { createGameReport } from "./reports.js";
 import { getActiveEventEffect } from "../routes/events.js";
+import { breakInitialWorldShieldTx, ensurePlayerWorldProfile, isCityProtected } from "./playerWorldProfiles.js";
+import { enqueueRealtimeEventTx } from "../infrastructure/realtimeOutbox.js";
 
 const genId = () => crypto.randomUUID();
 
@@ -41,21 +45,6 @@ function formatTravelTime(seconds: number): string {
   const h = Math.floor(m / 60);
   return `${h}h ${m % 60}m`;
 }
-
-const BUILDING_SIZES: Record<string, { w: number; h: number }> = {
-  TOWN_HALL: { w: 4, h: 4 },
-  GOLD_MINE: { w: 4, h: 4 },
-  LUMBER_MILL: { w: 4, h: 4 },
-  QUARRY: { w: 4, h: 4 },
-  FARM: { w: 4, h: 4 },
-  BARRACKS: { w: 6, h: 4 },
-  STABLE: { w: 6, h: 4 },
-  ALLIANCE_CENTER: { w: 4, h: 4 },
-  LIBRARY: { w: 4, h: 4 },
-  STORAGE: { w: 4, h: 4 },
-  TOWER: { w: 2, h: 4 },
-  MARKET: { w: 6, h: 4 },
-};
 
 export type CityActionActor = {
   type: "human" | "bot";
@@ -124,13 +113,14 @@ async function loadCityActionSnapshot(cityId: string): Promise<CitySnapshot | nu
   const cityTechs = cityTechsRes.data ?? [];
   const techBonuses = city.techBonuses ?? calculateTechBonuses(cityTechs.map((tech: any) => ({ techId: tech.techId, level: tech.level })));
   const resourceSnapshotAt = new Date();
-  const resources = calculateResources(
+  const settlement = settleCityResourceLedger(
     { gold: city.gold, wood: city.wood, stone: city.stone, food: city.food, gems: city.gems ?? 0 },
     stats.production,
     stats.storage,
     new Date(city.lastResourceUpdate ?? city.createdAt),
     resourceSnapshotAt
   );
+  const resources = settlement.resources;
 
   const researchQueue = sortPendingQueues(researchQueueRes.data ?? []);
   const buildQueues = sortPendingQueues(buildQueuesRes.data ?? []);
@@ -148,7 +138,7 @@ async function loadCityActionSnapshot(cityId: string): Promise<CitySnapshot | nu
     // resourceStamp: raw DB Date used as optimistic version stamp in commitCityResources.
     // Do NOT overwrite with resourceSnapshotAt here — the stamp must match what's in the DB.
     resourceStamp: new Date(city.lastResourceUpdate ?? city.createdAt),
-    lastResourceUpdate: resourceSnapshotAt.toISOString(),
+    lastResourceUpdate: settlement.lastResourceUpdate.toISOString(),
     resources,
     production: stats.production,
     maxGold: stats.storage.maxGold,
@@ -196,6 +186,12 @@ export async function createBuildingAction(input: {
   if (existingCount >= 1) throw new CityActionError(`Maximum 1 ${input.type} allowed`, 400);
 
   const size = BUILDING_SIZES[input.type] ?? { w: 1, h: 1 };
+  if (
+    input.positionX < 0 || input.positionY < 0 ||
+    input.positionX > CITY_GRID_SIZE - size.w || input.positionY > CITY_GRID_SIZE - size.h
+  ) {
+    throw new CityActionError("Invalid building position", 400, { reason: "OUT_OF_BOUNDS", gridSize: CITY_GRID_SIZE, size });
+  }
   const isAreaFree = !city.buildings.some((building: any) => {
     const buildingSize = BUILDING_SIZES[building.type] ?? { w: 1, h: 1 };
     return (
@@ -232,6 +228,14 @@ export async function createBuildingAction(input: {
             createdAt: new Date(nowIso),
             upgradedAt: new Date(nowIso),
           },
+        });
+        await enqueueRealtimeEventTx(tx, {
+          sourceKey: `building-created:${buildingId}`,
+          type: "BUILDING_CREATED",
+          worldId: city.worldId,
+          cityId: input.cityId,
+          targetUserIds: city.userId ? [city.userId] : [],
+          payload: { buildingId, buildingType: input.type, level: 1, positionX: input.positionX, positionY: input.positionY },
         });
       },
     });
@@ -308,6 +312,14 @@ export async function upgradeBuildingAction(input: {
             isComplete: false,
           },
         });
+        await enqueueRealtimeEventTx(tx, {
+          sourceKey: `building-started:${queueId}`,
+          type: "BUILDING_STARTED",
+          worldId: city.worldId,
+          cityId: input.cityId,
+          targetUserIds: city.userId ? [city.userId] : [],
+          payload: { queueId, buildingId: input.buildingId, buildingType: building.type, targetLevel: nextLevel, startedAt: schedule.startedAt, completesAt: schedule.completesAt },
+        });
       },
     });
   } catch (e) {
@@ -353,6 +365,14 @@ export async function trainUnitsAction(input: {
     // Always reload fresh on retry so stamp and queue state are current.
     const city = await loadCityActionSnapshot(input.cityId);
     if (!city) throw new CityActionError("City not found", 404);
+    const unlock = getUnitUnlockStatus(input.unitType, city.cityTechs ?? []);
+    if (!unlock.unlocked) {
+      throw new CityActionError("Required technology not researched", 400, {
+        blockedBy: "technology",
+        unitType: input.unitType,
+        requiredTechId: unlock.requiredTechId,
+      });
+    }
     const activeTrainingQueues = sortPendingQueues(city.trainingQueues ?? []);
     assertQueueSlotAvailable("training", activeTrainingQueues);
     const cost = applyTrainingCostReduction(
@@ -385,6 +405,14 @@ export async function trainUnitsAction(input: {
               completesAt: new Date(schedule.completesAt),
               isComplete: false,
             },
+          });
+          await enqueueRealtimeEventTx(tx, {
+            sourceKey: `training-started:${queueId}`,
+            type: "TRAINING_STARTED",
+            worldId: city.worldId,
+            cityId: input.cityId,
+            targetUserIds: city.userId ? [city.userId] : [],
+            payload: { queueId, unitType: input.unitType, count: input.count, startedAt: schedule.startedAt, completesAt: schedule.completesAt },
           });
         },
       });
@@ -469,6 +497,14 @@ export async function startResearchAction(input: {
             isComplete: false,
           },
         });
+        await enqueueRealtimeEventTx(tx, {
+          sourceKey: `research-started:${queueId}`,
+          type: "RESEARCH_STARTED",
+          worldId: city.worldId,
+          cityId: input.cityId,
+          targetUserIds: city.userId ? [city.userId] : [],
+          payload: { queueId, techId: input.techId, targetLevel, startedAt: schedule.startedAt, completesAt: schedule.completesAt },
+        });
       },
     });
   } catch (e) {
@@ -507,6 +543,17 @@ export async function attackCityAction(input: {
   const defenderRes = await db.from(COLLECTIONS.CITIES).eq("id", input.targetCityId).getFirst() as any;
   const defenderCity = defenderRes.data;
   if (!defenderCity) throw new CityActionError("Target city not found", 404);
+  const attackerWorldId = attackerCity.worldId ?? "default";
+  const defenderWorldId = defenderCity.worldId ?? "default";
+  if (attackerWorldId !== defenderWorldId) throw new CityActionError("Cities must belong to the same world", 400);
+  if (attackerCity.userId === defenderCity.userId) throw new CityActionError("Cannot attack your own city", 400);
+  await Promise.all([
+    ensurePlayerWorldProfile(attackerCity.userId, attackerWorldId),
+    ensurePlayerWorldProfile(defenderCity.userId, defenderWorldId),
+  ]);
+  if (await isCityProtected(defenderCity, new Date())) {
+    throw new CityActionError("Target city is protected", 403, { blockedBy: "protection" });
+  }
 
   for (const unit of input.units) {
     const available = attackerCity.units.find((u: any) => u.type === unit.type);
@@ -517,15 +564,15 @@ export async function attackCityAction(input: {
 
   const speeds = input.units.map((u) => getUnitStats(u.type, 1, attackerCity.techBonuses).speed);
   const minSpeed = Math.min(...speeds);
-  const world = await getWorldConfig();
-  const terrainSpeed = calculatePathSpeedMultiplier(attackerCity.posX, attackerCity.posY, defenderCity.posX, defenderCity.posY, world.map.width, world.map.height);
+  const world = await getWorldConfig(attackerWorldId);
+  const terrainProfile = await calculateWorldMovementTerrainProfile(attackerWorldId, { x: attackerCity.posX, y: attackerCity.posY }, { x: defenderCity.posX, y: defenderCity.posY });
   const travelTime = calculateTravelTimeWithMultiplier(
     attackerCity.posX,
     attackerCity.posY,
     defenderCity.posX,
     defenderCity.posY,
     minSpeed,
-    terrainSpeed
+    terrainProfile.speedMultiplier
   );
   const now = new Date();
   const nowIso = now.toISOString();
@@ -534,6 +581,14 @@ export async function attackCityAction(input: {
 
   // Deduct units atomically first, then create battle — prevents double-send race.
   await prisma.$transaction(async (tx) => {
+    const freshAttacker = await tx.city.findUnique({ where: { id: input.attackerCityId }, select: { id: true, name: true, userId: true, worldId: true } });
+    const freshDefender = await tx.city.findUnique({ where: { id: input.targetCityId }, select: { id: true, name: true, userId: true, worldId: true, shieldExpiresAt: true } });
+    if (!freshAttacker || !freshDefender) throw new CityActionError("City no longer exists", 404);
+    if (freshAttacker.worldId !== freshDefender.worldId) throw new CityActionError("Cities must belong to the same world", 400);
+    if (freshAttacker.userId === freshDefender.userId) throw new CityActionError("Cannot attack your own city", 400);
+    if (await isCityProtected(freshDefender, now, tx)) {
+      throw new CityActionError("Target city is protected", 403, { blockedBy: "protection" });
+    }
     for (const unit of input.units) {
       const result = await tx.cityUnit.updateMany({
         where: { cityId: input.attackerCityId, type: unit.type as any, count: { gte: unit.count } },
@@ -549,9 +604,27 @@ export async function attackCityAction(input: {
         status: "MARCHING",
         startedAt: now,
         arrivesAt: new Date(arrivesAt),
+        terrainSnapshot: terrainProfile,
         units: input.units.map((u) => ({ type: u.type, count: u.count })),
       },
     });
+    await enqueueRealtimeEventTx(tx, {
+      sourceKey: `movement-created:${battleId}`,
+      type: "MOVEMENT_CREATED",
+      worldId: freshAttacker.worldId,
+      cityId: input.attackerCityId,
+      targetUserIds: [freshAttacker.userId],
+      payload: { movementId: battleId, movementType: "ATTACK", from: { name: freshAttacker.name }, to: { name: freshDefender.name }, arrivesAt },
+    });
+    await enqueueRealtimeEventTx(tx, {
+      sourceKey: `attack-incoming:${battleId}`,
+      type: "ATTACK_INCOMING",
+      worldId: freshDefender.worldId,
+      cityId: input.targetCityId,
+      targetUserIds: [freshDefender.userId],
+      payload: { movementId: battleId, movementType: "ATTACK", from: { name: freshAttacker.name }, to: { name: freshDefender.name }, arrivesAt },
+    });
+    await breakInitialWorldShieldTx(tx, freshAttacker.userId, freshAttacker.worldId, now);
   });
 
   await createGameReport({
@@ -577,6 +650,9 @@ export async function attackBarbarianCampAction(input: {
   const campRes = await db.from(COLLECTIONS.BARBARIAN_CAMPS).eq("id", input.targetCampId).getFirst() as any;
   const camp = campRes.data;
   if (!camp) throw new CityActionError("Barbarian camp not found", 404);
+  if ((attackerCity.worldId ?? "default") !== (camp.worldId ?? "default")) {
+    throw new CityActionError("City and barbarian camp must belong to the same world", 400);
+  }
 
   for (const unit of input.units) {
     const available = attackerCity.units.find((u: any) => u.type === unit.type);
@@ -587,15 +663,15 @@ export async function attackBarbarianCampAction(input: {
 
   const speeds = input.units.map((u) => getUnitStats(u.type, 1, attackerCity.techBonuses).speed);
   const minSpeed = Math.min(...speeds);
-  const world = await getWorldConfig();
-  const terrainSpeed = calculatePathSpeedMultiplier(attackerCity.posX, attackerCity.posY, camp.posX, camp.posY, world.map.width, world.map.height);
+  const world = await getWorldConfig(attackerCity.worldId);
+  const terrainProfile = await calculateWorldMovementTerrainProfile(attackerCity.worldId, { x: attackerCity.posX, y: attackerCity.posY }, { x: camp.posX, y: camp.posY });
   const travelTime = calculateTravelTimeWithMultiplier(
     attackerCity.posX,
     attackerCity.posY,
     camp.posX,
     camp.posY,
     minSpeed,
-    terrainSpeed
+    terrainProfile.speedMultiplier
   );
   
   const now = new Date();
@@ -620,8 +696,17 @@ export async function attackBarbarianCampAction(input: {
         status: "MARCHING",
         startedAt: now,
         arrivesAt: new Date(arrivesAt),
+        terrainSnapshot: terrainProfile,
         units: input.units.map((u) => ({ type: u.type, count: u.count })),
       },
+    });
+    await enqueueRealtimeEventTx(tx, {
+      sourceKey: `movement-created:${battleId}`,
+      type: "MOVEMENT_CREATED",
+      worldId: attackerCity.worldId,
+      cityId: input.attackerCityId,
+      targetUserIds: attackerCity.userId ? [attackerCity.userId] : [],
+      payload: { movementId: battleId, movementType: "BARBARIAN_ATTACK", from: { name: attackerCity.name }, to: { name: camp.name }, arrivesAt },
     });
   });
   await advanceQuest(input.attackerCityId, "ATTACK_BARBARIAN", 1);

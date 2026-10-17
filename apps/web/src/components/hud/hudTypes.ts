@@ -6,6 +6,9 @@ export type HudActions = {
   activeView: HudView;
   onViewChange: (view: HudView) => void;
   cityName: string;
+  playerName: string;
+  playerHandle: string;
+  playerHeraldry: import("@etheria/shared").HeraldryConfig | null;
   onRename: () => void;
   unreadCount: number;
   onOpenMail: () => void;

@@ -2,6 +2,8 @@ import { SendMailMessageRequestSchema } from "@etheria/shared";
 import { db, COLLECTIONS } from "../infrastructure/matecito.js";
 import { getUserProfile } from "./alliances.js";
 import { isBlockedBy } from "./moderationService.js";
+import { prisma } from "@etheria/database";
+import { enqueueRealtimeEventTx } from "../infrastructure/realtimeOutbox.js";
 
 const genId = () => crypto.randomUUID();
 
@@ -43,6 +45,16 @@ export async function sendMailMessage(input: {
     createdAt: nowIso,
   };
 
-  await db.from(COLLECTIONS.MAIL_MESSAGES).insert(message);
+  await prisma.$transaction(async (tx) => {
+    await tx.mailMessage.create({ data: { ...message, createdAt: new Date(message.createdAt) } });
+    await enqueueRealtimeEventTx(tx, {
+      sourceKey: `mail-received:${message.id}`,
+      type: "MAIL_RECEIVED",
+      worldId: recipientCity.worldId ?? null,
+      cityId: recipientCity.id,
+      targetUserIds: [message.recipientUserId],
+      payload: { messageId: message.id, senderUserId: message.senderUserId, senderName: message.senderName, subject: message.subject, createdAt: message.createdAt },
+    });
+  });
   return { message };
 }

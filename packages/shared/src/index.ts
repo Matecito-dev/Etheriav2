@@ -1,4 +1,6 @@
 import { z } from "zod";
+import { HeraldryConfigSchema } from "./heraldry";
+export * from "./heraldry";
 import { TechBonusesSchema } from "./tech";
 
 // ─── Resources ───
@@ -129,6 +131,7 @@ export const WorldMapConfigSchema = z.object({
   decorDensity: z.number().nonnegative(),
   decorSafeRadius: z.number().int().nonnegative(),
   terrainOverlayEnabled: z.boolean().optional(),
+  terrainPreset: z.enum(["CLASSIC", "HIGHLANDS", "GREAT_PLAINS", "FROZEN_NORTH", "DRYLANDS", "BROKEN_KINGDOMS", "ANCIENT_WORLD"]).optional(),
 });
 
 export type WorldMapConfig = z.infer<typeof WorldMapConfigSchema>;
@@ -183,6 +186,7 @@ export const AllianceSchema = z.object({
   name: z.string().min(2).max(32),
   tag: z.string().min(2).max(6),
   ownerUserId: z.string().uuid(),
+  heraldry: HeraldryConfigSchema.nullable().optional(),
   publicIntro: z.string().optional(),
   forumText: z.string().optional(),
   honorScore: z.number().int().optional(),
@@ -210,9 +214,15 @@ export const ChatMessageSchema = z.object({
   channel: ChatChannelSchema,
   senderUserId: z.string().uuid(),
   senderName: z.string().min(1).max(40),
+  senderHeraldry: HeraldryConfigSchema.nullable().optional(),
   message: z.string().min(1).max(280),
   allianceId: z.string().uuid().nullable().optional(),
   recipientUserId: z.string().uuid().nullable().optional(),
+  conversationId: z.string().nullable().optional(),
+  messageKind: z.enum(["TEXT", "COORDINATE", "REPORT", "SYSTEM"]).optional(),
+  sharedReference: z.record(z.unknown()).nullable().optional(),
+  reactions: z.array(z.object({ reaction: z.string(), count: z.number().int().min(0), mine: z.boolean() })).optional(),
+  pinned: z.boolean().optional(),
   createdAt: z.string().datetime(),
 });
 
@@ -228,6 +238,7 @@ export type CreateAllianceRequest = z.infer<typeof CreateAllianceRequestSchema>;
 export const UpdateAllianceRequestSchema = z.object({
   publicIntro: z.string().trim().max(600).optional(),
   forumText: z.string().trim().max(2400).optional(),
+  heraldry: HeraldryConfigSchema.optional(),
 });
 
 export const ProposePeaceRequestSchema = z.object({
@@ -239,6 +250,25 @@ export const SendChatMessageRequestSchema = z.object({
   channel: ChatChannelSchema,
   message: z.string().trim().min(1).max(280),
   recipientUserId: z.string().uuid().optional(),
+  conversationId: z.string().min(1).max(180).optional(),
+  clientMessageId: z.string().min(8).max(64).optional(),
+  messageKind: z.enum(["TEXT", "COORDINATE", "REPORT"]).optional(),
+  coordinate: z.object({
+    worldId: z.string().min(1).max(180),
+    x: z.number().finite(),
+    y: z.number().finite(),
+  }).optional(),
+  reportId: z.string().min(1).max(180).optional(),
+}).superRefine((value, ctx) => {
+  if (value.messageKind === "COORDINATE" && !value.coordinate) {
+    ctx.addIssue({ code: "custom", path: ["coordinate"], message: "Coordinate is required" });
+  }
+  if (value.messageKind === "REPORT" && !value.reportId) {
+    ctx.addIssue({ code: "custom", path: ["reportId"], message: "Report is required" });
+  }
+  if (value.messageKind === "REPORT" && value.channel !== "PRIVATE") {
+    ctx.addIssue({ code: "custom", path: ["channel"], message: "Reports can only be shared in private conversations" });
+  }
 });
 
 export type SendChatMessageRequest = z.infer<typeof SendChatMessageRequestSchema>;
@@ -505,10 +535,14 @@ export const WorldMovementSchema = z.object({
   resolvedAt: z.string().datetime().optional(),
   returnsAt: z.string().datetime().optional(),
   playerName: z.string().optional(),
+  heraldry: HeraldryConfigSchema.nullable().optional(),
   allianceId: z.string().optional(),
   allianceTag: z.string().optional(),
   /** Waypoints for the march route (routes around water/mountains). If absent, use straight line. */
   path: z.array(z.object({ x: z.number(), y: z.number() })).optional(),
+  /** Movement cost captured at dispatch; stable even if the terrain is edited later. */
+  terrainTimeMultiplier: z.number().positive().optional(),
+  terrainVersion: z.string().optional(),
 });
 
 export type WorldMovement = z.infer<typeof WorldMovementSchema>;
@@ -524,7 +558,10 @@ export const WorldRegionSchema = z.object({
 export type WorldRegion = z.infer<typeof WorldRegionSchema>;
 
 // ─── World POIs ───
-export const WorldPOITypeSchema = z.enum(["RUINS", "PEAK", "RESOURCE", "HARBOR", "LAKE", "RANGE", "CAPE", "BAY"]);
+export const WorldPOITypeSchema = z.enum([
+  "RUINS", "PEAK", "RESOURCE", "HARBOR", "LAKE", "RANGE", "CAPE", "BAY",
+  "MOUNTAIN_PASS", "RIVER_CROSSING", "FERTILE_VALLEY", "NATURAL_HARBOR", "RESOURCE_DEPOSIT",
+]);
 export type WorldPOIType = z.infer<typeof WorldPOITypeSchema>;
 
 export const WorldPOISchema = z.object({
@@ -542,6 +579,7 @@ export * from "./tech";
 
 // Season / World re-exports
 export * from "./season";
+export * from "./worldTerrainPresets";
 
 // Barbarian re-exports
 export * from "./barbarians";

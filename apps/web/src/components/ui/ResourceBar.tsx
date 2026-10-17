@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useGameStore } from "@/stores/gameStore";
 import { formatNumber } from "@/lib/constants";
 import { ResourceIconSVG } from "@/components/village/ResourceIconSVG";
+import { GameIcon } from "@/components/ui/GameIcon";
 
 const RESOURCES = [
   { key: "gold", prodKey: "goldPerHour", storageKey: "maxGold" },
@@ -108,7 +109,7 @@ export function ResourceBar({ compact = false, dark = false }: { compact?: boole
                 </div>
                 {hoursToFull !== null && (
                   <div className="mt-1.5 text-[10px] text-white/45">
-                    ⏳ {hoursToFull >= 1 ? `${Math.floor(hoursToFull)}h ${Math.round((hoursToFull % 1) * 60)}m` : `${Math.round(hoursToFull * 60)}m`}
+                    <span className="inline-flex items-center gap-1"><GameIcon name="hourglass" size={11} />{hoursToFull >= 1 ? `${Math.floor(hoursToFull)}h ${Math.round((hoursToFull % 1) * 60)}m` : `${Math.round(hoursToFull * 60)}m`}</span>
                   </div>
                 )}
               </div>

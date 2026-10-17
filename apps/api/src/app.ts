@@ -31,6 +31,8 @@ import { loadUnitConfigs } from './domain/units.js';
 import { loadTechConfigs } from './domain/techs.js';
 import { ensureDefaultWorld } from './domain/worldService.js';
 import { recordRequestMetric } from './infrastructure/perfMetrics.js';
+import { getServerClockHeaders } from './infrastructure/serverClock.js';
+import { TerrainGenerationCapacityError } from './domain/worldTerrainGenerationPool.js';
 
 let configPromise: Promise<void> | null = null;
 
@@ -48,9 +50,21 @@ export function createApiApp() {
   const app = new Hono();
   setupMiddleware(app);
 
+  app.onError((error, c) => {
+    if (error instanceof TerrainGenerationCapacityError) {
+      c.header('Retry-After', '1');
+      return c.json({ error: 'World terrain generation busy', code: 'TERRAIN_GENERATION_BUSY' }, 503);
+    }
+    console.error(error);
+    return c.text('Internal Server Error', 500);
+  });
+
   app.use('*', async (c, next) => {
     const start = performance.now();
     await next();
+    for (const [name, value] of Object.entries(getServerClockHeaders())) {
+      c.header(name, value);
+    }
     const durationMs = Math.round(performance.now() - start);
     c.header('Server-Timing', `app;dur=${durationMs}`);
     c.header('X-Response-Time', `${durationMs}ms`);

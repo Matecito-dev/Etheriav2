@@ -1,8 +1,8 @@
 name: Game Cron
 
 on:
-  schedule:
-    - cron: "*/5 * * * *"
+  # Production ticks are owned by the dedicated Etheria worker container.
+  # Keep manual dispatch for controlled recovery; all handlers share DB leases.
   workflow_dispatch:
 
 jobs:

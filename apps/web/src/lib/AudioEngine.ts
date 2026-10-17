@@ -1,14 +1,22 @@
 import { useAudioStore } from "@/stores/audioStore";
 import { getTrackPaths, AUDIO_DELAY_MIN_MS, AUDIO_DELAY_MAX_MS } from "@/data/audioTracks";
+import audioSprite from "@/data/audioSprite.json";
 
 let ctx: AudioContext | null = null;
 let gainNode: GainNode | null = null;
+let masterGainNode: GainNode | null = null;
+let sfxGainNodes: Record<"ui" | "building" | "units" | "combat", GainNode> | null = null;
 let currentSource: AudioBufferSourceNode | null = null;
 let delayTimeout: ReturnType<typeof setTimeout> | null = null;
 let storeUnsubscribe: (() => void) | null = null;
 let initialized = false;
 let unlocked = false;
 const bufferCache = new Map<string, AudioBuffer>();
+const SOUND_EFFECT_GROUPS = {
+  ui: "ui",
+  construction: "building",
+  battle: "combat",
+} as const;
 
 function randomDelay(): number {
   return AUDIO_DELAY_MIN_MS + Math.random() * (AUDIO_DELAY_MAX_MS - AUDIO_DELAY_MIN_MS);
@@ -20,9 +28,16 @@ function pickRandom(): string {
 }
 
 function syncVolume() {
-  if (!gainNode) return;
-  const { musicVolume, isMuted } = useAudioStore.getState();
-  gainNode.gain.value = isMuted ? 0 : musicVolume;
+  if (!gainNode && !masterGainNode && !sfxGainNodes) return;
+  const { masterVolume, musicVolume, uiVolume, buildingVolume, unitsVolume, combatVolume, isMuted } = useAudioStore.getState();
+  if (masterGainNode) masterGainNode.gain.value = isMuted ? 0 : masterVolume;
+  if (gainNode) gainNode.gain.value = musicVolume;
+  if (sfxGainNodes) {
+    sfxGainNodes.ui.gain.value = uiVolume;
+    sfxGainNodes.building.gain.value = buildingVolume;
+    sfxGainNodes.units.gain.value = unitsVolume;
+    sfxGainNodes.combat.gain.value = combatVolume;
+  }
 }
 
 function stopCurrent() {
@@ -90,9 +105,39 @@ async function playRandom() {
 function createContext() {
   if (ctx) return;
   ctx = new AudioContext();
+  masterGainNode = ctx.createGain();
+  masterGainNode.connect(ctx.destination);
   gainNode = ctx.createGain();
-  gainNode.connect(ctx.destination);
+  gainNode.connect(masterGainNode);
+  sfxGainNodes = {
+    ui: ctx.createGain(),
+    building: ctx.createGain(),
+    units: ctx.createGain(),
+    combat: ctx.createGain(),
+  };
+  Object.values(sfxGainNodes).forEach((node) => node.connect(masterGainNode!));
   syncVolume();
+}
+
+function playEffect(name: keyof typeof SOUND_EFFECT_GROUPS) {
+  const state = useAudioStore.getState();
+  const group = SOUND_EFFECT_GROUPS[name];
+  const groupVolume = {
+    ui: state.uiVolume,
+    building: state.buildingVolume,
+    units: state.unitsVolume,
+    combat: state.combatVolume,
+  }[group];
+  if (!unlocked || !ctx || !sfxGainNodes || state.isMuted || state.masterVolume <= 0 || groupVolume <= 0 || ctx.state !== "running") return;
+  const [offsetMs, durationMs] = audioSprite.sprites[name];
+  void fetchAndDecode(audioSprite.src).then((buffer) => {
+    if (!buffer || !ctx || !sfxGainNodes || !unlocked || ctx.state !== "running") return;
+    const source = ctx.createBufferSource();
+    source.buffer = buffer;
+    source.connect(sfxGainNodes[group]);
+    source.onended = () => source.disconnect();
+    source.start(0, offsetMs / 1000, durationMs / 1000);
+  });
 }
 
 // Gesture-qualifying events: touchstart does NOT count as a user gesture for
@@ -150,7 +195,15 @@ export const AudioEngine = {
     });
 
     storeUnsubscribe = useAudioStore.subscribe((state, prev) => {
-      if (state.musicVolume !== prev.musicVolume || state.isMuted !== prev.isMuted) {
+      if (
+        state.masterVolume !== prev.masterVolume ||
+        state.musicVolume !== prev.musicVolume ||
+        state.uiVolume !== prev.uiVolume ||
+        state.buildingVolume !== prev.buildingVolume ||
+        state.unitsVolume !== prev.unitsVolume ||
+        state.combatVolume !== prev.combatVolume ||
+        state.isMuted !== prev.isMuted
+      ) {
         syncVolume();
       }
     });
@@ -162,6 +215,8 @@ export const AudioEngine = {
     if (!unlocked) return;
     await playRandom();
   },
+
+  playEffect,
 
   stop() {
     stopCurrent();
@@ -178,6 +233,8 @@ export const AudioEngine = {
       ctx.close().catch(() => {});
       ctx = null;
       gainNode = null;
+      masterGainNode = null;
+      sfxGainNodes = null;
     }
   },
 };

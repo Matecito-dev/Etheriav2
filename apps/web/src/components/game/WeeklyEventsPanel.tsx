@@ -3,6 +3,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useI18n } from "@/i18n";
 import { Modal } from "@/components/ui/Modal";
+import { GameIcon, getDailyEventGameIconName } from "@/components/ui/GameIcon";
 
 interface ScheduledEvent {
   id: string;
@@ -57,8 +58,7 @@ export function WeeklyEventsPanel({ onClose }: { onClose: () => void }) {
       isOpen
       onClose={onClose}
       title={t("play.weeklyEvents.title")}
-      headerGradient="from-violet-500 to-purple-600"
-      headerIcon="🗓️"
+      headerIcon={<GameIcon name="calendar" size={20} className="text-white" />}
     >
       <div className="p-4 space-y-2">
         {isLoading && (
@@ -77,22 +77,22 @@ export function WeeklyEventsPanel({ onClose }: { onClose: () => void }) {
                 isActive
                   ? "border-transparent text-white shadow-md"
                   : isToday
-                  ? "border-stone-300 bg-stone-50"
-                  : "border-stone-100 bg-white opacity-70"
+                  ? "border-amber-300/25 bg-amber-300/[0.07]"
+                  : "border-white/8 bg-white/[0.025] opacity-75"
               }`}
               style={isActive ? { background: ev.color } : {}}
             >
               <div
-                className="w-9 h-9 rounded-xl flex items-center justify-center text-xl shrink-0"
+                className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0"
                 style={{ background: isActive ? "rgba(255,255,255,0.2)" : `${ev.color}22` }}
               >
-                {ev.icon}
+                <GameIcon name={getDailyEventGameIconName(ev.id)} size={20} className={isActive ? "text-white" : "text-amber-300"} />
               </div>
               <div className="flex-1 min-w-0">
-                <p className={`text-sm font-semibold leading-tight ${isActive ? "text-white" : "text-stone-800"}`}>
+                <p className={`text-sm font-semibold leading-tight ${isActive ? "text-white" : "text-amber-50"}`}>
                   {ev.name}
                 </p>
-                <p className={`text-xs mt-0.5 ${isActive ? "text-white/80" : "text-stone-500"}`}>
+                <p className={`mt-0.5 text-xs ${isActive ? "text-white/80" : "text-white/55"}`}>
                   {ev.summary}
                 </p>
               </div>
@@ -102,8 +102,8 @@ export function WeeklyEventsPanel({ onClose }: { onClose: () => void }) {
                     isActive
                       ? "bg-white/20 text-white"
                       : isToday
-                      ? "bg-amber-100 text-amber-700"
-                      : "bg-stone-100 text-stone-500"
+                      ? "bg-amber-300/10 text-amber-100"
+                      : "bg-black/20 text-white/45"
                   }`}
                 >
                   {isActive ? t("play.weeklyEvents.active") : `${label} 20:00`}

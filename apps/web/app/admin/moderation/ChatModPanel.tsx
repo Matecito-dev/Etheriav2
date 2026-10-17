@@ -30,9 +30,21 @@ export function ChatModPanel() {
     staleTime: 10_000,
   });
 
+  const { data: reportData, isLoading: reportsLoading } = useQuery({
+    queryKey: ["admin", "chatReports", "PENDING"],
+    queryFn: () => adminFetch("/admin/chat/reports?status=PENDING&limit=50"),
+    staleTime: 10_000,
+  });
+
   const deleteMutation = useMutation({
     mutationFn: (id: string) => adminFetch(`/admin/chat/messages/${id}`, { method: "DELETE" }),
     onSuccess: () => { setConfirmDelete(null); queryClient.invalidateQueries({ queryKey: ["admin", "chat"] }); },
+  });
+
+  const reportMutation = useMutation({
+    mutationFn: ({ id, status }: { id: string; status: "REVIEWED" | "DISMISSED" }) =>
+      adminFetch(`/admin/chat/reports/${id}`, { method: "PATCH", body: JSON.stringify({ status }) }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["admin", "chatReports"] }),
   });
 
   return (
@@ -118,6 +130,49 @@ export function ChatModPanel() {
           onClose={() => setMuteTarget(null)}
         />
       )}
+
+      <section className="space-y-3 border-t border-white/10 pt-5">
+        <div className="flex items-center justify-between">
+          <h3 className="text-sm font-semibold tracking-wide text-amber-200">Denuncias de chat</h3>
+          <span className="text-xs text-stone-500">Pendientes de moderación</span>
+        </div>
+        {reportsLoading ? (
+          <div className="py-5 text-center text-xs text-stone-500">Cargando denuncias...</div>
+        ) : (reportData?.reports ?? []).length === 0 ? (
+          <div className="rounded-xl border border-white/5 bg-black/20 p-4 text-center text-xs text-stone-500">No hay denuncias pendientes.</div>
+        ) : (
+          <div className="space-y-2">
+            {(reportData?.reports ?? []).map((report: any) => (
+              <article key={report.id} className="rounded-xl border border-amber-900/30 bg-black/20 p-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="text-xs text-stone-400">
+                    <span className="font-semibold text-amber-200">{report.reason}</span>
+                    <span> · {report.reporter?.name ?? "Jugador"} denunció a {report.target?.name ?? "Jugador"}</span>
+                    <span> · {fmt(report.createdAt)}</span>
+                  </div>
+                  <div className="flex gap-2">
+                    <button
+                      onClick={() => reportMutation.mutate({ id: report.id, status: "REVIEWED" })}
+                      disabled={reportMutation.isPending}
+                      className="rounded-lg bg-emerald-800/60 px-2.5 py-1 text-[10px] text-emerald-100 hover:bg-emerald-800"
+                    >Revisada</button>
+                    <button
+                      onClick={() => reportMutation.mutate({ id: report.id, status: "DISMISSED" })}
+                      disabled={reportMutation.isPending}
+                      className="rounded-lg bg-stone-700/60 px-2.5 py-1 text-[10px] text-stone-200 hover:bg-stone-700"
+                    >Descartar</button>
+                  </div>
+                </div>
+                {report.details && <p className="mt-2 text-xs text-stone-400">{report.details}</p>}
+                <div className="mt-2 rounded-lg border border-white/5 bg-black/20 p-2">
+                  <p className="break-words text-sm text-stone-200">{report.message?.message ?? "Mensaje eliminado"}</p>
+                  <p className="mt-1 font-mono text-[10px] text-stone-600">{report.message?.senderUserId ?? report.targetUserId}</p>
+                </div>
+              </article>
+            ))}
+          </div>
+        )}
+      </section>
     </div>
   );
 }

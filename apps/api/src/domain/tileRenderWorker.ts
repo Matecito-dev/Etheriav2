@@ -28,8 +28,8 @@ async function handleMessage(msg: { id: number; kind: 'tile' | 'overview'; z?: n
   } else {
     const variant = msg.variant ?? 'default';
     const { raw, imgW, imgH } = renderOverviewRaw(src, variant);
-    const targetSize = variant === 'mobile' ? 1600 : 2600;
-    const blurAmount = variant === 'mobile' ? 0.3 : 0.2;
+    const targetSize = variant === 'mobile' ? 1100 : 1600;
+    const blurAmount = 0.3;
     const quality = variant === 'mobile' ? 72 : 80;
     const buf = await sharp(raw, { raw: { width: imgW, height: imgH, channels: 3 } })
       .resize(targetSize, targetSize, { kernel: 'lanczos3' })

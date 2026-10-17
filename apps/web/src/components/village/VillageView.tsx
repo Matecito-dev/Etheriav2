@@ -2,15 +2,22 @@
 
 import type { BuildingType, MailMessage, UnitType } from "@etheria/shared";
 import { useGameStore } from "@/stores/gameStore";
+import { useHeraldryStore } from "@/stores/heraldryStore";
 import { useToastStore, type ToastType } from "@/stores/toastStore";
 import { useAudioStore } from "@/stores/audioStore";
+import { AudioEngine } from "@/lib/AudioEngine";
+import { matecito } from "@/lib/matecitoClient";
 import { BUILDING_INFO, BUILDING_NAMES, BUILDING_SIZES, MAX_BUILDING_LEVEL, getUpgradeCost, getUpgradeTimeSeconds, UNIT_INFO, UNIT_IMAGE_PATHS, UNIT_TRAINING_COST, UNIT_STATS, applyTrainingCostReduction, getTrainingCost, getTrainingTimeSeconds, TECH_INFO, getTechCost, getTechTimeSeconds, getTechIconPath, formatTime, formatNumber, getBuildingDescriptionKey } from "@/lib/constants";
 import { BuildingSprite } from "@/components/village/BuildingIcon";
-import { VillageHTMLCanvas } from "@/components/village/VillagePixi";
+import { UnitAssetIcon } from "@/components/ui/UnitAssetIcon";
+import { GameIcon, getTechGameIconName, getUnitGameIconName } from "@/components/ui/GameIcon";
+import { AllianceEmblem } from "@/components/AllianceEmblem";
+import { HeraldryEditor } from "@/components/game/HeraldryEditor";
+import { VillageThreeScene } from "@/components/village/VillageThreeScene";
 import { ResourceIconSVG } from "@/components/village/ResourceIconSVG";
 import { useAcceptMarketOffer, useActiveBattles, useAllCities, useAllianceMembership, useAttackCity, useBarbarianAttackAlerts, useBattleReports, useBreakTreaty, useCancelBuildQueue, useCancelResearchQueue, useCancelTrainingQueue, useCityRanking, useClaimQuest, useContributeAllianceObjective, useCreateAlliance, useCreateMarketOffer, useDisbandAlliance, useGameReports, useJoinAlliance, useKickAllianceMember, useLeaveAlliance, useMailMessages, useMarkGameReportRead, useMarkMailRead, useMarkMapOpened, useMarkReportRead, useMarketOffers, usePlayerQuests, useProposePeace, useRenameCity, useResearchTech, useScoutTarget, useSendMailMessage, useTechs, useTrainUnits, useTransferAllianceLeadership, useUpdateAlliance, useUpdateAllianceMemberRole, useUpgradeBuilding, useVillageLayout, useWorldMap, useWorldMovements, useWorldSeason, useTutorialStep, useConquestStatus } from "@/hooks/useCity";
-const WorldMapPixi = dynamic(
-  () => import("@/components/worldmap/WorldMapPixi").then(m => ({ default: m.WorldMapPixi })),
+const WorldMap3D = dynamic(
+  () => import("@/components/worldmap/WorldMap3D").then(m => ({ default: m.WorldMap3D })),
   { ssr: false }
 );
 import { BarbarianAttackAlertBanner } from "@/components/barbarians/BarbarianAttackAlertBanner";
@@ -51,6 +58,7 @@ const ISO_MAP_SIZE = 24;
 export function VillageView() {
   const { t } = useI18n();
   const [activeView, setActiveView] = useState<ViewId>("pueblo");
+  const [hasOpenedMap, setHasOpenedMap] = useState(false);
   const notifyViewChange = useAudioStore((s) => s.notifyViewChange);
 
   useEffect(() => {
@@ -87,11 +95,16 @@ export function VillageView() {
   }, []);
   const cityName = useGameStore((s) => s.name);
   const cityId = useGameStore((s) => s.cityId);
+  const worldId = useGameStore((s) => s.worldId);
+  const playerHeraldry = useHeraldryStore((s) => s.playerHeraldry);
+  const playerName = matecito.auth.user?.name?.trim() || "Comandante";
+  const playerHandle = playerName
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "_")
+    .replace(/^_|_$/g, "") || "commander";
 
-  const VIEWS = useMemo(() => [
-    { id: "pueblo" as ViewId, label: t("play.sidebar.village"), icon: "🏘️" },
-    { id: "mapa" as ViewId, label: t("play.sidebar.map"), icon: "🗺️" },
-  ], [t]);
   const buildings = useGameStore((s) => s.buildings);
   const units = useGameStore((s) => s.units);
   const buildQueues = useGameStore((s) => s.buildQueues);
@@ -111,13 +124,12 @@ export function VillageView() {
   const { data: mailData } = useMailMessages(isMailOpen);
   const { data: reportsData } = useGameReports(isMailOpen);
   const { data: battleReportsData } = useBattleReports(cityId, runtimePollingEnabled || isMailOpen);
-  const { data: allianceData } = useAllianceMembership(isAllianceOpen || activeView === "mapa");
+  const { data: allianceData } = useAllianceMembership(cityId, worldId, isAllianceOpen || activeView === "mapa");
   const { data: activeBattles } = useActiveBattles(cityId, runtimePollingEnabled);
   const { data: barbarianAlerts } = useBarbarianAttackAlerts(cityId, runtimePollingEnabled);
-  const { data: worldMoves } = useWorldMovements(activeView === "mapa");
+  const { data: worldMoves } = useWorldMovements(cityId, worldId, activeView === "mapa");
   // Prefetch map data so it's ready when user switches to map view
-  const worldId = useGameStore((s) => s.worldId);
-  const { data: worldMap } = useWorldMap(worldId);
+  const { data: worldMap } = useWorldMap(worldId, cityId);
   const { data: seasonData } = useWorldSeason();
   const { data: tutorialData } = useTutorialStep();
 
@@ -165,6 +177,7 @@ export function VillageView() {
   const isMobile = useIsMobile();
   const unreadTotal = (mailData?.unreadCount ?? 0) + (reportsData?.unreadCount ?? 0) + unreadBattleReports;
   const handleViewChange = useCallback((view: ViewId) => {
+    if (view === "mapa") setHasOpenedMap(true);
     setActiveView(view);
     setSelectedBuildingId(null);
   }, []);
@@ -191,6 +204,9 @@ export function VillageView() {
     activeView,
     onViewChange: handleViewChange,
     cityName,
+    playerName,
+    playerHandle,
+    playerHeraldry,
     unreadCount: unreadTotal,
   };
   const isPuebloView = activeView === "pueblo";
@@ -198,25 +214,13 @@ export function VillageView() {
   const isFullscreenView = isPuebloView || isMapView; 
   const pendingUpgradeBuildingIds = useMemo(() => buildQueues.map((queue) => queue.buildingId), [buildQueues]);
 
-  const uniqueBuildings = useMemo(() => {
-    const byOrigin = new Map<string, (typeof buildings)[number]>();
-    for (const building of buildings) {
-      const originKey = `${building.positionX}:${building.positionY}`;
-      const existing = byOrigin.get(originKey);
-      if (!existing) {
-        byOrigin.set(originKey, building);
-        continue;
-      }
-      const existingUpdatedAt = new Date(existing.upgradedAt ?? existing.createdAt ?? 0).getTime();
-      const candidateUpdatedAt = new Date(building.upgradedAt ?? building.createdAt ?? 0).getTime();
-      if (candidateUpdatedAt > existingUpdatedAt || (candidateUpdatedAt === existingUpdatedAt && building.level > existing.level)) {
-        byOrigin.set(originKey, building);
-      }
-    }
-    return [...byOrigin.values()];
-  }, [buildings]);
+  // Resolve legacy race bonus buildings before selecting or rendering them.
+  // Older Orc cities can store multiple upgraded buildings at (0, 0); a
+  // coordinate-only dedupe here used to discard the quarry before the shared
+  // layout resolver could move it to its canonical starter slot.
+  const renderableBuildings = useMemo(() => resolveVillageRenderableBuildings(buildings), [buildings]);
 
-  const selectedBuilding = uniqueBuildings.find((b) => b.id === selectedBuildingId);
+  const selectedBuilding = renderableBuildings.find((b) => b.id === selectedBuildingId);
   const isModalOpen = !!selectedBuilding || isMailOpen || isAllianceOpen || isQuestsOpen || isRenameOpen || isSettingsOpen || isDailyQuestsOpen || isNewRankingsOpen || isWonderOpen || isAchievementsOpen || isActivityFeedOpen || isWeeklyEventsOpen;
 
   // Escape closes whatever panel/modal is open
@@ -277,6 +281,7 @@ export function VillageView() {
     if (resources.gold >= (cost.gold ?? 0) && resources.food >= (cost.food ?? 0) && resources.wood >= (cost.wood ?? 0) && resources.stone >= (cost.stone ?? 0)) {
       trainUnits.mutate({ cityId, unitType, count }, {
           onSuccess: () => {
+            AudioEngine.playEffect("construction");
             const name = t(UNIT_INFO[unitType as UnitType]?.nameKey ?? unitType);
             addToast({ type: "success", title: t("play.toasts.trainingStarted"), message: `${name} x${count}` });
           },
@@ -298,6 +303,7 @@ export function VillageView() {
     if (resources.gold >= (cost.gold ?? 0) && resources.wood >= (cost.wood ?? 0) && resources.stone >= (cost.stone ?? 0) && resources.food >= (cost.food ?? 0)) {
       researchTech.mutate({ cityId, techId }, {
           onSuccess: () => {
+            AudioEngine.playEffect("ui");
             const name = t(TECH_INFO[techId]?.nameKey ?? techId);
             addToast({ type: "success", title: t("play.toasts.researchStarted"), message: name });
           },
@@ -327,23 +333,31 @@ export function VillageView() {
       <main className={`absolute top-[var(--topbar-height)] left-0 right-0 bottom-0 z-10 min-w-0 min-h-0 overflow-hidden ${isModalOpen ? "pointer-events-none" : ""}`}>
         {activeView === "pueblo" && (
           <PuebloView
-            buildings={uniqueBuildings}
+            buildings={renderableBuildings}
             selectedBuildingId={selectedBuildingId}
             onSelectBuilding={(id) => startTransition(() => setSelectedBuildingId(id))}
             interactionsDisabled={isModalOpen}
             t={t}
           />
         )}
-        {activeView === "mapa" && (
-          <MapaView
-            cityName={cityName}
-            allianceData={allianceData}
-            movements={worldMovesList}
-            worldMap={worldMap}
-            seasonData={seasonData}
-            onEnterVillage={handleEnterVillage}
-            t={t}
-          />
+        {(isMapView || hasOpenedMap) && (
+          <div
+            aria-hidden={!isMapView}
+            inert={!isMapView}
+            className={`absolute inset-0 ${isMapView ? "visible pointer-events-auto" : "invisible pointer-events-none"}`}
+          >
+            <MapaView
+              active={isMapView}
+              cityName={cityName}
+              allianceData={allianceData}
+              movements={worldMovesList}
+              worldMap={worldMap}
+              worldId={worldId}
+              seasonData={seasonData}
+              onEnterVillage={handleEnterVillage}
+              t={t}
+            />
+          </div>
         )}
         <SeasonalParticles
           season={seasonData?.season?.currentSeason}
@@ -355,7 +369,7 @@ export function VillageView() {
       <VillageImmersiveDock />
 
       {/* Rally banner — floats above dock when there's an active rally */}
-      <div className="pointer-events-auto absolute inset-x-3 bottom-16 max-md:bottom-[calc(56px+env(safe-area-inset-bottom,0px))] z-40">
+      <div className="village-rally-banner pointer-events-auto absolute inset-x-3 z-40">
         <RallyBanner />
       </div>
 
@@ -436,11 +450,6 @@ function QueueRail({ buildQueues, trainingQueues, researchQueues, battles, barba
     addToast({ type: "success", title, message: refundText || t("play.dock.refund50") });
   };
 
-  const marchIcon = (type: string) => {
-    const icons: Record<string, string> = { WARRIOR: "⚔️", ARCHER: "🏹", CAVALRY: "🐴", SIEGE: "🔨", SPY: "🕵️" };
-    return icons[type] ?? "⚔️";
-  };
-
   return (
     <aside className="queue-rail-sidebar pointer-events-auto absolute right-2 top-[var(--topbar-height)] z-40 flex max-h-[60vh] w-[150px] flex-col overflow-hidden rounded-bl-lg border-l border-b border-amber-200/15 shadow-[0_14px_38px_rgba(0,0,0,0.38)] backdrop-blur-md max-md:hidden">
       <div className="border-b border-amber-200/15 px-2.5 py-1.5">
@@ -487,7 +496,7 @@ function QueueRail({ buildQueues, trainingQueues, researchQueues, battles, barba
             const imagePath = UNIT_IMAGE_PATHS[queue.unitType as UnitType];
             const icon = imagePath
               ? <img src={imagePath} alt="" className="h-8 w-8 object-contain" />
-              : <span className="text-lg leading-none">{info?.icon ?? "?"}</span>;
+              : <UnitAssetIcon type={queue.unitType as UnitType} size={28} />;
             return (
               <QueueRailItem
                 key={queue.id}
@@ -518,7 +527,7 @@ function QueueRail({ buildQueues, trainingQueues, researchQueues, battles, barba
             const iconPath = getTechIconPath(queue.techId);
             const icon = iconPath
               ? <img src={iconPath} alt="" className="h-8 w-8 object-contain" />
-              : <span className="text-lg leading-none">{TECH_INFO[queue.techId]?.icon ?? "?"}</span>;
+              : <GameIcon name={getTechGameIconName(queue.techId)} size={24} className="text-etheria-gold-soft" />;
             return (
               <QueueRailItem
                 key={queue.id}
@@ -548,7 +557,7 @@ function QueueRail({ buildQueues, trainingQueues, researchQueues, battles, barba
           {incomingBattles.map((battle: any) => {
             const subLines = [t("play.queues.arrivesToVillage")];
             if (battle.units && Array.isArray(battle.units)) {
-              const comp = battle.units.map((u: any) => `${u.count}${marchIcon(u.type)}`).join(" ");
+              const comp = battle.units.map((u: any) => `${u.count} ${t(UNIT_INFO[u.type as UnitType]?.shortNameKey ?? u.type)}`).join(" · ");
               subLines.push(comp);
             }
             return (
@@ -584,13 +593,13 @@ function QueueRail({ buildQueues, trainingQueues, researchQueues, battles, barba
               : (isOutgoing ? t("play.queues.returningFrom") : t("play.queues.enemyReturning"));
             const subLines = [targetLabel];
             if (battle.units && Array.isArray(battle.units)) {
-              const comp = battle.units.map((u: any) => `${u.count}${marchIcon(u.type)}`).join(" ");
+              const comp = battle.units.map((u: any) => `${u.count} ${t(UNIT_INFO[u.type as UnitType]?.shortNameKey ?? u.type)}`).join(" · ");
               subLines.push(comp);
             }
             return (
               <QueueRailItem
                 key={battle.id}
-                icon={<span className="text-lg leading-none">{isOutgoing ? "⚔️" : "🛡️"}</span>}
+                icon={<GameIcon name={isOutgoing ? "combat" : "shield"} size={22} className={isOutgoing ? "text-red-300" : "text-blue-300"} />}
                 title={isMarching ? t("play.battle.marching") : t("play.battle.returningHome")}
                 subtitle={subLines.join(" · ")}
                 completesAt={isReturning ? battle.returnsAt : battle.arrivesAt}
@@ -695,11 +704,11 @@ const PuebloView = memo(function PuebloView({ buildings, selectedBuildingId, onS
   t: (key: string) => string;
 }) {
   const { data: layout, isError: layoutError } = useVillageLayout();
-  const placedBuildings = useMemo(() => resolveVillageRenderableBuildings(buildings).map((building) => ({
+  const placedBuildings = useMemo(() => buildings.map((building) => ({
     ...building,
     displayName: t(BUILDING_NAMES[building.type as BuildingType] ?? building.type),
   })), [buildings, t]);
-  const fallbackLayout: VillageLayoutData = useMemo(() => normalizeVillageLayout(villageLayoutJson as VillageLayoutData), []);
+  const fallbackLayout: VillageLayoutData = useMemo(() => normalizeVillageLayout(villageLayoutJson as unknown as Partial<VillageLayoutData>), []);
   const activeLayout: VillageLayoutData = useMemo(() => layout ?? (layoutError ? fallbackLayout : null) ?? fallbackLayout, [layout, layoutError, fallbackLayout]);
 
   if (placedBuildings.length === 0 || (!layout && !layoutError)) {
@@ -715,9 +724,10 @@ const PuebloView = memo(function PuebloView({ buildings, selectedBuildingId, onS
 
   return (
     <div className="relative h-full overflow-hidden">
-      <VillageHTMLCanvas
+      <VillageThreeScene
         layout={activeLayout}
         buildings={placedBuildings}
+        cameraPreset={activeLayout.editor?.cameraPreset ?? "overview"}
         selectedBuildingId={selectedBuildingId}
         onSelectBuilding={onSelectBuilding}
         interactionsDisabled={interactionsDisabled}
@@ -726,11 +736,13 @@ const PuebloView = memo(function PuebloView({ buildings, selectedBuildingId, onS
   );
 });
 
-const MapaView = memo(function MapaView({ cityName, allianceData, movements, worldMap, seasonData, onEnterVillage, t }: {
+const MapaView = memo(function MapaView({ active, cityName, allianceData, movements, worldMap, worldId, seasonData, onEnterVillage, t }: {
+  active: boolean;
   cityName: string;
   allianceData: any;
   movements: any[];
   worldMap: any;
+  worldId: string | null;
   seasonData: any;
   onEnterVillage: () => void;
   t: (key: string) => string;
@@ -791,17 +803,27 @@ const MapaView = memo(function MapaView({ cityName, allianceData, movements, wor
   };
 
   useEffect(() => {
-    if (myCityId) markMapOpened.mutate(myCityId);
-  }, [myCityId]);
+    if (active && myCityId) markMapOpened.mutate(myCityId);
+  }, [active, myCityId]);
+
+  useEffect(() => {
+    if (!active) {
+      setSelectedCityId(null);
+      setAttackTarget(null);
+      setIsEntering(false);
+    }
+  }, [active]);
 
   return (
     <div className="relative h-full overflow-hidden">
       {isEntering && <div className="etheria-map-enter-zoom pointer-events-none absolute inset-0 z-50" />}
       <div className="absolute inset-0">
-        <WorldMapPixi
+        <WorldMap3D
           cities={citiesWithRelation}
+          active={active}
           mapConfig={worldMap?.map ?? null}
           myCityId={myCityId}
+          worldId={worldId}
           barbarianCamps={barbarianCamps}
           movements={movementsWithRelation}
           seasonState={seasonData?.season ?? null}
@@ -905,7 +927,7 @@ function AttackCityModal({ targetCityId, targetCityName, units, cityId, attackCi
           <div className="space-y-2">
             {types.map((type) => (
               <div key={type} className="flex items-center gap-3 bg-black/30 border border-etheria-border-dim rounded-xl px-4 py-2.5">
-                <span className="text-lg w-8 text-center">{UNIT_INFO[type].icon}</span>
+                <UnitAssetIcon type={type} size={32} className="h-8 w-8" />
                 <div className="flex-1">
                   <div className="text-sm text-white font-serif">{t(UNIT_INFO[type].nameKey)}</div>
                   <div className="text-[10px] text-etheria-text-dim">{t("play.battle.available")}: {owned(type)}</div>
@@ -926,7 +948,7 @@ function AttackCityModal({ targetCityId, targetCityName, units, cityId, attackCi
             disabled={totalSelected === 0 || attackCity.isPending}
             className="w-full rounded-xl bg-red-600/80 hover:bg-red-600 text-white font-serif py-3 text-sm tracking-wider disabled:opacity-30 transition-colors"
           >
-            {attackCity.isPending ? t("play.battle.sending") : `⚔️ ${t("play.battle.sendAttack")} (${totalSelected})`}
+            {attackCity.isPending ? t("play.battle.sending") : <span className="inline-flex items-center justify-center gap-2"><GameIcon name="combat" size={17} />{t("play.battle.sendAttack")} ({totalSelected})</span>}
           </button>
         </div>
     </ModalBase>
@@ -1069,6 +1091,7 @@ function resolveNonOverlappingBuildings<T extends { id: string; type: BuildingTy
 /* ─── Mail Modal ─── */
 function MailModal({ onClose, t }: { onClose: () => void; t: (key: string) => string }) {
   const cityId = useGameStore((s) => s.cityId);
+  const worldId = useGameStore((s) => s.worldId);
   const { data: mailData, isLoading } = useMailMessages();
   const [tab, setTab] = useState<"inbox" | "sent" | "reports" | "compose">("inbox");
   const { data: reportsData, isLoading: reportsLoading } = useGameReports(tab === "reports");
@@ -1082,7 +1105,7 @@ function MailModal({ onClose, t }: { onClose: () => void; t: (key: string) => st
   const [recipientCityId, setRecipientCityId] = useState("");
   const [subject, setSubject] = useState("");
   const [body, setBody] = useState("");
-  const { data: allCities } = useAllCities(tab === "compose");
+  const { data: allCities } = useAllCities(cityId, worldId, tab === "compose");
 
   const battleReports = battleReportsData ?? [];
 
@@ -1205,9 +1228,12 @@ function MailModal({ onClose, t }: { onClose: () => void; t: (key: string) => st
                           </p>
                         )}
                         {report.loot && Object.values(report.loot).some((v: any) => Number(v) > 0) && (
-                          <p className="mt-1 text-[11px] text-etheria-gold-soft/70">
-                            {t("play.battle.loot")} 🪙{report.loot.gold} 🪵{report.loot.wood} 🪨{report.loot.stone} 🍖{report.loot.food}
-                          </p>
+                          <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-etheria-gold-soft/70">
+                            <span>{t("play.battle.loot")}</span>
+                            {(["gold", "wood", "stone", "food"] as const).map((resource) => Number(report.loot?.[resource] ?? 0) > 0 && (
+                              <span key={resource} className="inline-flex items-center gap-1"><ResourceIconSVG type={resource} size={12} />{Number(report.loot?.[resource] ?? 0).toLocaleString()}</span>
+                            ))}
+                          </div>
                         )}
                         <div className="mt-2 text-[11px] text-white/35">{new Date(report.createdAt).toLocaleString()}</div>
                       </div>
@@ -1243,18 +1269,12 @@ function MailModal({ onClose, t }: { onClose: () => void; t: (key: string) => st
 
 /* ─── Ranking Modal ─── */
 function RankingModal({ myCityId, onClose, t }: { myCityId: string | null; onClose: () => void; t: (key: string) => string }) {
-  const { data: ranking, isLoading } = useCityRanking();
+  const worldId = useGameStore((s) => s.worldId);
+  const { data: ranking, isLoading } = useCityRanking(myCityId, worldId);
   return (
-    <div className="fixed inset-0 z-[90] grid place-items-center bg-black/70 p-4 backdrop-blur-sm" onClick={onClose}>
-      <div className="max-h-[86vh] w-full max-w-4xl overflow-hidden rounded-3xl border border-etheria-border bg-[#0b1111] shadow-2xl" onClick={(e) => e.stopPropagation()}>
-        <div className="p-6 border-b border-white/5 flex items-center justify-between">
-          <h2 className="font-serif text-2xl text-etheria-gold-soft uppercase tracking-widest">{t("play.ranking.title")}</h2>
-          <button onClick={onClose} className="min-h-[44px] min-w-[44px] flex items-center justify-center text-white/40 hover:text-white rounded-full hover:bg-white/10">✕</button>
-        </div>
-        <div className="max-h-[calc(84vh-74px)] space-y-3 overflow-y-auto p-5">
-          {isLoading && <div className="text-sm text-white/45">{t("play.ranking.loading")}</div>}
-        </div>
-        <div className="overflow-auto max-h-[60vh]">
+    <ModalBase isOpen onClose={onClose} size="5xl" title={t("play.ranking.title")} zIndex="z-[90]" contentClass="!p-0">
+      <div className="overflow-auto">
+        {isLoading && <div className="p-5 text-sm text-white/55">{t("play.ranking.loading")}</div>}
           <table className="w-full text-left">
             <thead className="bg-black/40 text-[10px] uppercase tracking-widest text-white/40">
               <tr>
@@ -1279,9 +1299,8 @@ function RankingModal({ myCityId, onClose, t }: { myCityId: string | null; onClo
               ))}
             </tbody>
           </table>
-        </div>
       </div>
-    </div>
+    </ModalBase>
   );
 }
 
@@ -1312,7 +1331,6 @@ function BuildingModal({ building, resources, onUpgrade, onTrain, onResearch, is
       size="xl"
       title={name}
       subtitle={`${t("play.building.level")} ${building.level}`}
-      headerGradient="from-amber-900/60 to-stone-900"
     >
       <div className="flex flex-col md:flex-row gap-6 -mx-5 -mt-4">
         {/* Left: Visual */}
@@ -1387,7 +1405,6 @@ function BarracksModal({ building, resources, onUpgrade, onTrain, isUpgrading, p
       size="lg"
       title={name}
       subtitle={`${t("play.building.level")} ${building.level}`}
-      headerGradient="from-amber-900/60 to-stone-900"
     >
 
         {/* Unit Tabs */}
@@ -1403,7 +1420,7 @@ function BarracksModal({ building, resources, onUpgrade, onTrain, isUpgrading, p
                     : "bg-white/5 border border-white/5 text-white/40 hover:text-white/70"
                 }`}
               >
-                {UNIT_INFO[type].icon} {t(UNIT_INFO[type].nameKey)}
+                <UnitAssetIcon type={type} size={22} className="h-[22px] w-[22px]" /> {t(UNIT_INFO[type].nameKey)}
               </button>
             ))}
           </div>
@@ -1417,7 +1434,7 @@ function BarracksModal({ building, resources, onUpgrade, onTrain, isUpgrading, p
               {UNIT_IMAGE_PATHS[activeUnit] ? (
                 <img src={UNIT_IMAGE_PATHS[activeUnit]} alt="" className="h-20 w-20 object-contain" />
               ) : (
-                <span className="text-4xl">{UNIT_INFO[activeUnit].icon}</span>
+                <GameIcon name={getUnitGameIconName(activeUnit)} size={48} className="text-etheria-gold-soft" />
               )}
             </div>
 
@@ -1569,7 +1586,6 @@ function LibraryModal({ building, resources, onUpgrade, onResearch, isUpgrading,
       size="lg"
       title={name}
       subtitle={`${t("play.building.level")} ${building.level}`}
-      headerGradient="from-violet-900/60 to-stone-900"
     >
         <div className="flex" style={{ minHeight: 0 }}>
           {/* Right side - Tech list */}
@@ -1678,25 +1694,25 @@ function LibraryModal({ building, resources, onUpgrade, onResearch, isUpgrading,
               </span>
             ))}
             {Number(bonusSummary.trainingCostReduction) > 0 && (
-              <span className="bg-white/5 rounded-lg px-2.5 py-1.5 text-etheria-success">🎯 -{Math.round(Number(bonusSummary.trainingCostReduction) * 100)}% train cost</span>
+              <span className="inline-flex items-center gap-1 bg-white/5 rounded-lg px-2.5 py-1.5 text-etheria-success"><GameIcon name="bow" size={13} /> -{Math.round(Number(bonusSummary.trainingCostReduction) * 100)}% train cost</span>
             )}
             {Number(bonusSummary.wallBonusMultiplier) > 1 && (
-              <span className="bg-white/5 rounded-lg px-2.5 py-1.5 text-etheria-success">🛡️ Wall x{Number(bonusSummary.wallBonusMultiplier).toFixed(2)}</span>
+              <span className="inline-flex items-center gap-1 bg-white/5 rounded-lg px-2.5 py-1.5 text-etheria-success"><GameIcon name="shield" size={13} /> Wall x{Number(bonusSummary.wallBonusMultiplier).toFixed(2)}</span>
             )}
             {Number(bonusSummary.towerDamageBonus) > 0 && (
-              <span className="bg-white/5 rounded-lg px-2.5 py-1.5 text-etheria-success">🗼 Tower +{bonusSummary.towerDamageBonus}</span>
+              <span className="inline-flex items-center gap-1 bg-white/5 rounded-lg px-2.5 py-1.5 text-etheria-success"><GameIcon name="castle" size={13} /> Tower +{bonusSummary.towerDamageBonus}</span>
             )}
             {Object.entries(bonusSummary.unitAttackBonus ?? {}).filter(([, v]: any) => Number(v) > 1).map(([unit, val]: any) => (
-              <span key={`atk-${unit}`} className="bg-white/5 rounded-lg px-2.5 py-1.5 text-amber-400">{UNIT_INFO[unit as UnitType]?.icon ?? unit} Atk x{Number(val).toFixed(1)}</span>
+              <span key={`atk-${unit}`} className="inline-flex items-center gap-1 bg-white/5 rounded-lg px-2.5 py-1.5 text-amber-400"><UnitAssetIcon type={unit as UnitType} size={16} /> Atk x{Number(val).toFixed(1)}</span>
             ))}
             {Object.entries(bonusSummary.unitDefenseBonus ?? {}).filter(([, v]: any) => Number(v) > 1).map(([unit, val]: any) => (
-              <span key={`def-${unit}`} className="bg-white/5 rounded-lg px-2.5 py-1.5 text-blue-400">{UNIT_INFO[unit as UnitType]?.icon ?? unit} Def x{Number(val).toFixed(1)}</span>
+              <span key={`def-${unit}`} className="inline-flex items-center gap-1 bg-white/5 rounded-lg px-2.5 py-1.5 text-blue-400"><UnitAssetIcon type={unit as UnitType} size={16} /> Def x{Number(val).toFixed(1)}</span>
             ))}
             {Object.entries(bonusSummary.unitHpBonus ?? {}).filter(([, v]: any) => Number(v) > 1).map(([unit, val]: any) => (
-              <span key={`hp-${unit}`} className="bg-white/5 rounded-lg px-2.5 py-1.5 text-green-400">{UNIT_INFO[unit as UnitType]?.icon ?? unit} HP x{Number(val).toFixed(1)}</span>
+              <span key={`hp-${unit}`} className="inline-flex items-center gap-1 bg-white/5 rounded-lg px-2.5 py-1.5 text-green-400"><UnitAssetIcon type={unit as UnitType} size={16} /> HP x{Number(val).toFixed(1)}</span>
             ))}
             {Object.entries(bonusSummary.unitSpeedBonus ?? {}).filter(([, v]: any) => Number(v) > 1).map(([unit, val]: any) => (
-              <span key={`spd-${unit}`} className="bg-white/5 rounded-lg px-2.5 py-1.5 text-amber-300">{UNIT_INFO[unit as UnitType]?.icon ?? unit} Spd x{Number(val).toFixed(1)}</span>
+              <span key={`spd-${unit}`} className="inline-flex items-center gap-1 bg-white/5 rounded-lg px-2.5 py-1.5 text-amber-300"><UnitAssetIcon type={unit as UnitType} size={16} /> Spd x{Number(val).toFixed(1)}</span>
             ))}
           </div>
         </div>
@@ -1756,7 +1772,7 @@ function TrainingSection({ buildingType, units, techBonuses, resources, onTrain,
                   {UNIT_IMAGE_PATHS[type] ? (
                     <img src={UNIT_IMAGE_PATHS[type]} alt="" className="h-12 w-12 object-contain" />
                   ) : (
-                    <span className="text-2xl">{UNIT_INFO[type].icon}</span>
+                    <GameIcon name={getUnitGameIconName(type)} size={30} className="text-etheria-gold-soft" />
                   )}
                 </div>
                 <div className="flex-1 min-w-0">
@@ -1840,7 +1856,7 @@ function ResearchSection({ cityTechs, activeResearch, techOptions, resources, on
                   {iconPath ? (
                     <img src={iconPath} alt="" className="h-9 w-9 object-contain" />
                   ) : (
-                    <span className="text-xs text-white/50">{info?.icon ?? "?"}</span>
+                    <GameIcon name={getTechGameIconName(tech.techId)} size={24} className="text-etheria-gold-soft" />
                   )}
                 </div>
                 <div className="flex-1 min-w-0">
@@ -1913,13 +1929,8 @@ function ReportsModal({ onClose, t }: any) {
   const { data, isLoading } = useGameReports(true);
   const markRead = useMarkGameReportRead();
   return (
-    <div className="fixed inset-0 z-[90] grid place-items-center bg-black/70 p-4 backdrop-blur-sm" onClick={onClose}>
-      <div className="max-h-[84vh] w-full max-w-3xl max-sm:max-w-[calc(100vw-24px)] overflow-hidden rounded-2xl border border-etheria-border bg-[#0b1111]" onClick={(e) => e.stopPropagation()}>
-        <div className="flex items-center justify-between border-b border-white/5 p-5">
-          <h2 className="font-serif text-2xl text-etheria-gold-soft">{t("play.reports.title")}</h2>
-          <button onClick={onClose} className="min-h-[44px] min-w-[44px] flex items-center justify-center text-white/45 hover:text-white rounded-full hover:bg-white/10 text-sm">{t("play.building.close")}</button>
-        </div>
-        <div className="max-h-[calc(84vh-74px)] space-y-3 overflow-y-auto p-5">
+    <ModalBase isOpen onClose={onClose} size="3xl" title={t("play.reports.title")} zIndex="z-[90]">
+        <div className="space-y-3">
           {isLoading && <div className="text-sm text-white/45">{t("play.reports.loading")}</div>}
           {(data?.reports ?? []).length === 0 && !isLoading && <div className="text-sm text-white/45">{t("play.reports.empty")}</div>}
           {(data?.reports ?? []).map((report) => (
@@ -1936,8 +1947,7 @@ function ReportsModal({ onClose, t }: any) {
             </div>
           ))}
         </div>
-      </div>
-    </div>
+    </ModalBase>
   );
 }
 
@@ -1971,7 +1981,7 @@ function QuestsModal({ cityId, onClose, t }: any) {
       {loreQuests.length > 0 && (
         <>
           <div className="mt-5 mb-2 flex items-center gap-2">
-            <span className="text-amber-400 text-lg">📜</span>
+            <GameIcon name="scroll" size={19} className="text-amber-400" />
             <h3 className="font-serif text-base text-amber-300">Historia</h3>
             <div className="flex-1 h-px bg-amber-900/40" />
           </div>
@@ -1986,23 +1996,16 @@ function QuestsModal({ cityId, onClose, t }: any) {
 
 function MarketModal({ cityId, onClose, t }: any) {
   return (
-    <div className="fixed inset-0 z-[90] grid place-items-center bg-black/70 p-4 backdrop-blur-sm" onClick={onClose}>
-      <div className="max-h-[88vh] w-full max-w-4xl max-sm:max-w-[calc(100vw-24px)] overflow-hidden rounded-2xl border border-etheria-border bg-[#0b1111]" onClick={(e) => e.stopPropagation()}>
-        <div className="flex items-center justify-between border-b border-white/5 p-5">
-          <h2 className="font-serif text-2xl text-etheria-gold-soft">{t("play.market.title")}</h2>
-          <button onClick={onClose} className="min-h-[44px] min-w-[44px] flex items-center justify-center text-white/45 hover:text-white rounded-full hover:bg-white/10 text-sm">{t("play.building.close")}</button>
-        </div>
+    <ModalBase isOpen onClose={onClose} size="5xl" title={t("play.market.title")} zIndex="z-[90]" contentClass="!p-0">
         <MarketPanel cityId={cityId} t={t} />
-      </div>
-    </div>
+    </ModalBase>
   );
 }
 
-const RESOURCE_ICONS: Record<string, string> = { gold: "💰", wood: "🪵", stone: "🪨", food: "🌾" };
-
 function MarketPanel({ cityId, t }: any) {
-  const { data: offers } = useMarketOffers();
-  const { data: allCities } = useAllCities();
+  const worldId = useGameStore((s) => s.worldId);
+  const { data: offers } = useMarketOffers(cityId, worldId);
+  const { data: allCities } = useAllCities(cityId, worldId);
   const createOffer = useCreateMarketOffer();
   const acceptOffer = useAcceptMarketOffer();
   const addToast = useToastStore((s) => s.addToast);
@@ -2028,7 +2031,7 @@ function MarketPanel({ cityId, t }: any) {
   }
 
   return (
-    <div className="grid max-h-[calc(88vh-74px)] gap-5 overflow-y-auto p-5 lg:grid-cols-[320px_1fr]">
+    <div className="grid gap-5 p-4 lg:grid-cols-[320px_1fr]">
       {/* Create offer */}
       <section className="rounded-xl border border-white/10 bg-white/[0.03]">
         <button onClick={() => setCreateOpen(v => !v)} className="flex w-full items-center justify-between px-4 py-3 text-left">
@@ -2039,14 +2042,14 @@ function MarketPanel({ cityId, t }: any) {
           <div className="px-4 pb-4 space-y-2">
             <div className="grid grid-cols-[1fr_80px] gap-2">
               <select value={giveResource} onChange={(e) => setGiveResource(e.target.value)} className="rounded-lg border border-white/10 bg-black/35 p-2 text-sm text-white">
-                {resourceOptions.map((r) => <option key={r} value={r}>{RESOURCE_ICONS[r]} {t(`play.resources.${r}`)}</option>)}
+                {resourceOptions.map((r) => <option key={r} value={r}>{t(`play.resources.${r}`)}</option>)}
               </select>
               <input type="number" min={1} value={giveAmount} onChange={(e) => setGiveAmount(Number(e.target.value))} className="rounded-lg border border-white/10 bg-black/35 p-2 text-sm text-white" />
             </div>
             <div className="text-center text-xs text-white/40">↕ {t("play.market.for")}</div>
             <div className="grid grid-cols-[1fr_80px] gap-2">
               <select value={wantResource} onChange={(e) => setWantResource(e.target.value)} className="rounded-lg border border-white/10 bg-black/35 p-2 text-sm text-white">
-                {resourceOptions.map((r) => <option key={r} value={r}>{RESOURCE_ICONS[r]} {t(`play.resources.${r}`)}</option>)}
+                {resourceOptions.map((r) => <option key={r} value={r}>{t(`play.resources.${r}`)}</option>)}
               </select>
               <input type="number" min={1} value={wantAmount} onChange={(e) => setWantAmount(Number(e.target.value))} className="rounded-lg border border-white/10 bg-black/35 p-2 text-sm text-white" />
             </div>
@@ -2062,7 +2065,7 @@ function MarketPanel({ cityId, t }: any) {
       <section className="space-y-3">
         {(offers ?? []).length === 0 && (
           <div className="flex flex-col items-center justify-center rounded-xl border border-white/10 bg-white/[0.03] p-8 text-center text-sm text-white/40">
-            <span className="mb-2 text-3xl">⚖️</span>
+            <GameIcon name="gold" size={30} className="mb-2 text-etheria-gold" />
             {t("play.market.noOffers")}
           </div>
         )}
@@ -2075,9 +2078,9 @@ function MarketPanel({ cityId, t }: any) {
               <div className="flex items-center justify-between gap-3">
                 <div>
                   <div className="flex items-center gap-2 text-sm font-semibold text-white">
-                    <span>{RESOURCE_ICONS[offer.giveResource]} {offer.giveAmount} {t(`play.resources.${offer.giveResource}`)}</span>
+                    <span className="inline-flex items-center gap-1"><ResourceIconSVG type={offer.giveResource} size={16} />{offer.giveAmount} {t(`play.resources.${offer.giveResource}`)}</span>
                     <span className="text-white/30">→</span>
-                    <span>{RESOURCE_ICONS[offer.wantResource]} {offer.wantAmount} {t(`play.resources.${offer.wantResource}`)}</span>
+                    <span className="inline-flex items-center gap-1"><ResourceIconSVG type={offer.wantResource} size={16} />{offer.wantAmount} {t(`play.resources.${offer.wantResource}`)}</span>
                   </div>
                   <div className="mt-1 flex items-center gap-3 text-[11px] text-white/40">
                     <span>{t("play.market.seller")}: <span className="text-white/60">{sellerName}</span></span>
@@ -2107,7 +2110,9 @@ function MarketPanel({ cityId, t }: any) {
 }
 
 function AllianceModal({ onClose, t }: any) {
-  const { data, isLoading } = useAllianceMembership();
+  const cityId = useGameStore((s) => s.cityId);
+  const worldId = useGameStore((s) => s.worldId);
+  const { data, isLoading } = useAllianceMembership(cityId, worldId);
   const createAlliance = useCreateAlliance();
   const joinAlliance = useJoinAlliance();
   const updateAlliance = useUpdateAlliance();
@@ -2119,7 +2124,6 @@ function AllianceModal({ onClose, t }: any) {
   const transferLeadership = useTransferAllianceLeadership();
   const updateRole = useUpdateAllianceMemberRole();
   const contributeObjective = useContributeAllianceObjective();
-  const cityId = useGameStore((s) => s.cityId);
   const addToast = useToastStore((s) => s.addToast);
   const [name, setName] = useState("");
   const [tag, setTag] = useState("");
@@ -2163,9 +2167,12 @@ function AllianceModal({ onClose, t }: any) {
                 <div className="mt-4 space-y-2">
                   {otherAlliances.map((alliance: any) => (
                     <div key={alliance.id} className="flex items-center justify-between gap-3 rounded-xl border border-white/5 bg-black/25 p-3">
-                      <div>
+                      <div className="flex min-w-0 items-center gap-3">
+                        <AllianceEmblem allianceId={alliance.id} heraldry={alliance.heraldry} size={34} />
+                        <div className="min-w-0">
                         <div className="font-serif text-sm text-etheria-gold-soft">[{alliance.tag}] {alliance.name}</div>
                         <div className="text-[11px] text-white/35">{t("play.alliance.honor")} {alliance.honorScore ?? 100}</div>
+                        </div>
                       </div>
                       <button onClick={() => joinAlliance.mutate(alliance.id)} className="rounded-lg border border-etheria-gold/40 px-3 py-2 text-xs text-etheria-gold-soft">{t("play.alliance.join")}</button>
                     </div>
@@ -2178,9 +2185,12 @@ function AllianceModal({ onClose, t }: any) {
               <section className="space-y-5">
                 <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-5">
                   <div className="flex items-start justify-between gap-4">
-                    <div>
-                      <div className="font-serif text-2xl text-etheria-gold-soft">[{data.membership.alliance?.tag}] {data.membership.alliance?.name}</div>
-                      <div className="mt-1 text-xs uppercase tracking-widest text-white/35">{t("play.alliance.role")}: {t(`play.alliance.roles.${role}`)}</div>
+                    <div className="flex min-w-0 items-center gap-3">
+                      <AllianceEmblem allianceId={String(currentAllianceId ?? data.membership.alliance?.id ?? "etheria")} heraldry={data.membership.alliance?.heraldry} size={48} />
+                      <div className="min-w-0">
+                        <div className="font-serif text-2xl text-etheria-gold-soft">[{data.membership.alliance?.tag}] {data.membership.alliance?.name}</div>
+                        <div className="mt-1 text-xs uppercase tracking-widest text-white/35">{t("play.alliance.role")}: {t(`play.alliance.roles.${role}`)}</div>
+                      </div>
                     </div>
                     <div className="text-right text-xs text-white/45">
                       <div>{t("play.alliance.honor")}: {data.membership.alliance?.honorScore ?? 100}</div>
@@ -2196,6 +2206,17 @@ function AllianceModal({ onClose, t }: any) {
                     <label className="mt-4 block text-xs uppercase tracking-widest text-white/40">{t("play.alliance.forum")}</label>
                     <textarea value={forumText} onChange={(e) => setForumText(e.target.value)} className="mt-2 h-28 w-full resize-none rounded-xl border border-white/10 bg-black/35 p-3 text-sm text-white" />
                     <button onClick={() => updateAlliance.mutate({ publicIntro, forumText })} className="mt-4 rounded-xl bg-etheria-gold px-5 py-3 text-sm font-bold text-black">{t("play.alliance.saveForum")}</button>
+                    <div className="mt-5 border-t border-white/10 pt-4">
+                      <label className="mb-2 block text-xs uppercase tracking-widest text-white/40">Estandarte de la alianza</label>
+                      <HeraldryEditor
+                        initialValue={data.membership.alliance?.heraldry}
+                        seed={String(currentAllianceId ?? "etheria")}
+                        saving={updateAlliance.isPending}
+                        saveLabel="Guardar estandarte"
+                        mode="alliance"
+                        onSave={(heraldry) => updateAlliance.mutateAsync({ heraldry })}
+                      />
+                    </div>
                   </div>
                 )}
 

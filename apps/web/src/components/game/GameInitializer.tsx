@@ -8,6 +8,7 @@ import { getCityId, setCityId } from "@/lib/guestAuth";
 import { useRouter, usePathname } from "next/navigation";
 import { useMatecitoAuth } from "@/hooks/useMatecitoAuth";
 import { clearGuestSession } from "@/lib/guestAuth";
+import { GameIcon } from "@/components/ui/GameIcon";
 
 // Ampliar timeouts para 4G lenta
 const AUTH_TIMEOUT_MS = 12_000;
@@ -53,6 +54,7 @@ function mapCityToStore(cityData: any) {
   return {
     cityId: cityData.id,
     name: cityData.name,
+    race: cityData.race ?? null,
     resources: cityData.resources ?? { gold: 0, wood: 0, stone: 0, food: 0, gems: 0 },
     production: {
       goldPerHour: cityData.production?.goldPerHour ?? 0,
@@ -82,6 +84,8 @@ function mapCityToStore(cityData: any) {
     lastResourceUpdate: cityData.lastResourceUpdate ?? new Date().toISOString(),
     posX: cityData.posX ?? 0,
     posY: cityData.posY ?? 0,
+    worldTerrainKind: cityData.worldTerrainKind ?? null,
+    terrainProductionModifier: cityData.terrainProductionModifier ?? null,
   };
 }
 
@@ -112,6 +116,7 @@ export function GameInitializer() {
   const setUnreadCounts = useGameStore((s) => s.setUnreadCounts);
   const setSeasonState = useGameStore((s) => s.setSeasonState);
   const setPlayInitialLoadedAt = useGameStore((s) => s.setPlayInitialLoadedAt);
+  const setServerClock = useGameStore((s) => s.setServerClock);
   const setWorldId = useGameStore((s) => s.setWorldId);
 
   const currentPhase: InitPhase = !auth.ready
@@ -188,6 +193,12 @@ export function GameInitializer() {
     setUnreadCounts(playInitialData.unreadCounts ?? {});
     setSeasonState(playInitialData.seasonState ?? null);
     setPlayInitialLoadedAt(playInitialData.serverTime ?? new Date().toISOString());
+    setServerClock(playInitialData.serverTime ? {
+      serverTime: playInitialData.serverTime,
+      serverLocalTime: playInitialData.serverLocalTime ?? playInitialData.serverTime,
+      serverTimeZone: playInitialData.serverTimeZone ?? "UTC",
+      serverUtcOffsetMinutes: playInitialData.serverUtcOffsetMinutes ?? 0,
+    } : null);
 
     queryClient.setQueryData(["city", city.id], city);
     queryClient.setQueryData(["battles", "active", city.id], playInitialData.activeBattles ?? []);
@@ -208,6 +219,7 @@ export function GameInitializer() {
     setCity,
     setPlayInitialLoadedAt,
     setSeasonState,
+    setServerClock,
     setUnreadCounts,
   ]);
 
@@ -393,7 +405,7 @@ export function GameInitializer() {
           style={{ filter: "brightness(0.35)" }}
         />
         <div className="absolute inset-0 flex flex-col items-center justify-center gap-3">
-          <div className="text-5xl animate-bounce">🏰</div>
+          <GameIcon name="castle" size={48} className="animate-bounce text-etheria-gold" />
           <h2 className="font-display text-2xl font-bold text-amber-300 drop-shadow-lg">Conquest of Etheria</h2>
           <p className="text-sm text-white/60 drop-shadow">{phaseText}</p>
           <div className="mt-2 w-48 h-1.5 rounded-full overflow-hidden bg-white/10">

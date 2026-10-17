@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addResources, calculateResources, canAfford, clampResources, subtractResources } from "../resources.js";
+import { addResources, calculateResources, canAfford, clampResources, settleCityResourceLedger, subtractResources } from "../resources.js";
 
 const base = { gold: 100, wood: 80, stone: 60, food: 40, gems: 5 };
 const caps = { maxGold: 150, maxWood: 150, maxStone: 100, maxFood: 100 };
@@ -27,6 +27,35 @@ describe("resources", () => {
     );
 
     expect(result).toEqual(base);
+  });
+
+  it("settles one ledger consistently and never moves its authoritative timestamp backwards", () => {
+    const lastUpdate = new Date("2026-05-08T02:00:00.000Z");
+    const settlement = settleCityResourceLedger(
+      base,
+      { goldPerHour: 100, woodPerHour: 50, stonePerHour: 20, foodPerHour: 10 },
+      caps,
+      lastUpdate,
+      new Date("2026-05-08T01:00:00.000Z"),
+    );
+    expect(settlement.resources).toEqual(base);
+    expect(settlement.lastResourceUpdate).toEqual(lastUpdate);
+    expect(settlement.elapsedMs).toBe(0);
+  });
+
+  it("uses the same bounded accrual path for lazy reads and worker settlements", () => {
+    const lastUpdate = new Date("2026-05-08T00:00:00.000Z");
+    const observedAt = new Date("2026-05-08T01:00:00.000Z");
+    const settlement = settleCityResourceLedger(
+      base,
+      { goldPerHour: 100, woodPerHour: 50, stonePerHour: 20, foodPerHour: 10 },
+      caps,
+      lastUpdate,
+      observedAt,
+    );
+    expect(settlement.resources).toEqual(calculateResources(base, { goldPerHour: 100, woodPerHour: 50, stonePerHour: 20, foodPerHour: 10 }, caps, lastUpdate, observedAt));
+    expect(settlement.lastResourceUpdate).toEqual(observedAt);
+    expect(settlement.elapsedMs).toBe(3_600_000);
   });
 
   it("checks affordability and applies resource arithmetic deterministically", () => {

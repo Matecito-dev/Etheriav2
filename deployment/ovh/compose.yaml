@@ -1,0 +1,112 @@
+services:
+  postgres:
+    image: postgres:18-alpine
+    container_name: etheria-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: etheria
+      POSTGRES_USER: etheria
+      POSTGRES_PASSWORD: ${ETHERIA_POSTGRES_PASSWORD:?Set ETHERIA_POSTGRES_PASSWORD in .env}
+    volumes:
+      - etheria-postgres-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U etheria -d etheria"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks:
+      - private
+
+  api:
+    image: etheria-api:latest
+    build:
+      context: ../..
+      dockerfile: deployment/ovh/Dockerfile
+    container_name: etheria-api
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      DB_PROVIDER: postgres
+      DATABASE_URL: postgresql://etheria:${ETHERIA_POSTGRES_PASSWORD}@postgres:5432/etheria?schema=public
+      DIRECT_URL: postgresql://etheria:${ETHERIA_POSTGRES_PASSWORD}@postgres:5432/etheria?schema=public
+      ADMIN_SECRET: ${ADMIN_SECRET:?Set ADMIN_SECRET in .env}
+      ETHERIA_WORLD_VISUAL_TERRAIN_DIR: /var/lib/etheria/world-visual-terrain
+      PORT: "4000"
+      RUN_GAME_WORKERS: "false"
+      WEB_ORIGIN: https://conquestofetheria.com,https://www.conquestofetheria.com
+    volumes:
+      - etheria-world-visual-terrain:/var/lib/etheria/world-visual-terrain
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - private
+      - edge
+
+  worker:
+    image: etheria-api:latest
+    build:
+      context: ../..
+      dockerfile: deployment/ovh/Dockerfile
+    container_name: etheria-worker
+    restart: unless-stopped
+    command: ["node", "dist/src/worker.js"]
+    environment:
+      NODE_ENV: production
+      DB_PROVIDER: postgres
+      DATABASE_URL: postgresql://etheria:${ETHERIA_POSTGRES_PASSWORD}@postgres:5432/etheria?schema=public
+      DIRECT_URL: postgresql://etheria:${ETHERIA_POSTGRES_PASSWORD}@postgres:5432/etheria?schema=public
+      RUN_GAME_WORKERS: "true"
+      WEB_ORIGIN: https://conquestofetheria.com,https://www.conquestofetheria.com
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "kill -0 1"]
+      interval: 30s
+      timeout: 5s
+      start_period: 30s
+      retries: 3
+    networks:
+      - private
+
+  migrate:
+    image: etheria-api:latest
+    profiles: ["ops"]
+    entrypoint:
+      - /workspace/packages/database/node_modules/.bin/prisma
+    command:
+      - migrate
+      - deploy
+      - --schema
+      - /workspace/packages/database/prisma/schema.prisma
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: postgresql://etheria:${ETHERIA_POSTGRES_PASSWORD}@postgres:5432/etheria?schema=public
+      DIRECT_URL: postgresql://etheria:${ETHERIA_POSTGRES_PASSWORD}@postgres:5432/etheria?schema=public
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - private
+
+  download:
+    image: nginx:1.27-alpine
+    container_name: etheria-download
+    restart: unless-stopped
+    volumes:
+      - ./downloads:/usr/share/nginx/html/downloads:ro
+    networks:
+      - edge
+
+volumes:
+  etheria-postgres-data:
+    name: etheria-postgres-data
+  etheria-world-visual-terrain:
+    name: etheria-world-visual-terrain
+
+networks:
+  private:
+    internal: true
+  edge:
+    name: etheria-edge

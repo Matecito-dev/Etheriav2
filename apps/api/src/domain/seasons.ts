@@ -68,6 +68,7 @@ export async function initializeSeasonState(worldId?: string): Promise<WorldSeas
 
   const insert = await db.from(COLLECTIONS.WORLD_SEASON_STATE).insert({
     id: state.id,
+    worldId: worldId ?? 'default',
     currentSeason: state.currentSeason,
     nextSeason: state.nextSeason,
     phase: state.phase,
@@ -80,7 +81,7 @@ export async function initializeSeasonState(worldId?: string): Promise<WorldSeas
   }) as any;
   assertDbOk(insert, `WORLD_SEASON_STATE.insert(${state.id})`);
 
-  const saved = await getSeasonState();
+  const saved = await getSeasonState(worldId);
   if (!saved) {
     throw new Error(`[DB] WORLD_SEASON_STATE.insert(${state.id}): insert completed but no persisted season state was found`);
   }

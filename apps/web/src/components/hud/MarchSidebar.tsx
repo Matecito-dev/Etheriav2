@@ -8,15 +8,18 @@ import { useI18n } from "@/i18n";
 import { formatTime, getUnitShortNameKey } from "@/lib/constants";
 import type { WorldMovement } from "@etheria/shared";
 import type { ActiveBattle } from "@/hooks/useCity";
+import { GameIcon, type GameIconName } from "@/components/ui/GameIcon";
 
 // ── Individual row ──────────────────────────────────────────────────────────
 
-function MarchRow({ label, eta, status, units, accent }: {
+function MarchRow({ label, eta, status, units, accent, iconName, terrainDetail }: {
   label: string;
   eta: string;
   status: "MARCHING" | "RETURNING";
   units?: { type: string; count: number }[];
   accent: "red" | "blue" | "amber" | "green";
+  iconName?: GameIconName;
+  terrainDetail?: string;
 }) {
   const { t } = useI18n();
   const accentClass: Record<string, string> = {
@@ -31,12 +34,15 @@ function MarchRow({ label, eta, status, units, accent }: {
     amber: "bg-amber-400",
     green: "bg-green-400",
   };
-  const statusIcon = status === "MARCHING" ? "⚔️" : "🏠";
+  const statusIcon = iconName ?? (status === "MARCHING" ? "combat" : "village");
 
   return (
-    <div className={`rounded-lg border px-2 py-1.5 text-[10px] ${accentClass[accent]}`}>
+    <div className={`march-entry rounded-lg border px-2 py-1.5 text-[10px] ${accentClass[accent]}`}>
       <div className="flex items-center justify-between gap-1 mb-0.5">
-        <span className="font-semibold text-white/80 truncate flex-1">{statusIcon} {label}</span>
+        <span className="flex min-w-0 flex-1 items-center gap-1 font-semibold text-white/80">
+          <GameIcon name={statusIcon} size={13} className="text-amber-300" />
+          <span className="truncate">{label}</span>
+        </span>
         <span className="font-mono text-amber-300 shrink-0">{eta}</span>
       </div>
       {units && units.length > 0 && (
@@ -44,6 +50,7 @@ function MarchRow({ label, eta, status, units, accent }: {
           {units.slice(0, 4).map(u => `${u.count}${getUnitShortNameKey(u.type).split(".").pop() ?? ""}`).join(" · ")}
         </div>
       )}
+      {terrainDetail && <div className="text-amber-200/55 truncate">{terrainDetail}</div>}
     </div>
   );
 }
@@ -97,6 +104,9 @@ function WorldMarchRow({ m, cityId }: { m: WorldMovement & { relation?: string }
 
   const isOwn = m.playerName == null; // own movements have no playerName in some APIs
   const isTrade = m.type === "TRADE" || m.type === "BARBARIAN_TRADE";
+  const terrainDetail = m.terrainTimeMultiplier != null
+    ? `Terreno ${m.terrainTimeMultiplier > 1 ? "+" : ""}${Math.round((m.terrainTimeMultiplier - 1) * 100)}% tiempo`
+    : undefined;
 
   let label: string;
   let accent: "red" | "blue" | "amber" | "green";
@@ -121,17 +131,20 @@ function WorldMarchRow({ m, cityId }: { m: WorldMovement & { relation?: string }
       eta={formatTime(secs)}
       status={m.status}
       accent={accent}
+      iconName={m.type === "TRADE" || m.type === "BARBARIAN_TRADE" ? "gold" : m.type === "BARBARIAN_MOVE" ? "axe" : undefined}
+      terrainDetail={terrainDetail}
     />
   );
 }
 
 // ── Main sidebar ─────────────────────────────────────────────────────────────
 
-export const MarchSidebar = memo(function MarchSidebar() {
+export const MarchSidebar = memo(function MarchSidebar({ compact = false }: { compact?: boolean }) {
   const { t } = useI18n();
   const cityId = useGameStore((s) => s.cityId);
+  const worldId = useGameStore((s) => s.worldId);
   const { data: battles } = useActiveBattles(cityId, true);
-  const { data: movements } = useWorldMovements(true);
+  const { data: movements } = useWorldMovements(cityId, worldId, true);
 
   if (!cityId) return null;
 
@@ -149,12 +162,12 @@ export const MarchSidebar = memo(function MarchSidebar() {
   if (!hasAnything) return null;
 
   return (
-    <aside className="march-sidebar pointer-events-auto">
-      <div className="px-2 pt-2 pb-1">
-        <div className="text-[8px] font-bold uppercase tracking-widest text-amber-400/60 mb-1.5">
+    <aside className={`march-sidebar pointer-events-auto${compact ? " march-sidebar--mobile" : ""}`} aria-label={t("play.sidebar.marches")}>
+      <div className="march-sidebar-content">
+        <div className="march-sidebar-title">
           {t("play.sidebar.marches")}
         </div>
-        <div className="flex flex-col gap-1.5">
+        <div className="march-sidebar-list">
           {myBattles.map((b) => (
             <BattleRow key={b.id} battle={b} cityId={cityId} />
           ))}

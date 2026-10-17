@@ -733,9 +733,32 @@
       "close": "Cerrar",
       "language": "Idioma",
       "audio": "Audio",
+      "master": "Volumen general",
+      "music": "Música",
+      "buildings": "Edificios",
+      "units": "Unidades",
+      "ui": "Interfaz",
+      "combat": "Combate",
+      "ambience": "Ambiente del agua",
       "mute": "Silenciar",
       "unmute": "Activar sonido",
+      "assetCredits": "Créditos de iconos",
       "logout": "Cerrar sesion"
+    },
+    "terrain": {
+      "plains": "Llanura",
+      "forest": "Bosque",
+      "mountain": "Montaña",
+      "water": "Agua",
+      "road": "Camino",
+      "coast": "Costa",
+      "desert": "Desierto",
+      "swamp": "Pantano",
+      "tundra": "Tundra",
+      "hills": "Colinas",
+      "jungle": "Jungla",
+      "savanna": "Sabana",
+      "taiga": "Taiga"
     },
     "sidebar": {
       "village": "Pueblo",
@@ -747,7 +770,8 @@
       "training": "Entrenamiento",
       "renameCity": "Renombrar Ciudad",
       "renameHint": "Doble click para renombrar",
-      "dailyQuests": "Misiones",
+      "renameMobile": "Tocá para renombrar",
+      "dailyQuests": "Diarias",
       "wonder": "Maravilla",
       "achievements": "Logros",
       "feed": "Feed",
@@ -755,6 +779,7 @@
       "marches": "Marchas"
     },
     "hud": {
+      "navigation": "Navegación del juego",
       "groups": {
         "views": "Vistas",
         "social": "Social",

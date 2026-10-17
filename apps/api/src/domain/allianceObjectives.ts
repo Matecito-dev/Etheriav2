@@ -59,6 +59,13 @@ export async function contributeAllianceObjective(input: {
   const city = cityRes.data;
   if (!objective || objective.allianceId !== input.allianceId || objective.status !== "ACTIVE") return { error: "Objective not found", status: 404 } as const;
   if (!city || city.userId !== input.userId) return { error: "City not found", status: 404 } as const;
+  const [allianceRes, membershipRes] = await Promise.all([
+    db.from(COLLECTIONS.ALLIANCES).eq("id", input.allianceId).getFirst() as any,
+    db.from(COLLECTIONS.ALLIANCE_MEMBERS).eq("userId", input.userId).eq("worldId", city.worldId).getFirst() as any,
+  ]);
+  if (allianceRes.data?.worldId !== city.worldId || membershipRes.data?.allianceId !== input.allianceId) {
+    return { error: "City and alliance must belong to the same world", status: 400 } as const;
+  }
   const resources = input.resources;
   const total = resources.gold + resources.wood + resources.stone + resources.food + resources.gems;
   if (total <= 0) return { error: "Contribution must include resources", status: 400 } as const;

@@ -1,10 +1,11 @@
 generator client {
   provider = "prisma-client-js"
+  output   = "../src/generated/client"
 }
 
 datasource db {
-  provider = "postgresql"
-  url      = env("DATABASE_URL")
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
   directUrl = env("DIRECT_URL")
 }
 
@@ -13,6 +14,7 @@ model User {
   email        String?  @unique
   name         String?
   avatar       String?
+  heraldry     Json?
   isBot        Boolean  @default(false)
   botProfile   String?
   passwordHash String?
@@ -29,15 +31,86 @@ model User {
   muteReason  String?
 
   cities            City[]
+  worldProfiles     PlayerWorldProfile[]
+  worldEvents       PlayerWorldEvent[]
+  worldMapFavorites WorldMapFavorite[]
   sessions          Session[]
-  sentMail          MailMessage[] @relation("MailSender")
-  receivedMail      MailMessage[] @relation("MailRecipient")
+  realtimeTickets   RealtimeTicket[]
+  chatReadCursors   ChatReadCursor[]
+  chatConversationsA ChatConversation[] @relation("ChatConversationA")
+  chatConversationsB ChatConversation[] @relation("ChatConversationB")
+  chatConversationReadCursors ChatConversationReadCursor[]
+  chatReactions ChatReaction[]
+  chatPinsCreated ChatPinnedMessage[]
+  chatReportsSubmitted ChatReport[] @relation("ChatReportReporter")
+  chatReportsTargeted ChatReport[] @relation("ChatReportTarget")
+  chatReportGrantsOwned ChatSharedReportGrant[] @relation("ChatReportGrantOwner")
+  chatReportGrantsReceived ChatSharedReportGrant[] @relation("ChatReportGrantRecipient")
+  sentMail          MailMessage[]        @relation("MailSender")
+  receivedMail      MailMessage[]        @relation("MailRecipient")
   botPlayer         BotPlayer?
   moderationActions ModerationAction[]
-  blocksInitiated   UserBlock[] @relation("Blocker")
-  blocksReceived    UserBlock[] @relation("Blocked")
+  blocksInitiated   UserBlock[]          @relation("Blocker")
+  blocksReceived    UserBlock[]          @relation("Blocked")
 
   @@map("users")
+}
+
+/// Shared visual template used by every player's village. Gameplay buildings
+/// remain owned by City/Building and are never stored in this template.
+model VillageLayout {
+  id            String   @id @default("global")
+  revision      Int      @default(0)
+  schemaVersion Int      @default(1)
+  data          Json
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  revisions VillageLayoutRevision[]
+
+  @@map("village_layouts")
+}
+
+model VillageLayoutRevision {
+  id            String   @id @default(cuid())
+  layoutId      String   @default("global")
+  revision      Int
+  schemaVersion Int
+  data          Json
+  note          String?
+  createdAt     DateTime @default(now())
+
+  layout VillageLayout @relation(fields: [layoutId], references: [id], onDelete: Cascade)
+
+  @@unique([layoutId, revision])
+  @@index([layoutId, createdAt])
+  @@map("village_layout_revisions")
+}
+
+/// Immutable production asset records. IDs are content-addressed by the
+/// publisher; URLs point at shared object storage or an existing runtime file.
+model VillageAsset {
+  id              String   @id
+  url             String
+  resourceBaseUrl String
+  format          String
+  checksum        String
+  license         String
+  dependencies    Json
+  metadata        Json
+  createdAt       DateTime @default(now())
+
+  @@map("village_assets")
+}
+
+model VillagePrefab {
+  id        String   @id @default(cuid())
+  name      String   @unique
+  objects   Json
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("village_prefabs")
 }
 
 model Session {
@@ -49,6 +122,7 @@ model Session {
   expiresAt  DateTime
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  realtimeTickets RealtimeTicket[]
 
   @@index([userId])
   @@index([tokenHash])
@@ -56,20 +130,81 @@ model Session {
   @@map("sessions")
 }
 
+/// Single-use credentials for establishing an authenticated realtime socket.
+model RealtimeTicket {
+  id         String   @id
+  tokenHash  String   @unique
+  sessionId  String
+  userId     String
+  worldId    String?
+  cityId     String?
+  expiresAt  DateTime
+  consumedAt DateTime?
+  createdAt  DateTime @default(now())
+
+  session Session @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([expiresAt, consumedAt])
+  @@index([userId, createdAt])
+  @@map("realtime_tickets")
+}
+
+/// Durable event log and delivery outbox; rows are also used for replay after reconnect.
+model RealtimeOutboxEvent {
+  id            BigInt    @id @default(autoincrement())
+  sourceKey     String    @unique
+  type          String
+  worldId       String?
+  cityId        String?
+  targetUserIds String[]  @default([])
+  allianceId    String?
+  channel       String?
+  regionKey     String?
+  isPublic      Boolean   @default(false)
+  payload       Json
+  occurredAt    DateTime  @default(now())
+  publishedAt   DateTime?
+  attempts      Int       @default(0)
+  nextAttemptAt DateTime  @default(now())
+  lastError     String?
+
+  @@index([publishedAt, nextAttemptAt, id])
+  @@index([publishedAt, occurredAt])
+  @@index([targetUserIds], type: Gin)
+  @@index([worldId, id])
+  @@index([cityId, id])
+  @@index([allianceId, id])
+  @@index([channel, id])
+  @@index([regionKey, id])
+  @@map("realtime_outbox_events")
+}
+
+/// Lease state prevents cron, API and worker instances from processing the same tick concurrently.
+model GameWorkerLease {
+  name      String   @id
+  ownerId   String
+  expiresAt DateTime
+  updatedAt DateTime @updatedAt
+
+  @@index([expiresAt])
+  @@map("game_worker_leases")
+}
+
 model BotPlayer {
-  id         String    @id
-  userId     String    @unique
-  cityId     String    @unique
-  worldId    String    @default("default")
+  id         String     @id
+  userId     String     @unique
+  cityId     String     @unique
+  worldId    String     @default("default")
   profile    BotProfile
-  status     BotStatus @default(ACTIVE)
+  status     BotStatus  @default(ACTIVE)
   state      Json?
-  createdAt  DateTime  @default(now())
+  createdAt  DateTime   @default(now())
   lastTickAt DateTime?
   nextTickAt DateTime
 
-  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
-  world World @relation(fields: [worldId], references: [id])
+  user  User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  world World          @relation(fields: [worldId], references: [id])
   logs  BotActionLog[]
 
   @@index([status, nextTickAt])
@@ -99,21 +234,21 @@ model BotActionLog {
 }
 
 model BotMetricsSnapshot {
-  id                    String   @id
-  windowStartedAt       DateTime
-  windowEndedAt         DateTime
-  attemptedByType       Json
-  successfulActions     Int      @default(0)
-  expectedBlocks        Int      @default(0)
-  validationErrors      Int      @default(0)
-  unexpectedErrors      Int      @default(0)
-  blockedByQueue        Int      @default(0)
-  blockedByResources    Int      @default(0)
-  battlesCreated        Int      @default(0)
-  battlesResolved       Int      @default(0)
-  researchStarted       Int      @default(0)
-  researchCompleted     Int      @default(0)
-  createdAt             DateTime @default(now())
+  id                 String   @id
+  windowStartedAt    DateTime
+  windowEndedAt      DateTime
+  attemptedByType    Json
+  successfulActions  Int      @default(0)
+  expectedBlocks     Int      @default(0)
+  validationErrors   Int      @default(0)
+  unexpectedErrors   Int      @default(0)
+  blockedByQueue     Int      @default(0)
+  blockedByResources Int      @default(0)
+  battlesCreated     Int      @default(0)
+  battlesResolved    Int      @default(0)
+  researchStarted    Int      @default(0)
+  researchCompleted  Int      @default(0)
+  createdAt          DateTime @default(now())
 
   @@index([windowStartedAt, windowEndedAt])
   @@map("bot_metrics_snapshots")
@@ -125,6 +260,8 @@ model City {
   userId    String
   posX      Int      @default(0)
   posY      Int      @default(0)
+  sectorX   Int      @default(0)
+  sectorY   Int      @default(0)
   islandId  String?
   slotId    String?
   worldId   String   @default("default")
@@ -147,16 +284,16 @@ model City {
   maxStone Int @default(500)
   maxFood  Int @default(500)
 
-  lastResourceUpdate DateTime @default(now())
-  techBonuses        Json?
-  winterState        Json?
+  lastResourceUpdate    DateTime  @default(now())
+  techBonuses           Json?
+  winterState           Json?
   lastWinterEvaluatedAt DateTime?
-  power              Int      @default(0)
-  lastAttackAt       DateTime?
-  shieldExpiresAt    DateTime?
-  race               String?
+  power                 Int       @default(0)
+  lastAttackAt          DateTime?
+  shieldExpiresAt       DateTime?
+  race                  String?
 
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
   world World @relation(fields: [worldId], references: [id])
 
   buildings      Building[]
@@ -172,8 +309,78 @@ model City {
   @@index([lastResourceUpdate])
   @@index([createdAt])
   @@index([worldId])
+  @@index([worldId, sectorX, sectorY])
   @@index([race])
   @@map("cities")
+}
+
+/// Competitive statistics and newbie protection are scoped to one player's
+/// presence in one world. Identity, achievements and heraldry remain global.
+model PlayerWorldProfile {
+  id                    String    @id @default(cuid())
+  userId                String
+  worldId               String
+  joinedAt              DateTime  @default(now())
+  initialShieldUntil    DateTime
+  shieldBrokenAt        DateTime?
+  pvpWins               Int       @default(0)
+  pvpLosses             Int       @default(0)
+  pvpUnitsKilled        Int       @default(0)
+  pvpUnitsLost          Int       @default(0)
+  defenseWins           Int       @default(0)
+  defenseLosses         Int       @default(0)
+  defenseUnitsKilled    Int       @default(0)
+  defenseUnitsLost      Int       @default(0)
+  caravansDelivered     Int       @default(0)
+  marketOffersAccepted  Int       @default(0)
+  resourcesSent         Int       @default(0)
+  resourcesReceived     Int       @default(0)
+  pveWins               Int       @default(0)
+  pveLosses             Int       @default(0)
+  pveCampWins           Int       @default(0)
+  pveBotWins            Int       @default(0)
+  pveUnitsKilled        Int       @default(0)
+  pveUnitsLost          Int       @default(0)
+  citiesFounded         Int       @default(0)
+  buildingLevelsGained  Int       @default(0)
+  technologiesCompleted Int       @default(0)
+  botWins               Int       @default(0)
+  botLosses             Int       @default(0)
+  botUnitsKilled        Int       @default(0)
+  botUnitsLost          Int       @default(0)
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  user   User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  world  World              @relation(fields: [worldId], references: [id], onDelete: Cascade)
+  events PlayerWorldEvent[]
+
+  @@unique([userId, worldId])
+  @@index([worldId, pvpWins])
+  @@index([worldId, defenseWins])
+  @@index([worldId, caravansDelivered])
+  @@index([worldId, pveCampWins])
+  @@index([worldId, buildingLevelsGained])
+  @@map("player_world_profiles")
+}
+
+/// One immutable, idempotent event per completed gameplay outcome and
+/// participant. `sourceKey` is unique so worker retries cannot double count.
+model PlayerWorldEvent {
+  id        String   @id @default(cuid())
+  sourceKey String   @unique
+  userId    String
+  worldId   String
+  type      String
+  deltas    Json
+  createdAt DateTime @default(now())
+
+  profile PlayerWorldProfile @relation(fields: [userId, worldId], references: [userId, worldId], onDelete: Cascade)
+  user    User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  world   World              @relation(fields: [worldId], references: [id], onDelete: Cascade)
+
+  @@index([userId, worldId, type, createdAt])
+  @@map("player_world_events")
 }
 
 model Building {
@@ -271,17 +478,20 @@ model CityTech {
 }
 
 model Battle {
-  id             String       @id
-  attackerCityId String
-  defenderCityId String
-  status         BattleStatus @default(MARCHING)
-  startedAt      DateTime
-  arrivesAt      DateTime
-  resolvedAt     DateTime?
-  returnsAt      DateTime?
-  units          Json
-  loot           Json?
-  result         Json?
+  id                String       @id
+  attackerCityId    String
+  defenderCityId    String
+  rallyId           String?
+  status            BattleStatus @default(MARCHING)
+  startedAt         DateTime
+  arrivesAt         DateTime
+  resolvedAt        DateTime?
+  returnsAt         DateTime?
+  units             Json
+  terrainSnapshot   Json?
+  loot              Json?
+  result            Json?
+  conquestProcessed Boolean      @default(false)
 
   @@index([attackerCityId])
   @@index([defenderCityId])
@@ -313,24 +523,29 @@ model BattleReport {
 }
 
 model Alliance {
-  id          String   @id
-  name        String
-  tag         String   @unique
-  ownerUserId String
-  publicIntro String   @default("")
-  forumText   String   @default("")
-  honorScore  Int      @default(100)
-  treatiesSigned Int   @default(0)
-  treatiesBroken Int   @default(0)
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  id             String   @id
+  name           String
+  tag            String
+  ownerUserId    String
+  worldId        String
+  publicIntro    String   @default("")
+  forumText      String   @default("")
+  heraldry       Json?
+  honorScore     Int      @default(100)
+  treatiesSigned Int      @default(0)
+  treatiesBroken Int      @default(0)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
 
-  members   AllianceMember[]
-  messages  ChatMessage[]
-  effects   AllianceEffect[]
+  members    AllianceMember[]
+  world      World               @relation(fields: [worldId], references: [id])
+  messages   ChatMessage[]
+  pinnedChatMessages ChatPinnedMessage[]
+  effects    AllianceEffect[]
   diplomacyA AllianceDiplomacy[] @relation("AllianceDiplomacyA")
   diplomacyB AllianceDiplomacy[] @relation("AllianceDiplomacyB")
 
+  @@unique([worldId, tag])
   @@map("alliances")
 }
 
@@ -338,28 +553,31 @@ model AllianceMember {
   id         String   @id
   allianceId String
   userId     String
+  worldId    String
   role       String
   createdAt  DateTime @default(now())
 
   alliance Alliance @relation(fields: [allianceId], references: [id], onDelete: Cascade)
+  world    World    @relation(fields: [worldId], references: [id])
 
-  @@unique([userId])
+  @@unique([userId, worldId])
   @@index([allianceId])
+  @@index([worldId, allianceId])
   @@map("alliance_members")
 }
 
 model AllianceDiplomacy {
-  id          String   @id
-  allianceAId String
-  allianceBId String
-  status      DiplomacyStatus
+  id                   String          @id
+  allianceAId          String
+  allianceBId          String
+  status               DiplomacyStatus
   proposedByAllianceId String?
-  acceptedAt  DateTime?
-  expiresAt   DateTime?
-  brokenByAllianceId String?
-  brokenAt    DateTime?
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  acceptedAt           DateTime?
+  expiresAt            DateTime?
+  brokenByAllianceId   String?
+  brokenAt             DateTime?
+  createdAt            DateTime        @default(now())
+  updatedAt            DateTime        @updatedAt
 
   allianceA Alliance @relation("AllianceDiplomacyA", fields: [allianceAId], references: [id], onDelete: Cascade)
   allianceB Alliance @relation("AllianceDiplomacyB", fields: [allianceBId], references: [id], onDelete: Cascade)
@@ -370,26 +588,26 @@ model AllianceDiplomacy {
 }
 
 model AllianceDiplomacyEvent {
-  id          String   @id
-  allianceId String
+  id              String   @id
+  allianceId      String
   otherAllianceId String?
-  type        String
-  message     String
-  public      Boolean @default(true)
-  createdAt   DateTime @default(now())
+  type            String
+  message         String
+  public          Boolean  @default(true)
+  createdAt       DateTime @default(now())
 
   @@index([allianceId, createdAt])
   @@map("alliance_diplomacy_events")
 }
 
 model AllianceEffect {
-  id          String   @id
+  id         String             @id
   allianceId String
-  type        AllianceEffectType
-  value       Float
-  reason      String
-  expiresAt   DateTime
-  createdAt   DateTime @default(now())
+  type       AllianceEffectType
+  value      Float
+  reason     String
+  expiresAt  DateTime
+  createdAt  DateTime           @default(now())
 
   alliance Alliance @relation(fields: [allianceId], references: [id], onDelete: Cascade)
 
@@ -398,27 +616,164 @@ model AllianceEffect {
 }
 
 model ChatMessage {
-  id           String      @id
-  channel      ChatChannel
-  senderUserId String
-  senderName   String
-  message      String
-  allianceId   String?
+  id              String      @id
+  channel         ChatChannel
+  senderUserId    String
+  senderName      String
+  message         String
+  allianceId      String?
   // World scoping: global chat is per-world. Nullable so legacy rows survive
   // `prisma db push` without data loss; new messages always stamp it.
-  worldId      String?
+  worldId         String?
   // PRIVATE channel: direct messages between players of the same world.
   recipientUserId String?
   recipientName   String?
-  createdAt    DateTime    @default(now())
+  conversationId  String?
+  clientMessageId String?
+  messageKind     String      @default("TEXT")
+  sharedReference Json?
+  createdAt       DateTime    @default(now())
 
   alliance Alliance? @relation(fields: [allianceId], references: [id], onDelete: Cascade)
+  conversation ChatConversation? @relation(fields: [conversationId], references: [id], onDelete: SetNull)
+  reactions ChatReaction[]
+  pin ChatPinnedMessage?
+  reports ChatReport[]
 
   @@index([channel, createdAt])
   @@index([allianceId, createdAt])
   @@index([worldId, channel, createdAt])
   @@index([recipientUserId, createdAt])
+  @@index([conversationId, createdAt, id])
+  @@unique([senderUserId, clientMessageId])
   @@map("chat_messages")
+}
+
+model ChatConversation {
+  id                 String   @id
+  worldId            String
+  participantAUserId String
+  participantBUserId String
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  world         World @relation(fields: [worldId], references: [id], onDelete: Cascade)
+  participantA  User  @relation("ChatConversationA", fields: [participantAUserId], references: [id], onDelete: Cascade)
+  participantB  User  @relation("ChatConversationB", fields: [participantBUserId], references: [id], onDelete: Cascade)
+  messages      ChatMessage[]
+  readCursors   ChatConversationReadCursor[]
+
+  @@unique([worldId, participantAUserId, participantBUserId])
+  @@index([participantAUserId, worldId, updatedAt])
+  @@index([participantBUserId, worldId, updatedAt])
+  @@map("chat_conversations")
+}
+
+model ChatConversationReadCursor {
+  id                  String   @id @default(cuid())
+  userId              String
+  worldId             String
+  conversationId      String
+  lastReadAt          DateTime @default(now())
+  lastReadMessageId   String?
+  updatedAt           DateTime @updatedAt
+
+  user         User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  world        World           @relation(fields: [worldId], references: [id], onDelete: Cascade)
+  conversation ChatConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, conversationId])
+  @@index([userId, worldId, lastReadAt])
+  @@map("chat_conversation_read_cursors")
+}
+
+model ChatReaction {
+  id        String   @id @default(cuid())
+  messageId String
+  userId    String
+  reaction  String
+  createdAt DateTime @default(now())
+
+  message ChatMessage @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  user    User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([messageId, userId])
+  @@index([messageId, reaction])
+  @@map("chat_reactions")
+}
+
+model ChatPinnedMessage {
+  id              String   @id @default(cuid())
+  messageId       String   @unique
+  allianceId      String
+  createdByUserId String
+  createdAt       DateTime @default(now())
+
+  message   ChatMessage @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  alliance  Alliance    @relation(fields: [allianceId], references: [id], onDelete: Cascade)
+  createdBy User        @relation(fields: [createdByUserId], references: [id], onDelete: Cascade)
+
+  @@index([allianceId, createdAt])
+  @@map("chat_pinned_messages")
+}
+
+model ChatReport {
+  id             String    @id @default(cuid())
+  messageId      String
+  reporterUserId String
+  targetUserId   String?
+  worldId        String
+  reason         String
+  details        String?
+  status         String    @default("PENDING")
+  createdAt      DateTime  @default(now())
+  reviewedAt     DateTime?
+  reviewedBy     String?
+  resolution     String?
+
+    message  ChatMessage @relation(fields: [messageId], references: [id], onDelete: Cascade)
+    reporter User        @relation("ChatReportReporter", fields: [reporterUserId], references: [id], onDelete: Cascade)
+    target   User?       @relation("ChatReportTarget", fields: [targetUserId], references: [id], onDelete: SetNull)
+
+    @@unique([messageId, reporterUserId])
+    @@index([status, createdAt])
+  @@index([reporterUserId, createdAt])
+  @@map("chat_reports")
+}
+
+model ChatSharedReportGrant {
+  id             String    @id @default(cuid())
+  reportId       String
+  ownerUserId    String
+  recipientUserId String
+  worldId        String
+  createdAt      DateTime  @default(now())
+  revokedAt      DateTime?
+
+  owner     User  @relation("ChatReportGrantOwner", fields: [ownerUserId], references: [id], onDelete: Cascade)
+  recipient User  @relation("ChatReportGrantRecipient", fields: [recipientUserId], references: [id], onDelete: Cascade)
+  world     World @relation(fields: [worldId], references: [id], onDelete: Cascade)
+
+  @@unique([reportId, ownerUserId, recipientUserId])
+  @@index([recipientUserId, worldId, createdAt])
+  @@map("chat_shared_report_grants")
+}
+
+model ChatReadCursor {
+  id         String      @id @default(cuid())
+  userId     String
+  worldId    String
+  channel    ChatChannel
+  lastReadAt DateTime    @default(now())
+  lastReadMessageId String?
+  updatedAt  DateTime    @updatedAt
+
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  world World @relation(fields: [worldId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, worldId, channel])
+  @@index([worldId, channel, lastReadAt])
+  @@map("chat_read_cursors")
 }
 
 model MailMessage {
@@ -505,11 +860,208 @@ model World {
   createdAt   DateTime    @default(now())
   updatedAt   DateTime    @updatedAt
 
-  cities City[]
-  seasons WorldSeasonState[]
-  bots    BotPlayer[]
+  cities          City[]
+  barbarianCamps  BarbarianCamp[]
+  seasons         WorldSeasonState[]
+  bots            BotPlayer[]
+  playerProfiles  PlayerWorldProfile[]
+  playerEvents    PlayerWorldEvent[]
+  chatReadCursors ChatReadCursor[]
+  chatConversations ChatConversation[]
+  chatConversationReadCursors ChatConversationReadCursor[]
+  chatSharedReportGrants ChatSharedReportGrant[]
+  alliances       Alliance[]
+  allianceMembers AllianceMember[]
+  worldMapDesign   WorldMapDesign?
+  worldMapDesignBackups WorldMapDesignBackup[]
+  worldMapMovements WorldMapMovementProjection[]
+  worldMapFavorites WorldMapFavorite[]
+  worldRoadTrafficEvents WorldRoadTrafficEvent[]
+  worldRoadTrafficSegments WorldRoadTrafficSegment[]
+  visualTerrain     WorldVisualTerrain?
+  visualTerrainBackups WorldVisualTerrainBackup[]
 
   @@map("worlds")
+}
+
+/// Active visual/terrain overrides authored for a strategic world. The client
+/// renderer continues to consume EWM3; this document stores sparse changes and
+/// presentation data separately from player and city state.
+model WorldMapDesign {
+  worldId       String   @id
+  schemaVersion Int      @default(1)
+  activeHash    String
+  data          Json
+  updatedAt     DateTime @updatedAt
+
+  world World @relation(fields: [worldId], references: [id], onDelete: Cascade)
+
+  @@map("world_map_designs")
+}
+
+/// Hidden recovery snapshots written before each direct world-map apply.
+model WorldMapDesignBackup {
+  id             String   @id @default(cuid())
+  worldId        String
+  activeHash     String
+  previousConfig Json
+  previousData   Json
+  createdAt      DateTime @default(now())
+
+  world World @relation(fields: [worldId], references: [id], onDelete: Cascade)
+
+  @@index([worldId, createdAt])
+  @@map("world_map_design_backups")
+}
+
+/// Published visual elevation is stored as a compressed file on persistent
+/// server storage; Postgres owns the active revision and its checksum.
+model WorldVisualTerrain {
+  worldId             String   @id
+  revision            Int
+  version             String   @unique
+  baseTerrainVersion  String
+  contentHash         String
+  storageKey          String
+  cols                Int
+  rows                Int
+  width               Int
+  height              Int
+  seed                String
+  generatorVersion    String
+  parameters          Json
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  world World @relation(fields: [worldId], references: [id], onDelete: Cascade)
+
+  @@index([worldId, revision])
+  @@map("world_visual_terrain")
+}
+
+/// Hidden recovery metadata for the ten most recent published heightmaps.
+model WorldVisualTerrainBackup {
+  id                  String   @id @default(cuid())
+  worldId             String
+  revision            Int
+  version             String
+  baseTerrainVersion  String
+  contentHash         String
+  storageKey          String
+  cols                Int
+  rows                Int
+  width               Int
+  height              Int
+  seed                String
+  generatorVersion    String
+  parameters          Json
+  createdAt           DateTime @default(now())
+
+  world World @relation(fields: [worldId], references: [id], onDelete: Cascade)
+
+  @@unique([worldId, revision])
+  @@index([worldId, createdAt])
+  @@map("world_visual_terrain_backups")
+}
+
+/// Maintained by source-row triggers so viewport queries find active routes by
+/// their bounding box without loading every city's and camp's ID for a world.
+model WorldMapMovementProjection {
+  id        String   @id
+  worldId   String
+  sourceType String
+  sourceId  String
+  movementType String
+  status    String
+  fromX     Float
+  fromY     Float
+  toX       Float
+  toY       Float
+  minX      Float
+  minY      Float
+  maxX      Float
+  maxY      Float
+  path      Json
+  startedAt DateTime
+  arrivesAt DateTime
+  resolvedAt DateTime?
+  returnsAt DateTime?
+
+  world World @relation(fields: [worldId], references: [id], onDelete: Cascade)
+
+  @@unique([sourceType, sourceId])
+  @@index([worldId, minX, maxX])
+  @@index([worldId, minY, maxY])
+  @@index([worldId, status, arrivesAt])
+  @@map("world_map_movement_projections")
+}
+
+enum WorldRoadTrafficKind {
+  TRADE
+  MILITARY
+}
+
+/// Private, idempotent source ledger. The route is erased after its delayed
+/// contribution is folded into anonymous spatial aggregates.
+model WorldRoadTrafficEvent {
+  id          String              @id @default(cuid())
+  worldId     String
+  sourceKey   String
+  kind        WorldRoadTrafficKind
+  path        Json?
+  weight      Float               @default(1)
+  releaseAt   DateTime
+  processedAt DateTime?
+  createdAt   DateTime            @default(now())
+
+  world World @relation(fields: [worldId], references: [id], onDelete: Cascade)
+
+  @@unique([worldId, sourceKey])
+  @@index([releaseAt, processedAt])
+  @@index([worldId, releaseAt, processedAt])
+  @@map("world_road_traffic_events")
+}
+
+/// Sparse anonymous footprint intensity, keyed only by coarse world cells.
+model WorldRoadTrafficSegment {
+  worldId         String
+  cellX           Int
+  cellY           Int
+  kind            WorldRoadTrafficKind
+  intensity       Float               @default(0)
+  recoveryFactor  Float               @default(1)
+  halfLifeDays    Float               @default(30)
+  lastActivityAt  DateTime
+  updatedAt       DateTime            @updatedAt
+
+  world World @relation(fields: [worldId], references: [id], onDelete: Cascade)
+
+  @@id([worldId, cellX, cellY, kind])
+  @@index([worldId, cellX, cellY])
+  @@map("world_road_traffic_segments")
+}
+
+/// Per-account, per-world public map bookmarks. The target key is normalized
+/// by the API and deliberately stores no private city or player state.
+model WorldMapFavorite {
+  id        String   @id @default(cuid())
+  userId    String
+  worldId   String
+  kind      String
+  key       String
+  targetId  String?
+  x         Float
+  y         Float
+  label     String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  world World @relation(fields: [worldId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, worldId, key])
+  @@index([userId, worldId, createdAt])
+  @@map("world_map_favorites")
 }
 
 enum WorldStatus {
@@ -521,12 +1073,12 @@ enum WorldStatus {
 // ─── Season System ───
 
 model WorldSeasonState {
-  id            String   @id
-  worldId       String   @default("default")
+  id            String          @id
+  worldId       String          @default("default")
   currentSeason SeasonType
   nextSeason    SeasonType
   phase         SeasonPhaseType
-  intensity     Float    @default(0)
+  intensity     Float           @default(0)
   startedAt     DateTime
   peakAt        DateTime
   transitionAt  DateTime
@@ -542,31 +1094,39 @@ model WorldSeasonState {
 // ─── Barbarian System ───
 
 model BarbarianCamp {
-  id         String              @id
-  name       String
-  level      Int                  @default(1)
-  archetype  BarbarianArchetypeType
-  posX       Int
-  posY       Int
-  zoneId     String
-  status     BarbarianCampStatusType @default(ACTIVE)
-  spawnedAt  DateTime             @default(now())
-  expiresAt  DateTime?
+  id           String                  @id
+  name         String
+  level        Int                     @default(1)
+  archetype    BarbarianArchetypeType
+  posX         Int
+  posY         Int
+  sectorX      Int                     @default(0)
+  sectorY      Int                     @default(0)
+  zoneId       String
+  worldId      String
+  status       BarbarianCampStatusType @default(ACTIVE)
+  archivedAt   DateTime?
+  archiveReason String?
+  spawnedAt    DateTime                @default(now())
+  expiresAt    DateTime?
   lastActionAt DateTime?
   nextAttackAt DateTime?
   ownerEventId String?
 
-  army     BarbarianArmy?
-  attacks  BarbarianAttack[]
-  battles  BarbarianBattle[]
-  alerts   BarbarianAttackAlert[]
+  army            BarbarianArmy?
+  attacks         BarbarianAttack[]
+  battles         BarbarianBattle[]
+  alerts          BarbarianAttackAlert[]
   moves           BarbarianMove[]
-  duelsAsAttacker BarbarianDuel[] @relation("DuelAttacker")
-  duelsAsDefender BarbarianDuel[] @relation("DuelDefender")
-  tradesFrom      BarbarianCampTrade[] @relation("TradeFrom")
-  tradesTo        BarbarianCampTrade[] @relation("TradeTo")
+  duelsAsAttacker BarbarianDuel[]        @relation("DuelAttacker")
+  duelsAsDefender BarbarianDuel[]        @relation("DuelDefender")
+  tradesFrom      BarbarianCampTrade[]   @relation("TradeFrom")
+  tradesTo        BarbarianCampTrade[]   @relation("TradeTo")
+  world           World                  @relation(fields: [worldId], references: [id], onDelete: Cascade)
 
   @@index([status])
+  @@index([worldId, status])
+  @@index([worldId, status, sectorX, sectorY])
   @@index([status, lastActionAt])
   @@index([zoneId])
   @@index([posX, posY])
@@ -583,6 +1143,7 @@ model BarbarianMove {
   status    String   @default("MARCHING")
   startedAt DateTime
   arrivesAt DateTime
+  terrainSnapshot Json?
 
   camp BarbarianCamp @relation(fields: [campId], references: [id])
 
@@ -592,14 +1153,15 @@ model BarbarianMove {
 }
 
 model BarbarianDuel {
-  id             String   @id
+  id             String    @id
   attackerCampId String
   defenderCampId String
-  status         String   @default("MARCHING")
+  status         String    @default("MARCHING")
   startedAt      DateTime
   arrivesAt      DateTime
   resolvedAt     DateTime?
   result         Json?
+  terrainSnapshot Json?
 
   attackerCamp BarbarianCamp @relation("DuelAttacker", fields: [attackerCampId], references: [id])
   defenderCamp BarbarianCamp @relation("DuelDefender", fields: [defenderCampId], references: [id])
@@ -611,13 +1173,14 @@ model BarbarianDuel {
 }
 
 model BarbarianCampTrade {
-  id         String   @id
+  id         String    @id
   fromCampId String
   toCampId   String
-  status     String   @default("MARCHING")
+  status     String    @default("MARCHING")
   startedAt  DateTime
   arrivesAt  DateTime
   returnsAt  DateTime?
+  terrainSnapshot Json?
 
   fromCamp BarbarianCamp @relation("TradeFrom", fields: [fromCampId], references: [id])
   toCamp   BarbarianCamp @relation("TradeTo", fields: [toCampId], references: [id])
@@ -629,12 +1192,12 @@ model BarbarianCampTrade {
 }
 
 model BarbarianArmy {
-  id     String   @id
-  campId String   @unique
+  id     String @id
+  campId String @unique
   units  Json
-  power  Int      @default(0)
+  power  Int    @default(0)
 
-  camp   BarbarianCamp @relation(fields: [campId], references: [id], onDelete: Cascade)
+  camp BarbarianCamp @relation(fields: [campId], references: [id], onDelete: Cascade)
 
   @@index([campId])
   @@map("barbarian_armies")
@@ -645,15 +1208,16 @@ model BarbarianBattle {
   attackerCityId String
   targetCampId   String
   units          Json
-  status         BarbarianBattleStatusType  @default(MARCHING)
+  status         BarbarianBattleStatusType @default(MARCHING)
   startedAt      DateTime
   arrivesAt      DateTime
   resolvedAt     DateTime?
   returnsAt      DateTime?
   result         Json?
   loot           Json?
+  terrainSnapshot Json?
 
-  camp           BarbarianCamp             @relation(fields: [targetCampId], references: [id])
+  camp BarbarianCamp @relation(fields: [targetCampId], references: [id])
 
   @@index([attackerCityId])
   @@index([targetCampId])
@@ -662,19 +1226,20 @@ model BarbarianBattle {
 }
 
 model BarbarianAttack {
-  id           String                     @id
+  id           String                    @id
   campId       String
   targetCityId String
   units        Json
-  status       BarbarianAttackStatusType  @default(MARCHING)
+  status       BarbarianAttackStatusType @default(MARCHING)
   startedAt    DateTime
   arrivesAt    DateTime
   resolvedAt   DateTime?
   returnsAt    DateTime?
   result       Json?
   loot         Json?
+  terrainSnapshot Json?
 
-  camp         BarbarianCamp              @relation(fields: [campId], references: [id])
+  camp BarbarianCamp @relation(fields: [campId], references: [id])
 
   @@index([campId])
   @@index([targetCityId])
@@ -683,7 +1248,7 @@ model BarbarianAttack {
 }
 
 model BarbarianAttackAlert {
-  id             String   @id
+  id             String                 @id
   cityId         String
   campId         String
   campName       String
@@ -691,9 +1256,9 @@ model BarbarianAttackAlert {
   estimatedPower Int
   arrivesAt      DateTime
   warnedAt       DateTime
-  read           Boolean  @default(false)
+  read           Boolean                @default(false)
 
-  camp           BarbarianCamp @relation(fields: [campId], references: [id])
+  camp BarbarianCamp @relation(fields: [campId], references: [id])
 
   @@index([cityId, read, arrivesAt])
   @@index([campId])
@@ -727,6 +1292,7 @@ enum BarbarianCampStatusType {
   ACTIVE
   DEFEATED
   DESPAWNING
+  ARCHIVED
 }
 
 enum BarbarianBattleStatusType {
@@ -780,23 +1346,28 @@ enum BotActionStatus {
 }
 
 model TradeCaravan {
-  id               String   @id
-  senderCityId     String
-  recipientCityId  String
-  resources        Json
-  status           String   @default("MARCHING") // "MARCHING", "COMPLETED", "RETURNING"
-  startedAt        DateTime @default(now())
-  arrivesAt        DateTime
-  completedAt      DateTime?
+  id              String    @id
+  senderCityId    String
+  recipientCityId String
+  resources       Json
+  status          String    @default("MARCHING") // "MARCHING", "COMPLETED", "RETURNING"
+  startedAt       DateTime  @default(now())
+  arrivesAt       DateTime
+  deliveredAt     DateTime?
+  resolvedAt      DateTime?
+  returnsAt       DateTime?
+  completedAt     DateTime?
+  terrainSnapshot Json?
 
   @@index([senderCityId])
   @@index([recipientCityId])
   @@index([status, arrivesAt])
+  @@index([status, returnsAt])
   @@map("trade_caravans")
 }
 
 model GameReport {
-  id        String   @id
+  id        String    @id
   type      String
   userId    String
   cityId    String?
@@ -804,7 +1375,7 @@ model GameReport {
   summary   String
   payload   Json
   readAt    DateTime?
-  createdAt DateTime @default(now())
+  createdAt DateTime  @default(now())
 
   @@index([userId, readAt, createdAt])
   @@index([cityId, createdAt])
@@ -813,20 +1384,20 @@ model GameReport {
 }
 
 model PlayerQuest {
-  id        String   @id
-  userId    String
-  cityId    String
-  questId   String
-  type      String
-  titleKey  String
+  id         String    @id
+  userId     String
+  cityId     String
+  questId    String
+  type       String
+  titleKey   String
   summaryKey String
-  target    Int
-  progress  Int      @default(0)
-  reward    Json
-  status    String   @default("ACTIVE")
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-  claimedAt DateTime?
+  target     Int
+  progress   Int       @default(0)
+  reward     Json
+  status     String    @default("ACTIVE")
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+  claimedAt  DateTime?
 
   city City @relation(fields: [cityId], references: [id], onDelete: Cascade)
 
@@ -838,14 +1409,14 @@ model PlayerQuest {
 // ─── Notifications ───
 
 model Notification {
-  id        String   @id
+  id        String           @id
   userId    String
   type      NotificationType
   title     String
   body      String
   payload   Json?
-  read      Boolean  @default(false)
-  createdAt DateTime @default(now())
+  read      Boolean          @default(false)
+  createdAt DateTime         @default(now())
 
   @@index([userId, read, createdAt])
   @@map("notifications")
@@ -868,20 +1439,20 @@ enum NotificationType {
 // ─── Daily Quests ───
 
 model DailyQuest {
-  id        String   @id
+  id        String    @id
   userId    String
   cityId    String
   questId   String
   title     String
   summary   String
   target    Int
-  progress  Int      @default(0)
+  progress  Int       @default(0)
   reward    Json
-  status    String   @default("ACTIVE")
-  date      String   // YYYY-MM-DD — the day this quest belongs to
+  status    String    @default("ACTIVE")
+  date      String // YYYY-MM-DD — the day this quest belongs to
   claimedAt DateTime?
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
 
   @@unique([cityId, questId, date])
   @@index([userId, date, status])
@@ -891,15 +1462,15 @@ model DailyQuest {
 // ─── Rally Attacks ───
 
 model RallyAttack {
-  id            String   @id
+  id              String      @id
   createdByCityId String
-  targetCityId  String
-  targetCampId  String?
-  launchAt      DateTime
-  status        RallyStatus @default(OPEN)
-  createdAt     DateTime @default(now())
+  targetCityId    String?
+  targetCampId    String?
+  launchAt        DateTime
+  status          RallyStatus @default(OPEN)
+  createdAt       DateTime    @default(now())
 
-  participants  RallyParticipant[]
+  participants RallyParticipant[]
 
   @@index([status, launchAt])
   @@index([createdByCityId])
@@ -907,12 +1478,12 @@ model RallyAttack {
 }
 
 model RallyParticipant {
-  id         String   @id
-  rallyId    String
-  userId     String
-  cityId     String
-  units      Json
-  joinedAt   DateTime @default(now())
+  id       String   @id
+  rallyId  String
+  userId   String
+  cityId   String
+  units    Json
+  joinedAt DateTime @default(now())
 
   rally RallyAttack @relation(fields: [rallyId], references: [id], onDelete: Cascade)
 
@@ -930,12 +1501,12 @@ enum RallyStatus {
 // ─── City Conquest ───
 
 model CityConquestProgress {
-  id          String   @id
+  id             String   @id
   attackerCityId String
   defenderCityId String
-  wins        Int      @default(0)
-  winsRequired Int     @default(3)
-  updatedAt   DateTime @updatedAt
+  wins           Int      @default(0)
+  winsRequired   Int      @default(3)
+  updatedAt      DateTime @updatedAt
 
   @@unique([attackerCityId, defenderCityId])
   @@index([defenderCityId])
@@ -945,15 +1516,16 @@ model CityConquestProgress {
 // ─── Espionage ───
 
 model EspionageMission {
-  id             String   @id
-  spyCityId      String
-  targetCityId   String
-  status         EspionageStatus @default(TRAVELING)
-  result         Json?
-  expiresAt      DateTime?
-  startedAt      DateTime @default(now())
-  resolvedAt     DateTime?
-  arrivesAt      DateTime
+  id           String          @id
+  spyCityId    String
+  targetCityId String
+  status       EspionageStatus @default(TRAVELING)
+  result       Json?
+  expiresAt    DateTime?
+  startedAt    DateTime        @default(now())
+  resolvedAt   DateTime?
+  arrivesAt    DateTime
+  terrainSnapshot Json?
 
   @@index([spyCityId])
   @@index([targetCityId])
@@ -971,13 +1543,13 @@ enum EspionageStatus {
 // ─── Achievements ───
 
 model Achievement {
-  id          String   @id
-  key         String   @unique
-  titleKey    String
-  summaryKey  String
-  iconKey     String
-  points      Int      @default(10)
-  createdAt   DateTime @default(now())
+  id         String   @id
+  key        String   @unique
+  titleKey   String
+  summaryKey String
+  iconKey    String
+  points     Int      @default(10)
+  createdAt  DateTime @default(now())
 
   playerAchievements PlayerAchievement[]
 
@@ -985,11 +1557,11 @@ model Achievement {
 }
 
 model PlayerAchievement {
-  id            String   @id
-  userId        String
-  achievementId String
+  id             String   @id
+  userId         String
+  achievementId  String
   achievementKey String
-  unlockedAt    DateTime @default(now())
+  unlockedAt     DateTime @default(now())
 
   achievement Achievement @relation(fields: [achievementId], references: [id], onDelete: Cascade)
 
@@ -1017,18 +1589,18 @@ model ActivityFeed {
 // ─── Wonder ───
 
 model Wonder {
-  id              String   @id @default("world_wonder")
+  id               String    @id @default("world_wonder")
   holderAllianceId String?
-  holderCityId    String?
+  holderCityId     String?
   controlStartedAt DateTime?
-  daysControlled  Int      @default(0)
-  updatedAt       DateTime @updatedAt
+  daysControlled   Int       @default(0)
+  updatedAt        DateTime  @updatedAt
 
   @@map("wonder")
 }
 
 model MarketOffer {
-  id               String   @id
+  id               String    @id
   creatorUserId    String
   creatorCityId    String
   giveResource     String
@@ -1036,11 +1608,11 @@ model MarketOffer {
   wantResource     String
   wantAmount       Int
   feeRate          Float
-  status           String   @default("OPEN")
+  status           String    @default("OPEN")
   acceptedByUserId String?
   acceptedByCityId String?
   expiresAt        DateTime
-  createdAt        DateTime @default(now())
+  createdAt        DateTime  @default(now())
   acceptedAt       DateTime?
 
   @@index([status, expiresAt])
@@ -1049,15 +1621,15 @@ model MarketOffer {
 }
 
 model AllianceObjective {
-  id           String   @id
+  id           String    @id
   allianceId   String
   title        String
   summary      String
   target       Json
   progress     Json
   rewardEffect Json
-  status       String   @default("ACTIVE")
-  createdAt    DateTime @default(now())
+  status       String    @default("ACTIVE")
+  createdAt    DateTime  @default(now())
   expiresAt    DateTime
   completedAt  DateTime?
 

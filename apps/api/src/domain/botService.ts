@@ -201,7 +201,7 @@ async function loadBotSnapshot(bot: { cityId: string; userId: string; state: any
   const protectionCutoff = new Date(now.getTime() - config.newPlayerProtectionHours * 60 * 60 * 1000);
   const globalCooldownCutoff = new Date(now.getTime() - config.globalTargetCooldownMinutes * 60 * 1000);
 
-  const [cityRes, buildingsRes, unitsRes, cityTechsRes, buildQueuesRes, trainingQueuesRes, researchQueuesRes, battlesRes, membershipRes] = await Promise.all([
+  const [cityRes, buildingsRes, unitsRes, cityTechsRes, buildQueuesRes, trainingQueuesRes, researchQueuesRes, battlesRes] = await Promise.all([
     db.from(COLLECTIONS.CITIES).eq("id", bot.cityId).getFirst() as any,
     db.from(COLLECTIONS.BUILDINGS).eq("cityId", bot.cityId).get() as any,
     db.from(COLLECTIONS.UNITS).eq("cityId", bot.cityId).get() as any,
@@ -210,10 +210,11 @@ async function loadBotSnapshot(bot: { cityId: string; userId: string; state: any
     db.from(COLLECTIONS.TRAINING_QUEUES).eq("cityId", bot.cityId).eq("isComplete", false).get() as any,
     db.from(COLLECTIONS.RESEARCH_QUEUES).eq("cityId", bot.cityId).eq("isComplete", false).get() as any,
     db.from(COLLECTIONS.BATTLES).eq("attackerCityId", bot.cityId).get() as any,
-    db.from(COLLECTIONS.ALLIANCE_MEMBERS).eq("userId", bot.userId).getFirst() as any,
   ]);
 
   if (!cityRes.data) throw new Error(`Bot city not found: ${bot.cityId}`);
+  const membershipRes = await db.from(COLLECTIONS.ALLIANCE_MEMBERS)
+    .eq("userId", bot.userId).eq("worldId", cityRes.data.worldId).getFirst() as any;
   const activeOutgoingBattles = (battlesRes.data ?? []).filter((battle: any) => battle.status === "MARCHING" || battle.status === "RETURNING");
 
   // Safety filter: exclude new players and cities under global cooldown
@@ -411,7 +412,9 @@ async function executeDecision(bot: { id: string; userId: string; cityId: string
     return result;
   }
   if (decision.type === "CONTRIBUTE_ALLIANCE_OBJECTIVE") {
-    const membershipRes = await db.from(COLLECTIONS.ALLIANCE_MEMBERS).eq("userId", bot.userId).getFirst() as any;
+    const contributionCity = await db.from(COLLECTIONS.CITIES).eq("id", decision.payload.cityId).getFirst() as any;
+    const membershipRes = await db.from(COLLECTIONS.ALLIANCE_MEMBERS)
+      .eq("userId", bot.userId).eq("worldId", contributionCity.data?.worldId).getFirst() as any;
     const allianceId = membershipRes.data?.allianceId;
     if (!allianceId) throw new CityActionError("No alliance", 404, { blockedBy: "social" });
     const result = await contributeAllianceObjective({

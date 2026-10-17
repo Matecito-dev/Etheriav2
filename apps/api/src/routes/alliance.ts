@@ -2,21 +2,24 @@ import { Hono } from 'hono';
 import { zValidator } from '@hono/zod-validator';
 import { ContributeAllianceObjectiveRequestSchema, CreateAllianceRequestSchema, ProposePeaceRequestSchema, UpdateAllianceRequestSchema } from '@etheria/shared';
 import { requireMatecitoAuth } from '../infrastructure/authMiddleware.js';
-import { canEditAllianceForum, canManageAlliance, canUseAllianceCenter, createAllianceForUser, getAllianceMembershipForUser, joinAlliance } from '../domain/alliances.js';
+import { canEditAllianceForum, canManageAlliance, canUseAllianceCenter, createAllianceForUser, getAllianceMembershipForUser, joinAlliance, resolveUserWorldId } from '../domain/alliances.js';
 import { db, COLLECTIONS } from '../infrastructure/matecito.js';
 import { mergeRecordByLogicalId } from '../infrastructure/matecitoRecord.js';
 import { contributeAllianceObjective, ensureAllianceObjective } from '../domain/allianceObjectives.js';
 import { prisma } from '@etheria/database';
 import { advanceDailyQuest } from './dailyQuests.js';
 import { unlockAchievement } from './achievements.js';
+import { createAllianceChatActivity } from '../domain/chat.js';
 
 const allianceRouter = new Hono();
 const genId = () => crypto.randomUUID();
 
-async function getAllianceDashboard(userId: string) {
-  const gate = await canUseAllianceCenter(userId);
-  const membership = await getAllianceMembershipForUser(userId);
+async function getAllianceDashboard(userId: string, requestedWorldId?: string) {
+  const gate = await canUseAllianceCenter(userId, requestedWorldId);
+  const worldId = gate.city?.worldId ?? await resolveUserWorldId(userId, requestedWorldId);
+  const membership = await getAllianceMembershipForUser(userId, worldId);
   const alliances = (await prisma.alliance.findMany({
+    where: worldId ? { worldId } : { id: "__no_world__" },
     take: 100,
     orderBy: { createdAt: 'desc' },
   }) as any[]).filter((alliance) => !alliance.disbandedAt);
@@ -69,14 +72,15 @@ async function addAllianceEvent(allianceId: string, type: string, message: strin
 
 allianceRouter.get('/me', requireMatecitoAuth(), async (c) => {
   const userId = c.get('userId');
-  return c.json(await getAllianceDashboard(userId));
+  return c.json(await getAllianceDashboard(userId, c.req.query('worldId')));
 });
 
 allianceRouter.post('/', requireMatecitoAuth(), zValidator('json', CreateAllianceRequestSchema), async (c) => {
   const userId = c.get('userId');
   const data = c.req.valid('json');
-  const result = await createAllianceForUser({ userId, name: data.name, tag: data.tag });
+  const result = await createAllianceForUser({ userId, worldId: c.req.query('worldId'), name: data.name, tag: data.tag });
   if ('error' in result) return c.json({ error: result.error }, 400);
+  void createAllianceChatActivity({ allianceId: result.allianceId, type: 'MEMBER_JOINED', message: 'La alianza fue fundada por su líder.', sourceId: `founder:${result.membership?.id ?? result.allianceId}` }).catch(() => undefined);
   try {
     const { createActivityFeedEntry } = await import('./activityFeed.js');
     await createActivityFeedEntry('ALLIANCE_FORMED', data.name, (result as any).id ?? userId, { tag: data.tag });
@@ -86,35 +90,43 @@ allianceRouter.post('/', requireMatecitoAuth(), zValidator('json', CreateAllianc
 
 allianceRouter.post('/:id/join', requireMatecitoAuth(), async (c) => {
   const userId = c.get('userId');
-  const result = await joinAlliance({ userId, allianceId: c.req.param('id') });
+  const result = await joinAlliance({ userId, allianceId: c.req.param('id'), worldId: c.req.query('worldId') });
   if ('error' in result) return c.json({ error: result.error }, result.error === 'Alliance not found' ? 404 : 400);
+  if (result.membership?.allianceId) void createAllianceChatActivity({ allianceId: result.membership.allianceId, type: 'MEMBER_JOINED', message: 'Un nuevo miembro se unió a la alianza.', sourceId: `joined:${result.membership.id}` }).catch(() => undefined);
   unlockAchievement(userId, 'join_alliance').catch(() => {});
   return c.json(result);
 });
 
 allianceRouter.patch('/me', requireMatecitoAuth(), zValidator('json', UpdateAllianceRequestSchema), async (c) => {
   const userId = c.get('userId');
-  const membership = await getAllianceMembershipForUser(userId);
+  const membership = await getAllianceMembershipForUser(userId, c.req.query('worldId'));
   if (!membership?.allianceId) return c.json({ error: 'No alliance' }, 404);
   if (!canEditAllianceForum(membership.role)) return c.json({ error: 'Insufficient role' }, 403);
   const data = c.req.valid('json');
-  await mergeRecordByLogicalId(COLLECTIONS.ALLIANCES, membership.allianceId, { ...data, updatedAt: new Date().toISOString() });
+  const { heraldry, ...textFields } = data;
+  if (Object.keys(textFields).length > 0) {
+    await mergeRecordByLogicalId(COLLECTIONS.ALLIANCES, membership.allianceId, { ...textFields, updatedAt: new Date().toISOString() });
+  }
+  if (heraldry) {
+    await prisma.alliance.update({ where: { id: membership.allianceId }, data: { heraldry: heraldry as any } });
+  }
   return c.json({ success: true });
 });
 
 allianceRouter.post('/me/leave', requireMatecitoAuth(), async (c) => {
   const userId = c.get('userId');
-  const membership = await getAllianceMembershipForUser(userId);
+  const membership = await getAllianceMembershipForUser(userId, c.req.query('worldId'));
   if (!membership?.allianceId) return c.json({ error: 'No alliance' }, 404);
   if (membership.role === 'LEADER' && (await countAllianceMembers(membership.allianceId)) > 1) return c.json({ error: 'Transfer leadership before leaving' }, 400);
   await db.from(COLLECTIONS.ALLIANCE_MEMBERS).eq('id', membership.id).delete() as any;
   await addAllianceEvent(membership.allianceId, 'MEMBER_LEFT', 'Un miembro abandonó la alianza.');
+  void createAllianceChatActivity({ allianceId: membership.allianceId, type: 'MEMBER_LEFT', message: 'Un miembro abandonó la alianza.', sourceId: `left:${membership.id}` }).catch(() => undefined);
   return c.json({ success: true });
 });
 
 allianceRouter.post('/me/disband', requireMatecitoAuth(), async (c) => {
   const userId = c.get('userId');
-  const membership = await getAllianceMembershipForUser(userId);
+  const membership = await getAllianceMembershipForUser(userId, c.req.query('worldId'));
   if (!membership?.allianceId) return c.json({ error: 'No alliance' }, 404);
   if (membership.role !== 'LEADER') return c.json({ error: 'Insufficient role' }, 403);
   const members = await prisma.allianceMember.findMany({ where: { allianceId: membership.allianceId }, select: { id: true } });
@@ -125,7 +137,7 @@ allianceRouter.post('/me/disband', requireMatecitoAuth(), async (c) => {
 
 allianceRouter.post('/members/:memberId/kick', requireMatecitoAuth(), async (c) => {
   const userId = c.get('userId');
-  const membership = await getAllianceMembershipForUser(userId);
+  const membership = await getAllianceMembershipForUser(userId, c.req.query('worldId'));
   if (!membership?.allianceId) return c.json({ error: 'No alliance' }, 404);
   if (membership.role !== 'LEADER' && membership.role !== 'OFFICER') return c.json({ error: 'Insufficient role' }, 403);
   const target = await getMembershipById(c.req.param('memberId'));
@@ -134,12 +146,13 @@ allianceRouter.post('/members/:memberId/kick', requireMatecitoAuth(), async (c) 
   if (membership.role === 'OFFICER' && target.role !== 'MEMBER') return c.json({ error: 'Insufficient role' }, 403);
   await db.from(COLLECTIONS.ALLIANCE_MEMBERS).eq('id', target.id).delete() as any;
   await addAllianceEvent(membership.allianceId, 'MEMBER_KICKED', 'Un miembro fue expulsado de la alianza.');
+  void createAllianceChatActivity({ allianceId: membership.allianceId, type: 'MEMBER_LEFT', message: 'Un miembro fue expulsado de la alianza.', sourceId: `kicked:${target.id}` }).catch(() => undefined);
   return c.json({ success: true });
 });
 
 allianceRouter.patch('/members/:memberId/role', requireMatecitoAuth(), async (c) => {
   const userId = c.get('userId');
-  const membership = await getAllianceMembershipForUser(userId);
+  const membership = await getAllianceMembershipForUser(userId, c.req.query('worldId'));
   if (!membership?.allianceId) return c.json({ error: 'No alliance' }, 404);
   if (membership.role !== 'LEADER') return c.json({ error: 'Insufficient role' }, 403);
   const body = await c.req.json().catch(() => ({})) as { role?: string };
@@ -150,12 +163,13 @@ allianceRouter.patch('/members/:memberId/role', requireMatecitoAuth(), async (c)
   if (target.role === 'LEADER') return c.json({ error: 'Invalid target' }, 400);
   await mergeRecordByLogicalId(COLLECTIONS.ALLIANCE_MEMBERS, target.id, { role: nextRole, updatedAt: new Date().toISOString() });
   await addAllianceEvent(membership.allianceId, 'MEMBER_ROLE_CHANGED', 'Rol de miembro actualizado.');
+  if (nextRole === 'LEADER') void createAllianceChatActivity({ allianceId: membership.allianceId, type: 'LEADERSHIP_CHANGED', message: 'El liderazgo de la alianza cambió de manos.', sourceId: `leader:${target.id}:${Date.now()}` }).catch(() => undefined);
   return c.json({ success: true });
 });
 
 allianceRouter.post('/members/:memberId/transfer', requireMatecitoAuth(), async (c) => {
   const userId = c.get('userId');
-  const membership = await getAllianceMembershipForUser(userId);
+  const membership = await getAllianceMembershipForUser(userId, c.req.query('worldId'));
   if (!membership?.allianceId) return c.json({ error: 'No alliance' }, 404);
   if (membership.role !== 'LEADER') return c.json({ error: 'Insufficient role' }, 403);
   const target = await getMembershipById(c.req.param('memberId'));
@@ -164,16 +178,19 @@ allianceRouter.post('/members/:memberId/transfer', requireMatecitoAuth(), async 
   await mergeRecordByLogicalId(COLLECTIONS.ALLIANCE_MEMBERS, target.id, { role: 'LEADER', updatedAt: new Date().toISOString() });
   await mergeRecordByLogicalId(COLLECTIONS.ALLIANCES, membership.allianceId, { ownerUserId: target.userId, updatedAt: new Date().toISOString() });
   await addAllianceEvent(membership.allianceId, 'LEADERSHIP_TRANSFERRED', 'Liderazgo de alianza transferido.');
+  void createAllianceChatActivity({ allianceId: membership.allianceId, type: 'LEADERSHIP_CHANGED', message: 'El liderazgo de la alianza fue transferido.', sourceId: `leadership-transfer:${target.id}:${Date.now()}` }).catch(() => undefined);
   return c.json({ success: true });
 });
 
 allianceRouter.post('/diplomacy/peace', requireMatecitoAuth(), zValidator('json', ProposePeaceRequestSchema), async (c) => {
   const userId = c.get('userId');
-  const membership = await getAllianceMembershipForUser(userId);
+  const membership = await getAllianceMembershipForUser(userId, c.req.query('worldId'));
   if (!membership?.allianceId) return c.json({ error: 'No alliance' }, 404);
   if (!canManageAlliance(membership.role)) return c.json({ error: 'Insufficient role' }, 403);
   const data = c.req.valid('json');
   if (data.targetAllianceId === membership.allianceId) return c.json({ error: 'Invalid target' }, 400);
+  const targetAlliance = await prisma.alliance.findUnique({ where: { id: data.targetAllianceId }, select: { worldId: true } });
+  if (!targetAlliance || targetAlliance.worldId !== membership.worldId) return c.json({ error: 'Alliance not found in this world' }, 404);
   const [allianceAId, allianceBId] = orderedPair(membership.allianceId, data.targetAllianceId);
   const existing = await db.from(COLLECTIONS.ALLIANCE_DIPLOMACY).eq('allianceAId', allianceAId).eq('allianceBId', allianceBId).getFirst() as any;
   const now = new Date();
@@ -198,7 +215,7 @@ allianceRouter.post('/diplomacy/peace', requireMatecitoAuth(), zValidator('json'
 
 allianceRouter.post('/diplomacy/:id/break', requireMatecitoAuth(), async (c) => {
   const userId = c.get('userId');
-  const membership = await getAllianceMembershipForUser(userId);
+  const membership = await getAllianceMembershipForUser(userId, c.req.query('worldId'));
   if (!membership?.allianceId) return c.json({ error: 'No alliance' }, 404);
   if (!canManageAlliance(membership.role)) return c.json({ error: 'Insufficient role' }, 403);
   const treaty = await db.from(COLLECTIONS.ALLIANCE_DIPLOMACY).eq('id', c.req.param('id')).getFirst() as any;
@@ -215,9 +232,13 @@ allianceRouter.post('/diplomacy/:id/break', requireMatecitoAuth(), async (c) => 
 
 allianceRouter.post('/objectives/:id/contribute', requireMatecitoAuth(), zValidator('json', ContributeAllianceObjectiveRequestSchema), async (c) => {
   const userId = c.get('userId');
-  const membership = await getAllianceMembershipForUser(userId);
+  const membership = await getAllianceMembershipForUser(userId, c.req.query('worldId'));
   if (!membership?.allianceId) return c.json({ error: 'No alliance' }, 404);
   const body = c.req.valid('json');
+  const contributionCity = await prisma.city.findUnique({ where: { id: body.cityId }, select: { userId: true, worldId: true } });
+  if (!contributionCity || contributionCity.userId !== userId || contributionCity.worldId !== membership.worldId) {
+    return c.json({ error: 'Contribution city must belong to you in this alliance world' }, 400);
+  }
   const result = await contributeAllianceObjective({
     userId,
     allianceId: membership.allianceId,

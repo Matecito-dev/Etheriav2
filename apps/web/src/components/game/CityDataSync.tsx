@@ -22,6 +22,7 @@ function mapCityToStore(cityData: any) {
   return {
     cityId: cityData.id,
     name: cityData.name,
+    race: cityData.race ?? null,
     resources: cityData.resources ?? { gold: 0, wood: 0, stone: 0, food: 0, gems: 0 },
     production: {
       goldPerHour: cityData.production?.goldPerHour ?? cityData.goldPerHour ?? 0,
@@ -42,6 +43,8 @@ function mapCityToStore(cityData: any) {
     lastResourceUpdate: cityData.lastResourceUpdate ?? null,
     posX: cityData.posX ?? 0,
     posY: cityData.posY ?? 0,
+    worldTerrainKind: cityData.worldTerrainKind ?? null,
+    terrainProductionModifier: cityData.terrainProductionModifier ?? null,
   };
 }
 

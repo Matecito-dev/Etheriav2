@@ -2,13 +2,14 @@
 
 import { useState, useEffect } from "react";
 import { useI18n } from "@/i18n";
+import { GameIcon } from "@/components/ui/GameIcon";
 
 const STEPS = [
-  { key: "welcome", emoji: "🏰" },
-  { key: "farm", emoji: "🌾" },
-  { key: "barracks", emoji: "⚔️" },
-  { key: "map", emoji: "🗺️" },
-];
+  { key: "welcome", icon: "castle" },
+  { key: "farm", icon: "food" },
+  { key: "barracks", icon: "combat" },
+  { key: "map", icon: "village" },
+] as const;
 
 interface Props {
   initialStep: number;
@@ -49,7 +50,9 @@ export function TutorialOverlay({ initialStep, onComplete }: Props) {
   return (
     <div className="pointer-events-none fixed inset-x-0 bottom-24 z-[70] flex justify-center px-4 sm:bottom-6">
       <div className="pointer-events-auto flex w-full max-w-md items-center gap-4 rounded-2xl border border-etheria-gold/30 bg-[#0b1111]/95 p-4 shadow-[0_8px_32px_rgba(0,0,0,0.7)] backdrop-blur-xl">
-        <span className="shrink-0 text-4xl">{current?.emoji}</span>
+        <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl border border-etheria-gold/20 bg-etheria-gold/10 text-etheria-gold">
+          <GameIcon name={current?.icon ?? "castle"} size={29} />
+        </span>
         <div className="flex-1 min-w-0">
           <p className="text-xs font-semibold text-etheria-gold/70 uppercase tracking-wide">
             {t("play.tutorial.step")} {step + 1}/{STEPS.length}

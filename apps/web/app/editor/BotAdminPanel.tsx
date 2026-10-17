@@ -32,9 +32,7 @@ function relativeTime(iso: string | null | undefined) {
   return `${Math.round(diff / 86400)}d ago`;
 }
 
-export function BotAdminPanel({ apiTarget }: { apiTarget: "local" | "prod" }) {
-  void apiTarget;
-
+export function BotAdminPanel() {
   const { data: worlds } = useWorlds();
   const [selectedWorld, setSelectedWorld] = useState("default");
   const [bots, setBots] = useState<BotRecord[]>([]);

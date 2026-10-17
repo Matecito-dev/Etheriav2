@@ -16,6 +16,11 @@ node_modules/
 *.p12
 *.pfx
 docs/
+!docs/
+docs/*
+!docs/ASSET_SOURCES.md
+!docs/VILLAGE_DESIGN.md
+!docs/OPTIMIZACION_RENDIMIENTO.md
 # Build outputs and generated files
 .next/
 out/
@@ -30,6 +35,7 @@ next-env.d.ts
 **/.turbo/
 .vercel/
 .cache/
+apps/api/.tile-cache/
 
 # Test and coverage output
 coverage/
@@ -58,8 +64,21 @@ Thumbs.db
 .vscode/
 .env.local
 apps/web/public/version.json
+/apps/web/public/godot/
 
 # Internal/ops files — never publish (repo is public)
 CONTEXT.md
 scratch/
 **/scratch/
+
+# Local third-party source archives and full asset packs (selected runtime assets
+# are copied into apps/web/public/assets and tracked separately).
+/asset-library/downloads/
+/asset-library/source-packs/
+/asset-library/tools-checkouts/
+/apps/web/src/data/village-layout.json.versions/
+/apps/web/src/data/village-layout.backup.json
+!/asset-library/README.md
+# OVH Etheria API deployment secrets and generated APK files
+deployment/ovh/.env
+deployment/ovh/downloads/*.apk

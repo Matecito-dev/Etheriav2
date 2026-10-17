@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Modal } from "@/components/ui/Modal";
 import { getPublicRelease } from "@/lib/changelogPublic";
 import { useI18n } from "@/i18n";
+import { GameIcon } from "@/components/ui/GameIcon";
 
 const CURRENT_VERSION = process.env.NEXT_PUBLIC_APP_VERSION ?? "0.0.0";
 const CURRENT_BUILD_ID = process.env.NEXT_PUBLIC_BUILD_ID || null;
@@ -106,20 +107,15 @@ export function UpdateNotifier() {
     <>
       {updateAvailable && (
         <div className="fixed left-1/2 top-3 z-[90] w-[min(94vw,26rem)] -translate-x-1/2 animate-toast-in">
-          <div className="overflow-hidden rounded-2xl border border-amber-200 bg-amber-50/95 shadow-lg shadow-stone-900/10 backdrop-blur-xl">
+          <div className="etheria-toast overflow-hidden border border-amber-200/25 shadow-xl backdrop-blur-xl">
             <div className="h-0.5 bg-amber-500" />
             <div className="flex items-center gap-3 p-3.5">
               <div className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-amber-500/10">
-                <img
-                  src="/assets/ui/notifications/quest.png"
-                  alt=""
-                  className="h-8 w-8 object-contain"
-                  draggable={false}
-                />
+                <GameIcon name="achievement" size={27} className="text-amber-700" />
               </div>
               <div className="min-w-0 flex-1">
-                <p className="text-[14px] font-bold text-amber-800">{t("update.available")}</p>
-                <p className="text-[12.5px] leading-snug text-amber-700">
+                <p className="text-[14px] font-bold text-amber-100">{t("update.available")}</p>
+                <p className="text-[12.5px] leading-snug text-amber-100/70">
                   {t("update.description").replace("{version}", remote?.version ?? "")}
                 </p>
               </div>
@@ -138,7 +134,7 @@ export function UpdateNotifier() {
                 </button>
                 <button
                   onClick={() => setDismissedKey(`${remote?.version}|${remote?.buildId}`)}
-                  className="rounded-full px-4 py-1 text-[11.5px] font-semibold text-amber-700/80 transition-colors hover:text-amber-800"
+                  className="rounded-full px-4 py-1 text-[11.5px] font-semibold text-amber-100/65 transition-colors hover:text-amber-100"
                 >
                   {t("update.later")}
                 </button>
@@ -154,19 +150,18 @@ export function UpdateNotifier() {
           onClose={() => setWhatsNewOpen(false)}
           title={t("update.whatsNewTitle")}
           subtitle={`${t(release.nameKey)} · v${release.version}`}
-          headerGradient="from-amber-500 to-orange-500"
           size="md"
         >
           <div className="space-y-4 p-1">
             {release.sections.map((section) => (
               <div key={section.heading}>
-                <h4 className="mb-2 text-[12px] font-bold uppercase tracking-[0.08em] text-amber-600">
+                <h4 className="mb-2 text-[12px] font-bold uppercase tracking-[0.08em] text-amber-200/80">
                   {t(`changelog.headings.${section.heading}`)}
                 </h4>
                 <ul className="space-y-1.5">
                   {section.itemKeys.map((itemKey) => (
-                    <li key={itemKey} className="flex gap-2 text-[13px] text-stone-600">
-                      <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-amber-500" />
+                    <li key={itemKey} className="flex gap-2 text-[13px] text-white/65">
+                      <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-amber-300" />
                       <span>{t(itemKey)}</span>
                     </li>
                   ))}
@@ -175,7 +170,7 @@ export function UpdateNotifier() {
             ))}
             <button
               onClick={() => setWhatsNewOpen(false)}
-              className="mt-2 w-full rounded-full bg-amber-500 py-2.5 text-[14px] font-bold text-white shadow-sm transition-colors hover:bg-amber-600"
+              className="mt-2 w-full rounded-xl border border-amber-200/20 bg-amber-400/90 py-2.5 text-[14px] font-bold text-[#17130a] shadow-sm transition-colors hover:bg-amber-300"
             >
               {t("update.whatsNewClose")}
             </button>

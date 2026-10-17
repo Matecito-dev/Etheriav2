@@ -3,6 +3,7 @@ import { mergeRecordByLogicalId } from "../infrastructure/matecitoRecord.js";
 import { db, COLLECTIONS } from "../infrastructure/matecito.js";
 import { createGameReport } from "../domain/reports.js";
 import { prisma } from "@etheria/database";
+import { withWorkerLease } from "../infrastructure/workerLease.js";
 
 let seasonWorkerRunning = false;
 
@@ -14,11 +15,15 @@ export function startSeasonWorker(): void {
 
   setInterval(async () => {
     try {
-      await processSeasonTicks();
+      await runSeasonWorkerTickLeased();
     } catch (err) {
       console.error("Season worker error:", err);
     }
   }, 30000);
+}
+
+export function runSeasonWorkerTickLeased() {
+  return withWorkerLease("game-season", processSeasonTicks, 120_000);
 }
 
 export async function processSeasonTicks(): Promise<void> {

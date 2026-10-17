@@ -1,6 +1,8 @@
 import { Hono } from 'hono';
 import { requireMatecitoAuth } from '../infrastructure/authMiddleware.js';
 import { db, COLLECTIONS } from '../infrastructure/matecito.js';
+import { prisma } from '@etheria/database';
+import { enqueueRealtimeEventTx } from '../infrastructure/realtimeOutbox.js';
 
 const genId = () => crypto.randomUUID();
 
@@ -44,14 +46,15 @@ export async function createNotification(
   body: string,
   payload?: Record<string, unknown>
 ) {
-  await db.from(COLLECTIONS.NOTIFICATIONS).insert({
-    id: genId(),
-    userId,
-    type,
-    title,
-    body,
-    payload: payload ?? null,
-    read: false,
-    createdAt: new Date().toISOString(),
-  });
+	const id = genId();
+	const createdAt = new Date();
+	await prisma.$transaction(async (tx) => {
+		await tx.notification.create({ data: { id, userId, type: type as any, title, body, payload: (payload ?? undefined) as any, read: false, createdAt } });
+		await enqueueRealtimeEventTx(tx, {
+			sourceKey: `notification-created:${id}`,
+			type: 'NOTIFICATION_CREATED',
+			targetUserIds: [userId],
+			payload: { notificationId: id, type, title, body, payload: payload ?? null, createdAt: createdAt.toISOString() },
+		});
+	});
 }

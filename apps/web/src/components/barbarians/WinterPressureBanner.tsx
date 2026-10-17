@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useWinterPressure } from "@/hooks/useCity";
 import { useGameStore } from "@/stores/gameStore";
+import { GameIcon } from "@/components/ui/GameIcon";
 
 const ZONE_NAMES_ES: Record<string, string> = {
   NORTH: "Norte Helado",
@@ -49,7 +50,7 @@ export function WinterPressureBanner() {
           onClick={() => setCollapsed(false)}
           className={`pointer-events-auto rounded-2xl border ${borderColor} ${bgColor} px-3 py-1.5 text-xs ${titleColor} shadow-lg backdrop-blur-xl hover:opacity-80`}
         >
-          {isCritical ? "⚠️ Hambruna activa" : "❄️ Presión invernal"}
+          <span className="inline-flex items-center gap-1.5">{isCritical ? <GameIcon name="hazard" size={14} className="text-red-600" /> : <GameIcon name="snowflake" size={14} className="text-blue-600" />}{isCritical ? "Hambruna activa" : "Presión invernal"}</span>
         </button>
       </div>
     );
@@ -58,8 +59,8 @@ export function WinterPressureBanner() {
   return (
     <div className="fixed top-[calc(var(--topbar-height)+8px)] md:top-16 left-1/2 -translate-x-1/2 z-50 pointer-events-none">
       <div className={`pointer-events-auto flex items-center gap-3 rounded-2xl border ${borderColor} ${bgColor} px-4 py-2.5 shadow-lg shadow-stone-900/8 backdrop-blur-xl`}>
-        <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${iconBg} text-white text-lg`}>
-          {isCritical ? "⚠️" : "❄️"}
+        <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${iconBg} text-white`}>
+          <GameIcon name={isCritical ? "hazard" : "snowflake"} size={20} />
         </span>
         <div className="min-w-0 flex-1">
           <div className={`text-[13px] font-bold ${titleColor}`}>

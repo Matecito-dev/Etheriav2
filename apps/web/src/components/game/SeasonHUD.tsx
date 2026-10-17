@@ -3,6 +3,7 @@
 import { useWorldSeason } from "@/hooks/useCity";
 import { useI18n } from "@/i18n";
 import { useGameStore } from "@/stores/gameStore";
+import { GameIcon } from "@/components/ui/GameIcon";
 
 const SEASON_ASSETS: Record<string, { icon: string; bg: string; accent: string }> = {
   SPRING: {
@@ -84,20 +85,26 @@ export function SeasonHUD({ compact = false }: { compact?: boolean }) {
 
   if (compact) {
     return (
-      <div className="pointer-events-auto flex shrink-0 items-center gap-1 rounded-lg border border-white/10 bg-white/10 px-1.5 py-1 backdrop-blur-md">
+      <div
+        className="pointer-events-auto flex shrink-0 items-center gap-1 rounded-lg border border-white/15 bg-white/10 px-1.5 py-1 backdrop-blur-md"
+        style={asset ? { backgroundImage: `linear-gradient(rgba(7,12,11,.62), rgba(7,12,11,.76)), url(${asset.bg})`, backgroundPosition: "center", backgroundSize: "cover" } : undefined}
+      >
         {asset ? (
           <img src={asset.icon} alt={t(SEASON_KEYS[currentSeason] ?? "")} className="h-5 w-5 object-contain" />
         ) : (
           <span className="text-[9px] text-white/50">{currentSeason.slice(0, 2)}</span>
         )}
         <span className="font-mono text-[9px] text-white/60">{formatTimeRemaining(endsAt)}</span>
-        {currentSeason === "WINTER" && <span className="text-[10px]">⚠️</span>}
+        {currentSeason === "WINTER" && <GameIcon name="snowflake" size={12} className="text-sky-200" />}
       </div>
     );
   }
 
   return (
-    <div className="pointer-events-auto flex items-center gap-1.5 rounded-xl border border-white/10 bg-white/10 px-2.5 py-1.5 backdrop-blur-md">
+    <div
+      className="pointer-events-auto flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/10 px-2.5 py-1.5 backdrop-blur-md"
+      style={asset ? { backgroundImage: `linear-gradient(rgba(7,12,11,.64), rgba(7,12,11,.76)), url(${asset.bg})`, backgroundPosition: "center", backgroundSize: "cover" } : undefined}
+    >
       <span className="grid h-7 w-7 shrink-0 place-items-center overflow-hidden rounded-md border border-white/10 bg-black/30">
         {asset ? (
           <img src={asset.icon} alt="" className="h-7 w-7 object-contain" />
@@ -123,7 +130,10 @@ export function SeasonHUD({ compact = false }: { compact?: boolean }) {
         )}
       </div>
       <div className="ml-1 flex flex-col items-end">
-        <div className="h-1.5 w-12 overflow-hidden rounded-full bg-white/15">
+        <div
+          className="h-1.5 w-12 overflow-hidden rounded-full bg-white/15 bg-center bg-cover"
+          style={{ backgroundImage: "url(/assets/ui/seasons/phase-bar-sprite.png)" }}
+        >
           <div
             className="h-full rounded-full transition-all"
             style={{ width: `${intensityPct}%`, backgroundColor: asset?.accent ?? "#f59e0b" }}

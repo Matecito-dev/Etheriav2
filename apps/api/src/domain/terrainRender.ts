@@ -1,12 +1,12 @@
 // Pure render functions extracted from world.ts — no I/O, no imports, runs in worker threads.
 
-export type TerrainKind = 'WATER' | 'COAST' | 'PLAINS' | 'FOREST' | 'MOUNTAIN' | 'HILLS' | 'DESERT' | 'SWAMP' | 'TUNDRA' | 'JUNGLE' | 'SAVANNA' | 'TAIGA' | 'SNOW';
+export type TerrainKind = 'WATER' | 'COAST' | 'PLAINS' | 'FOREST' | 'MOUNTAIN' | 'HILLS' | 'DESERT' | 'SWAMP' | 'TUNDRA' | 'JUNGLE' | 'SAVANNA' | 'TAIGA' | 'ROAD';
 
 // ─── TerrainKind ↔ numeric code mapping ──────────────────────────────────────
 
 export const CODE_KIND: TerrainKind[] = [
-  'WATER', 'COAST', 'PLAINS', 'FOREST', 'MOUNTAIN', 'HILLS',
-  'DESERT', 'SWAMP', 'TUNDRA', 'JUNGLE', 'SAVANNA', 'TAIGA', 'SNOW',
+  'PLAINS', 'FOREST', 'MOUNTAIN', 'WATER', 'ROAD', 'COAST', 'DESERT',
+  'SWAMP', 'TUNDRA', 'HILLS', 'JUNGLE', 'SAVANNA', 'TAIGA',
 ] as TerrainKind[];
 
 export const KIND_CODE: Record<string, number> = Object.fromEntries(
@@ -39,6 +39,16 @@ function vnoise(x: number, y: number, s: number): number {
 
 function biomeTexture(kind: string, cx: number, cy: number): number {
   switch (kind) {
+    case "WATER": {
+      const depthNoise = vnoise(cx * 1.7, cy * 1.7, 71);
+      const ripple = vnoise(cx * 5.2, cy * 5.2, 73);
+      return 0.88 + depthNoise * 0.16 + (ripple > 0.84 ? 0.05 : 0);
+    }
+    case "COAST": {
+      const dune = vnoise(cx * 1.2, cy * 1.2, 79);
+      const grain = vnoise(cx * 5.8, cy * 5.8, 83);
+      return 0.9 + dune * 0.15 + (grain > 0.86 ? 0.045 : 0);
+    }
     case "FOREST": {
       const canopy  = vnoise(cx * 1.4, cy * 1.4, 7);
       const lightNW = vnoise(cx * 3.0 - 0.28, cy * 3.0 - 0.28, 9);
@@ -181,22 +191,36 @@ export function terrainPixelRGB(
   rows: number,
   cellXf: number,
   cellYf: number,
+  style?: { riverFlow?: Uint8Array; lakeMask?: Uint8Array; hillshade?: boolean },
 ): [number, number, number] {
   const col = cellXf < 0 ? 0 : cellXf >= cols ? cols - 1 : Math.floor(cellXf);
   const row = cellYf < 0 ? 0 : cellYf >= rows ? rows - 1 : Math.floor(cellYf);
-  const kind = CODE_KIND[cellsCode[row * cols + col]] ?? 'PLAINS';
+  const cellIndex = row * cols + col;
+  const kind = CODE_KIND[cellsCode[cellIndex]] ?? 'PLAINS';
 
   const hVal = sampleHeight(heights, cols, rows, cellXf, cellYf);
   const hL = sampleHeight(heights, cols, rows, cellXf - 0.5, cellYf);
   const hR = sampleHeight(heights, cols, rows, cellXf + 0.5, cellYf);
   const hU = sampleHeight(heights, cols, rows, cellXf, cellYf - 0.5);
   const hD = sampleHeight(heights, cols, rows, cellXf, cellYf + 0.5);
-  let shade = Math.min(1.34, Math.max(0.68, 1 + ((hR - hL) - (hD - hU)) * 0.020));
+  let shade = style?.hillshade
+    ? (() => {
+        const sx = -(hR - hL) * 0.075;
+        const sy = -(hD - hU) * 0.075;
+        const length = Math.sqrt(sx * sx + sy * sy + 1);
+        const diffuse = Math.max(0, (sx * -0.52 + sy * -0.46 + 0.72) / length);
+        return 0.56 + diffuse * 0.72;
+      })()
+    : Math.min(1.34, Math.max(0.68, 1 + ((hR - hL) - (hD - hU)) * 0.020));
   const occ = (hL + hR + hU + hD) / 4 - hVal;
   if (occ > 0) shade *= 1 - Math.min(0.12, occ * 0.012);
 
   const mod = shade * biomeTexture(kind, cellXf, cellYf);
   let [r, g, b] = biomeColor(kind, hVal / 100, col, row);
+  if (style?.lakeMask?.[cellIndex] && kind === "WATER") {
+    const depth = Math.max(0, Math.min(1, (20 - hVal) / 12));
+    r = lerp(43, 29, depth); g = lerp(132, 104, depth); b = lerp(151, 128, depth);
+  }
   r *= mod; g *= mod; b *= mod;
 
   const gray = 0.299 * r + 0.587 * g + 0.114 * b;
@@ -210,6 +234,15 @@ export function terrainPixelRGB(
   const darkness = t * t * 0.38;
   r *= 1 - darkness; g *= 1 - darkness; b *= 1 - darkness;
 
+  const river = style?.riverFlow?.[cellIndex] ?? 0;
+  if (river > 0 && kind !== "WATER") {
+    const strength = river / 255;
+    const blend = 0.54 + strength * 0.24;
+    r = lerp(r, 35, blend);
+    g = lerp(g, 112 + strength * 18, blend);
+    b = lerp(b, 146 + strength * 29, blend);
+  }
+
   return [
     r < 0 ? 0 : r > 255 ? 255 : Math.round(r),
     g < 0 ? 0 : g > 255 ? 255 : Math.round(g),
@@ -222,6 +255,8 @@ export function terrainPixelRGB(
 export interface TerrainSource {
   cellsCode: Uint8Array;
   heights: Uint8Array;
+  riverFlow?: Uint8Array;
+  lakeMask?: Uint8Array;
   cols: number;
   rows: number;
   version: string;
@@ -239,12 +274,13 @@ export function renderTileRaw(src: TerrainSource, z: number, tx: number, ty: num
   const dim = TILE_PX * TILE_SS;
   const raw = Buffer.alloc(dim * dim * 3);
   const step = cellsPerTile / dim;
+  const style = { riverFlow: src.riverFlow, lakeMask: src.lakeMask, hillshade: true };
 
   for (let py = 0; py < dim; py++) {
     const cellYf = cell0Y + (py + 0.5) * step;
     for (let px = 0; px < dim; px++) {
       const cellXf = cell0X + (px + 0.5) * step;
-      const [r, g, b] = terrainPixelRGB(cellsCode, heights, cols, rows, cellXf, cellYf);
+      const [r, g, b] = terrainPixelRGB(cellsCode, heights, cols, rows, cellXf, cellYf, style);
       const idx = (py * dim + px) * 3;
       raw[idx] = r; raw[idx + 1] = g; raw[idx + 2] = b;
     }
@@ -254,15 +290,18 @@ export function renderTileRaw(src: TerrainSource, z: number, tx: number, ty: num
 
 export function renderOverviewRaw(src: TerrainSource, variant: string): { raw: Buffer; imgW: number; imgH: number } {
   const { cellsCode, heights, cols, rows } = src;
-  const SCALE = Math.max(1, Math.round(2600 / cols));
-  const imgW = cols * SCALE;
-  const imgH = rows * SCALE;
+  const targetSize = variant === 'mobile' ? 1100 : 1600;
+  const scale = targetSize / Math.max(cols, rows);
+  const imgW = Math.max(1, Math.round(cols * scale));
+  const imgH = Math.max(1, Math.round(rows * scale));
   const raw = Buffer.alloc(imgW * imgH * 3);
+  const style = { riverFlow: src.riverFlow, lakeMask: src.lakeMask, hillshade: true };
 
   for (let py = 0; py < imgH; py++) {
-    const cellYf = py / SCALE;
+    const cellYf = ((py + 0.5) / imgH) * rows;
     for (let px = 0; px < imgW; px++) {
-      const [r, g, b] = terrainPixelRGB(cellsCode, heights, cols, rows, px / SCALE, cellYf);
+      const cellXf = ((px + 0.5) / imgW) * cols;
+      const [r, g, b] = terrainPixelRGB(cellsCode, heights, cols, rows, cellXf, cellYf, style);
       const idx = (py * imgW + px) * 3;
       raw[idx] = r; raw[idx + 1] = g; raw[idx + 2] = b;
     }

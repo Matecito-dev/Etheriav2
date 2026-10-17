@@ -4,6 +4,8 @@ import { db, COLLECTIONS } from '../infrastructure/matecito.js';
 import { createNotification } from './notifications.js';
 import { createActivityFeedEntry } from './activityFeed.js';
 import { unlockAchievement } from './achievements.js';
+import { CITY_RECOVERY_SHIELD_HOURS } from '../domain/playerWorldProfiles.js';
+import { prisma } from '@etheria/database';
 
 const genId = () => crypto.randomUUID();
 
@@ -11,101 +13,73 @@ export const conquestRouter = new Hono();
 
 const WINS_REQUIRED = 3;
 
-// Called internally when a battle is won
-export async function recordConquestWin(attackerCityId: string, defenderCityId: string) {
-  const existingRes = await db.from(COLLECTIONS.CITY_CONQUEST_PROGRESS)
-    .eq('attackerCityId', attackerCityId)
-    .eq('defenderCityId', defenderCityId)
-    .getFirst() as any;
+export type ConquestRecovery = {
+  attackerCityId: string;
+  defenderCityId: string;
+  recoveryUntil: Date;
+};
 
-  const now = new Date().toISOString();
-
-  if (existingRes.data) {
-    const newWins = existingRes.data.wins + 1;
-    await db.from(COLLECTIONS.CITY_CONQUEST_PROGRESS)
-      .eq('id', existingRes.data.id)
-      .merge({ wins: newWins, updatedAt: now })
-      .execute();
-
-    if (newWins >= WINS_REQUIRED) {
-      // City conquered!
-      const [attackerRes, defenderRes] = await Promise.all([
-        db.from(COLLECTIONS.CITIES).eq('id', attackerCityId).getFirst() as any,
-        db.from(COLLECTIONS.CITIES).eq('id', defenderCityId).getFirst() as any,
-      ]);
-      const attacker = attackerRes.data;
-      const defender = defenderRes.data;
-
-      // Notify defender
-      if (defender) {
-        await createNotification(
-          defender.userId,
-          'CITY_CONQUERED',
-          '¡Tu ciudad fue conquistada!',
-          `${attacker?.name ?? 'Un enemigo'} conquistó tu ciudad ${defender.name}`,
-          { attackerCityId, defenderCityId }
-        );
-      }
-
-      // Activity feed
-      if (attacker && defender) {
-        await createActivityFeedEntry(
-          'CITY_CONQUERED',
-          attacker.name,
-          attackerCityId,
-          { defenderName: defender.name, defenderCityId }
-        );
-      }
-
-      // Reset progress after conquest
-      await db.from(COLLECTIONS.CITY_CONQUEST_PROGRESS)
-        .eq('id', existingRes.data.id)
-        .merge({ wins: 0, updatedAt: now })
-        .execute();
-
-      if (attacker) unlockAchievement(attacker.userId, 'city_conqueror').catch(() => {});
-      return { conquered: true };
-    }
-
-    // Warn defender about ongoing conquest
-    const defenderRes = await db.from(COLLECTIONS.CITIES).eq('id', defenderCityId).getFirst() as any;
-    const attackerRes = await db.from(COLLECTIONS.CITIES).eq('id', attackerCityId).getFirst() as any;
-    if (defenderRes.data) {
-      await createNotification(
-        defenderRes.data.userId,
-        'UNDER_ATTACK',
-        '¡Tu ciudad está siendo asediada!',
-        `${attackerRes.data?.name ?? 'Un enemigo'} lleva ${newWins}/${WINS_REQUIRED} victorias. ¡Defiéndete!`,
-        { attackerCityId, defenderCityId, wins: newWins, winsRequired: WINS_REQUIRED }
-      );
-    }
-  } else {
-    await db.from(COLLECTIONS.CITY_CONQUEST_PROGRESS).insert({
-      id: genId(),
-      attackerCityId,
-      defenderCityId,
-      wins: 1,
-      winsRequired: WINS_REQUIRED,
-      updatedAt: now,
-    });
+/** Update conquest progress in the battle-resolution transaction. */
+export async function recordConquestOutcomeTx(
+  tx: any,
+  attackerCityId: string,
+  defenderCityId: string,
+  attackerWon: boolean,
+  now: Date,
+): Promise<{ wins: number; recovery: ConquestRecovery | null }> {
+  const where = { attackerCityId_defenderCityId: { attackerCityId, defenderCityId } };
+  if (!attackerWon) {
+    const current = await tx.cityConquestProgress.findUnique({ where, select: { id: true, wins: true } });
+    if (current?.wins) await tx.cityConquestProgress.update({ where: { id: current.id }, data: { wins: 0, updatedAt: now } });
+    return { wins: 0, recovery: null };
   }
 
-  return { conquered: false };
+  // Increment is a database-side operation, serialized by the unique row.
+  const progress = await tx.cityConquestProgress.upsert({
+    where,
+    create: { id: crypto.randomUUID(), attackerCityId, defenderCityId, wins: 1, winsRequired: WINS_REQUIRED, updatedAt: now },
+    update: { wins: { increment: 1 }, updatedAt: now },
+    select: { id: true, wins: true },
+  });
+  if (progress.wins < WINS_REQUIRED) return { wins: progress.wins, recovery: null };
+
+  const recoveryUntil = new Date(now.getTime() + CITY_RECOVERY_SHIELD_HOURS * 60 * 60 * 1000);
+  await tx.cityConquestProgress.update({ where: { id: progress.id }, data: { wins: 0, updatedAt: now } });
+  await tx.city.update({ where: { id: defenderCityId }, data: { shieldExpiresAt: recoveryUntil } });
+  return { wins: 0, recovery: { attackerCityId, defenderCityId, recoveryUntil } };
+}
+
+export async function publishConquestRecovery(recovery: ConquestRecovery) {
+  const [attacker, defender] = await Promise.all([
+    db.from(COLLECTIONS.CITIES).eq('id', recovery.attackerCityId).getFirst() as any,
+    db.from(COLLECTIONS.CITIES).eq('id', recovery.defenderCityId).getFirst() as any,
+  ]);
+  if (!defender.data) return;
+  await createNotification(
+    defender.data.userId,
+    'UNDER_ATTACK',
+    'Escudo de recuperación activado',
+    `${defender.data.name} recibió 24 horas de protección tras resistir tres ataques de ${attacker.data?.name ?? 'un enemigo'}.`,
+    { attackerCityId: recovery.attackerCityId, defenderCityId: recovery.defenderCityId, recoveryUntil: recovery.recoveryUntil.toISOString() },
+  );
+  await createActivityFeedEntry('CITY_RECOVERY_SHIELD', attacker.data?.name ?? 'Ciudad', recovery.attackerCityId, {
+    defenderName: defender.data.name,
+    defenderCityId: recovery.defenderCityId,
+    recoveryUntil: recovery.recoveryUntil.toISOString(),
+  });
+  if (attacker.data?.userId) unlockAchievement(attacker.data.userId, 'city_conqueror').catch(() => {});
+}
+
+// Called internally when a battle is won
+export async function recordConquestWin(attackerCityId: string, defenderCityId: string) {
+  const result = await prisma.$transaction((tx: any) => recordConquestOutcomeTx(tx, attackerCityId, defenderCityId, true, new Date()));
+  if (result.recovery) await publishConquestRecovery(result.recovery);
+  return { conquered: false, recoveryUntil: result.recovery?.recoveryUntil.toISOString() ?? null, wins: result.wins };
 }
 
 // Called internally when defender wins
 export async function recordConquestDefeat(attackerCityId: string, defenderCityId: string) {
-  const existingRes = await db.from(COLLECTIONS.CITY_CONQUEST_PROGRESS)
-    .eq('attackerCityId', attackerCityId)
-    .eq('defenderCityId', defenderCityId)
-    .getFirst() as any;
-
-  if (existingRes.data && existingRes.data.wins > 0) {
-    await db.from(COLLECTIONS.CITY_CONQUEST_PROGRESS)
-      .eq('id', existingRes.data.id)
-      .merge({ wins: 0, updatedAt: new Date().toISOString() })
-      .execute();
-  }
+  await prisma.$transaction((tx: any) => recordConquestOutcomeTx(tx, attackerCityId, defenderCityId, false, new Date()));
 }
 
 conquestRouter.get('/status/:cityId', requireMatecitoAuth(), async (c) => {

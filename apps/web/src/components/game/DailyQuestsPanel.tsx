@@ -5,6 +5,7 @@ import { useGameStore } from "@/stores/gameStore";
 import { useToastStore } from "@/stores/toastStore";
 import { useI18n } from "@/i18n";
 import { Modal } from "@/components/ui/Modal";
+import { ChecklistIcon } from "@/components/hud/HudIcons";
 
 interface DailyQuest {
   id: string;
@@ -62,11 +63,10 @@ export function DailyQuestsPanel({ onClose }: { onClose: () => void }) {
       onClose={onClose}
       title={t("play.dailyQuests.title")}
       subtitle={data?.nextReset ? undefined : ""}
-      headerGradient="from-amber-500 to-orange-500"
-      headerIcon="📋"
+      headerIcon={<ChecklistIcon className="h-5 w-5" />}
     >
       {data?.nextReset && (
-        <div className="px-5 py-2 bg-amber-50 border-b border-amber-100 text-xs text-amber-700">
+        <div className="border-b border-amber-200/10 bg-amber-300/[0.06] px-5 py-2 text-xs text-amber-100/75">
           <CountdownClock nextReset={data.nextReset} resetSoonLabel={t("play.dailyQuests.resetSoon")} />
         </div>
       )}
@@ -86,31 +86,31 @@ export function DailyQuestsPanel({ onClose }: { onClose: () => void }) {
           return (
             <div
               key={q.id}
-              className={`rounded-2xl border p-3 ${q.status === "CLAIMED" ? "bg-stone-50 border-stone-100 opacity-60" : "bg-white border-stone-200"}`}
+              className={`rounded-2xl border p-3 ${q.status === "CLAIMED" ? "border-white/5 bg-black/15 opacity-55" : "border-white/10 bg-white/[0.035]"}`}
             >
               <div className="flex items-start justify-between gap-2">
                 <div className="flex-1 min-w-0">
-                  <p className="font-semibold text-sm text-stone-800">{title}</p>
-                  <p className="text-xs text-stone-500 mt-0.5">{summary}</p>
-                  <div className="mt-2 h-1.5 rounded-full bg-stone-100 overflow-hidden">
+                  <p className="text-sm font-semibold text-amber-50">{title}</p>
+                  <p className="mt-0.5 text-xs text-white/55">{summary}</p>
+                  <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-black/35">
                     <div
                       className="h-full rounded-full bg-amber-400 transition-all"
                       style={{ width: `${pct}%` }}
                     />
                   </div>
-                  <p className="text-[10px] text-stone-400 mt-1">{q.progress}/{q.target} • {rewardSummary}</p>
+                  <p className="mt-1 text-[10px] text-white/40">{q.progress}/{q.target} • {rewardSummary}</p>
                 </div>
                 {q.status === "CLAIMABLE" && (
                   <button
                     onClick={() => claim.mutate(q.id)}
                     disabled={claim.isPending}
-                    className="flex-shrink-0 px-3 py-1.5 bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold rounded-xl transition-colors disabled:opacity-50"
+                    className="min-h-9 flex-shrink-0 rounded-xl border border-amber-200/20 bg-amber-500/90 px-3 py-1.5 text-xs font-bold text-[#17130a] transition-colors hover:bg-amber-300 disabled:opacity-50"
                   >
                     {t("play.dailyQuests.claim")}
                   </button>
                 )}
                 {q.status === "CLAIMED" && (
-                  <span className="flex-shrink-0 px-3 py-1.5 bg-green-100 text-green-700 text-xs font-bold rounded-xl">✓</span>
+                  <span className="flex-shrink-0 rounded-xl border border-emerald-300/10 bg-emerald-500/10 px-3 py-1.5 text-xs font-bold text-emerald-200">✓</span>
                 )}
               </div>
             </div>

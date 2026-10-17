@@ -19,6 +19,13 @@ export interface RuntimeUnreadCounts {
   battleReports: number;
 }
 
+export interface AuthoritativeServerClock {
+  serverTime: string;
+  serverLocalTime: string;
+  serverTimeZone: string;
+  serverUtcOffsetMinutes: number;
+}
+
 export interface RuntimeBattleReport {
   id: string;
   battleId: string;
@@ -49,6 +56,7 @@ export interface RuntimeActiveBattle {
 export interface CityState {
   cityId: string | null;
   name: string;
+  race: string | null;
   resources: Resources;
   production: {
     goldPerHour: number;
@@ -74,6 +82,8 @@ export interface CityState {
   lastResourceUpdate: string | null;
   posX: number;
   posY: number;
+  worldTerrainKind: string | null;
+  terrainProductionModifier: Record<string, number> | null;
 }
 
 interface GameState extends CityState {
@@ -125,6 +135,8 @@ interface GameState extends CityState {
   setSeasonState: (seasonState: WorldSeasonState | null) => void;
   playInitialLoadedAt: string | null;
   setPlayInitialLoadedAt: (loadedAt: string | null) => void;
+  serverClock: AuthoritativeServerClock | null;
+  setServerClock: (serverClock: AuthoritativeServerClock | null) => void;
 
   // City data
   setCity: (city: Partial<CityState>) => void;
@@ -152,6 +164,7 @@ export const useGameStore = create<GameState>((set, get) => ({
   worldId: null,
   setWorldId: (worldId) => set({ worldId }),
   name: '',
+  race: null,
   resources: { gold: 0, wood: 0, stone: 0, food: 0, gems: 0 },
   production: { goldPerHour: 0, woodPerHour: 0, stonePerHour: 0, foodPerHour: 0 },
   storage: { maxGold: 1000, maxWood: 1000, maxStone: 500, maxFood: 500 },
@@ -177,6 +190,8 @@ export const useGameStore = create<GameState>((set, get) => ({
   lastResourceUpdate: null,
   posX: 0,
   posY: 0,
+  worldTerrainKind: null,
+  terrainProductionModifier: null,
 
   isLoading: true,
   error: null,
@@ -219,6 +234,8 @@ export const useGameStore = create<GameState>((set, get) => ({
   setSeasonState: (seasonState) => set({ seasonState }),
   playInitialLoadedAt: null,
   setPlayInitialLoadedAt: (playInitialLoadedAt) => set({ playInitialLoadedAt }),
+  serverClock: null,
+  setServerClock: (serverClock) => set({ serverClock }),
 
   setCity: (city) => set((state) => ({ ...state, ...city, isLoading: false })),
 

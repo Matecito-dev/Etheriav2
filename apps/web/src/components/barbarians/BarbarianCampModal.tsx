@@ -1,11 +1,14 @@
 "use client";
 
 import { useState } from "react";
-import { Panel } from "@/components/ui/Panel";
+import { ModalBase } from "@/components/ui/ModalBase";
 import { useGameStore } from "@/stores/gameStore";
 import { useBarbarianCampDetail, useAttackBarbarianCamp, useScoutTarget } from "@/hooks/useCity";
 import { useToastStore } from "@/stores/toastStore";
 import { hapticHeavy } from "@/lib/native";
+import { UnitAssetIcon } from "@/components/ui/UnitAssetIcon";
+import { ResourceIconSVG } from "@/components/village/ResourceIconSVG";
+import { GameIcon } from "@/components/ui/GameIcon";
 
 type UnitType = "WARRIOR" | "ARCHER" | "CAVALRY" | "SIEGE" | "SPY";
 
@@ -23,14 +26,6 @@ const UNIT_LABELS: Record<UnitType, string> = {
   CAVALRY: "Cavalry",
   SIEGE: "Siege",
   SPY: "Spies",
-};
-
-const UNIT_ICONS: Record<UnitType, string> = {
-  WARRIOR: "⚔️",
-  ARCHER: "🏹",
-  CAVALRY: "🐴",
-  SIEGE: "🔨",
-  SPY: "🕵️",
 };
 
 export function BarbarianCampModal() {
@@ -94,31 +89,47 @@ export function BarbarianCampModal() {
 
   const archetypeLabel = ARCHETYPE_LABELS[selectedCamp.archetype] ?? selectedCamp.archetype;
 
+  const closeModal = () => {
+    setShowCampModal(false);
+    setSelectedCamp(null);
+  };
+
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm">
-      <Panel variant="default" animation="fade" className="w-full max-w-md max-sm:max-w-[calc(100vw-16px)] p-0">
-        {/* Header */}
-        <div className="flex items-center justify-between border-b border-etheria-border/40 px-4 py-3">
-          <div>
-            <h2 className="text-lg font-semibold text-etheria-gold">{selectedCamp.name}</h2>
-            <p className="text-xs text-etheria-text-muted">{archetypeLabel} &middot; Level {selectedCamp.level}</p>
-          </div>
+    <ModalBase
+      isOpen
+      onClose={closeModal}
+      size="md"
+      title={selectedCamp.name}
+      subtitle={`${archetypeLabel} · Level ${selectedCamp.level}`}
+      zIndex="z-50"
+      headerIcon={(
+        <span className="relative grid h-10 w-10 place-items-center">
+          <GameIcon name="barbarian" size={27} className="text-amber-300" />
+        </span>
+      )}
+      footer={(
+        <div>
           <button
             type="button"
-            onClick={() => {
-              setShowCampModal(false);
-              setSelectedCamp(null);
-            }}
-            className="rounded-md p-1 text-etheria-text-muted hover:bg-etheria-border/20 hover:text-etheria-gold-soft"
+            onClick={handleScout}
+            disabled={!cityId || scoutTarget.isPending}
+            className="mb-2 w-full rounded-xl border border-etheria-gold/40 px-4 py-2.5 text-sm font-medium text-etheria-gold-soft hover:bg-etheria-gold/10 disabled:cursor-not-allowed disabled:opacity-40"
           >
-            <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
-              <path fillRule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clipRule="evenodd" />
-            </svg>
+            {scoutTarget.isPending ? "Espiando..." : "Espiar campamento"}
           </button>
+          <button
+            type="button"
+            onClick={handleAttack}
+            disabled={!canAttack}
+            className="w-full rounded-xl border border-rose-400/25 bg-rose-900/45 px-4 py-2.5 text-sm font-semibold text-rose-100 hover:bg-rose-900/65 disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            {attackCamp.isPending ? "Attacking..." : totalSelected > 0 ? `Attack with ${totalSelected} units` : "Select units to attack"}
+          </button>
+          {attackCamp.error && <p className="mt-2 text-center text-xs text-red-300">{(attackCamp.error as Error).message}</p>}
         </div>
-
-        {/* Body */}
-        <div className="px-4 py-4">
+      )}
+    >
+        <div className="space-y-4">
           {isLoading ? (
             <div className="flex items-center justify-center py-8 text-etheria-text-muted">
               <span className="text-sm">Loading camp details...</span>
@@ -126,7 +137,7 @@ export function BarbarianCampModal() {
           ) : data ? (
             <div className="space-y-4">
               {/* Power */}
-              <div className="flex items-center justify-between rounded-md bg-etheria-border/10 px-3 py-2">
+              <div className="flex items-center justify-between rounded-xl border border-white/5 bg-black/20 px-3 py-2">
                 <span className="text-sm text-etheria-text-muted">Estimated Power</span>
                 <span className="text-sm font-semibold text-etheria-gold">{data.army.power}</span>
               </div>
@@ -138,7 +149,7 @@ export function BarbarianCampModal() {
                   {Object.entries(data.army.units).map(([type, count]) => (
                     count > 0 && (
                       <div key={type} className="flex items-center justify-between text-sm">
-                        <span className="text-etheria-text-muted">{UNIT_LABELS[type as UnitType] ?? type}</span>
+                        <span className="flex items-center gap-2 text-etheria-text-muted"><UnitAssetIcon type={type as UnitType} size={24} />{UNIT_LABELS[type as UnitType] ?? type}</span>
                         <span className="font-medium text-red-300">{count}</span>
                       </div>
                     )
@@ -150,20 +161,20 @@ export function BarbarianCampModal() {
               <div>
                 <h3 className="mb-2 text-sm font-medium text-etheria-gold-soft">Estimated Rewards</h3>
                 <div className="grid grid-cols-2 gap-2">
-                  <div className="rounded-md bg-etheria-border/10 px-3 py-2">
-                    <span className="text-xs text-etheria-text-muted">Gold</span>
+                  <div className="rounded-xl border border-white/5 bg-black/20 px-3 py-2">
+                    <span className="flex items-center gap-1 text-xs text-etheria-text-muted"><ResourceIconSVG type="gold" size={15} /> Gold</span>
                     <p className="text-sm font-semibold text-yellow-400">{data.estimatedReward.gold.toLocaleString()}</p>
                   </div>
-                  <div className="rounded-md bg-etheria-border/10 px-3 py-2">
-                    <span className="text-xs text-etheria-text-muted">Wood</span>
+                  <div className="rounded-xl border border-white/5 bg-black/20 px-3 py-2">
+                    <span className="flex items-center gap-1 text-xs text-etheria-text-muted"><ResourceIconSVG type="wood" size={15} /> Wood</span>
                     <p className="text-sm font-semibold text-green-400">{data.estimatedReward.wood.toLocaleString()}</p>
                   </div>
-                  <div className="rounded-md bg-etheria-border/10 px-3 py-2">
-                    <span className="text-xs text-etheria-text-muted">Stone</span>
+                  <div className="rounded-xl border border-white/5 bg-black/20 px-3 py-2">
+                    <span className="flex items-center gap-1 text-xs text-etheria-text-muted"><ResourceIconSVG type="stone" size={15} /> Stone</span>
                     <p className="text-sm font-semibold text-stone-400">{data.estimatedReward.stone.toLocaleString()}</p>
                   </div>
-                  <div className="rounded-md bg-etheria-border/10 px-3 py-2">
-                    <span className="text-xs text-etheria-text-muted">Food</span>
+                  <div className="rounded-xl border border-white/5 bg-black/20 px-3 py-2">
+                    <span className="flex items-center gap-1 text-xs text-etheria-text-muted"><ResourceIconSVG type="food" size={15} /> Food</span>
                     <p className="text-sm font-semibold text-orange-400">{data.estimatedReward.food.toLocaleString()}</p>
                   </div>
                 </div>
@@ -178,9 +189,9 @@ export function BarbarianCampModal() {
                     if (available === 0) return null;
                     const selected = selectedUnits[type];
                     return (
-                      <div key={type} className="flex items-center justify-between rounded-md bg-etheria-border/10 px-3 py-2">
+                      <div key={type} className="flex items-center justify-between rounded-xl border border-white/5 bg-black/20 px-3 py-2">
                         <div className="flex items-center gap-2">
-                          <span className="text-sm">{UNIT_ICONS[type]}</span>
+                          <UnitAssetIcon type={type} size={28} />
                           <span className="text-sm text-etheria-text-muted">{UNIT_LABELS[type]}</span>
                           <span className="text-xs text-etheria-text-muted">({available})</span>
                         </div>
@@ -188,14 +199,14 @@ export function BarbarianCampModal() {
                           <button
                             type="button"
                             onClick={() => adjustUnit(type, -10)}
-                            className="rounded px-2 py-1 text-xs bg-etheria-border/20 text-etheria-text-muted hover:bg-etheria-border/30"
+                            className="rounded-lg border border-white/10 bg-white/5 px-2 py-1 text-xs text-etheria-text-muted hover:bg-white/10"
                           >
                             -10
                           </button>
                           <button
                             type="button"
                             onClick={() => adjustUnit(type, -1)}
-                            className="rounded px-2 py-1 text-xs bg-etheria-border/20 text-etheria-text-muted hover:bg-etheria-border/30"
+                            className="rounded-lg border border-white/10 bg-white/5 px-2 py-1 text-xs text-etheria-text-muted hover:bg-white/10"
                           >
                             -1
                           </button>
@@ -203,14 +214,14 @@ export function BarbarianCampModal() {
                           <button
                             type="button"
                             onClick={() => adjustUnit(type, 1)}
-                            className="rounded px-2 py-1 text-xs bg-etheria-border/20 text-etheria-text-muted hover:bg-etheria-border/30"
+                            className="rounded-lg border border-white/10 bg-white/5 px-2 py-1 text-xs text-etheria-text-muted hover:bg-white/10"
                           >
                             +1
                           </button>
                           <button
                             type="button"
                             onClick={() => adjustUnit(type, 10)}
-                            className="rounded px-2 py-1 text-xs bg-etheria-border/20 text-etheria-text-muted hover:bg-etheria-border/30"
+                            className="rounded-lg border border-white/10 bg-white/5 px-2 py-1 text-xs text-etheria-text-muted hover:bg-white/10"
                           >
                             +10
                           </button>
@@ -230,32 +241,6 @@ export function BarbarianCampModal() {
             </div>
           )}
         </div>
-
-        {/* Footer */}
-        <div className="border-t border-etheria-border/40 px-4 py-3">
-          <button
-            type="button"
-            onClick={handleScout}
-            disabled={!cityId || scoutTarget.isPending}
-            className="mb-2 w-full rounded-md border border-etheria-gold/40 px-4 py-2 text-sm font-medium text-etheria-gold-soft hover:bg-etheria-gold/10 disabled:cursor-not-allowed disabled:opacity-40"
-          >
-            {scoutTarget.isPending ? "Espiando..." : "Espiar campamento"}
-          </button>
-          <button
-            type="button"
-            onClick={handleAttack}
-            disabled={!canAttack}
-            className="w-full rounded-md bg-red-600/30 px-4 py-2 text-sm font-medium text-red-300 hover:bg-red-600/40 disabled:opacity-40 disabled:cursor-not-allowed"
-          >
-            {attackCamp.isPending ? "Attacking..." : totalSelected > 0 ? `Attack with ${totalSelected} units` : "Select units to attack"}
-          </button>
-          {attackCamp.error && (
-            <p className="mt-2 text-xs text-red-400 text-center">
-              {(attackCamp.error as Error).message}
-            </p>
-          )}
-        </div>
-      </Panel>
-    </div>
+    </ModalBase>
   );
 }

@@ -1,12 +1,12 @@
 import { prisma } from "@etheria/database";
-import type { WorldMovement } from "@etheria/shared";
-import { calculateWalkablePath, isBuildableTerrain } from "./worldTerrainConfigData.js";
-import { LOCAL_WORLD_CONFIG } from "./worldConfigData.js";
+import { createDefaultHeraldry, type HeraldryConfig, type WorldMovement } from "@etheria/shared";
+import { ensureWorldTerrain } from "./worldTerrainRuntime.js";
+import { getWorldTerrainPath, isWorldTerrainBuildable } from "./worldMovementTerrain.js";
 
 // Short TTL cache: every connected client polls this endpoint every ~10s and
 // the result is identical for all of them, so one computation serves everyone.
 const MOVEMENTS_CACHE_TTL_MS = 8_000;
-let movementsCache: { at: number; data: WorldMovement[] } | null = null;
+const movementsCache = new Map<string, { at: number; data: WorldMovement[] }>();
 
 /** Returns the arc-length midpoint of a path and the sub-path leading to it.
  * Used for barbarian duels so the meeting point always lies on the walkable
@@ -29,26 +29,46 @@ function halfPath(path: { x: number; y: number }[]): { mid: { x: number; y: numb
   return { mid, sub: [...path.slice(0, i), mid] };
 }
 
-export async function getActiveMovements(): Promise<WorldMovement[]> {
-  if (movementsCache && Date.now() - movementsCache.at < MOVEMENTS_CACHE_TTL_MS) {
-    return movementsCache.data;
-  }
-  const data = await computeActiveMovements();
-  movementsCache = { at: Date.now(), data };
+export async function getActiveMovements(worldId: string): Promise<WorldMovement[]> {
+  if (!worldId) return [];
+  const cached = movementsCache.get(worldId);
+  if (cached && Date.now() - cached.at < MOVEMENTS_CACHE_TTL_MS) return cached.data;
+  const data = await computeActiveMovements(worldId);
+  movementsCache.set(worldId, { at: Date.now(), data });
   return data;
 }
 
-async function computeActiveMovements(): Promise<WorldMovement[]> {
+async function computeActiveMovements(worldId: string): Promise<WorldMovement[]> {
   const now = new Date();
+  const [worldCityRows, worldCampRows] = await Promise.all([
+    prisma.city.findMany({ where: { worldId }, select: { id: true } }),
+    prisma.barbarianCamp.findMany({ where: { worldId }, select: { id: true } }),
+  ]);
+  const worldCityIds = worldCityRows.map((city) => city.id);
+  const worldCampIds = worldCampRows.map((camp) => camp.id);
+  if (worldCityIds.length === 0 && worldCampIds.length === 0) return [];
+  const terrain = await ensureWorldTerrain(worldId);
   const [battles, barbarianBattles, barbarianAttacks, caravans, barbarianMoves, duels, campTrades] = await Promise.all([
-    prisma.battle.findMany({ where: { status: { in: ["MARCHING", "RETURNING"] as any } } }),
-    prisma.barbarianBattle.findMany({ where: { status: { in: ["MARCHING", "RETURNING"] as any } } }),
-    prisma.barbarianAttack.findMany({ where: { status: { in: ["MARCHING", "RETURNING"] as any } } }),
-    prisma.tradeCaravan.findMany({ where: { status: { in: ["MARCHING", "RETURNING"] as any } } }),
+    worldCityIds.length ? prisma.battle.findMany({ where: {
+      status: { in: ["MARCHING", "RETURNING"] as any },
+      AND: [{ attackerCityId: { in: worldCityIds } }, { defenderCityId: { in: worldCityIds } }],
+    } }) : Promise.resolve([]),
+    worldCityIds.length && worldCampIds.length ? prisma.barbarianBattle.findMany({ where: {
+      status: { in: ["MARCHING", "RETURNING"] as any },
+      attackerCityId: { in: worldCityIds }, targetCampId: { in: worldCampIds },
+    } }) : Promise.resolve([]),
+    worldCityIds.length && worldCampIds.length ? prisma.barbarianAttack.findMany({ where: {
+      status: { in: ["MARCHING", "RETURNING"] as any },
+      targetCityId: { in: worldCityIds }, campId: { in: worldCampIds },
+    } }) : Promise.resolve([]),
+    worldCityIds.length ? prisma.tradeCaravan.findMany({ where: {
+      status: { in: ["MARCHING", "RETURNING"] as any },
+      AND: [{ senderCityId: { in: worldCityIds } }, { recipientCityId: { in: worldCityIds } }],
+    } }) : Promise.resolve([]),
     // Exclude stale MARCHING moves (arrivesAt already passed — cleanup job hasn't run yet)
-    prisma.barbarianMove.findMany({ where: { status: 'MARCHING', arrivesAt: { gte: now } } }),
-    prisma.barbarianDuel.findMany({ where: { status: 'MARCHING', arrivesAt: { gte: now } } }),
-    prisma.barbarianCampTrade.findMany({ where: { status: { in: ['MARCHING', 'RETURNING'] } } }),
+    worldCampIds.length ? prisma.barbarianMove.findMany({ where: { campId: { in: worldCampIds }, status: 'MARCHING', arrivesAt: { gte: now } } }) : Promise.resolve([]),
+    worldCampIds.length ? prisma.barbarianDuel.findMany({ where: { attackerCampId: { in: worldCampIds }, defenderCampId: { in: worldCampIds }, status: 'MARCHING', arrivesAt: { gte: now } } }) : Promise.resolve([]),
+    worldCampIds.length ? prisma.barbarianCampTrade.findMany({ where: { fromCampId: { in: worldCampIds }, toCampId: { in: worldCampIds }, status: { in: ['MARCHING', 'RETURNING'] } } }) : Promise.resolve([]),
   ]);
 
   const cityIds = new Set<string>();
@@ -77,7 +97,7 @@ async function computeActiveMovements(): Promise<WorldMovement[]> {
     cityIds.size > 0
       ? prisma.city.findMany({
           where: { id: { in: [...cityIds] } },
-          select: { id: true, name: true, posX: true, posY: true, userId: true, user: { select: { name: true } } },
+          select: { id: true, name: true, posX: true, posY: true, userId: true, worldId: true, user: { select: { name: true, heraldry: true } } },
         })
       : Promise.resolve([]),
     campIds.size > 0
@@ -89,11 +109,11 @@ async function computeActiveMovements(): Promise<WorldMovement[]> {
   const userIds = [...new Set(cities.map((c) => c.userId))];
   const memberships = userIds.length > 0
     ? await prisma.allianceMember.findMany({
-        where: { userId: { in: userIds } },
+        where: { userId: { in: userIds }, worldId },
         select: { userId: true, allianceId: true, alliance: { select: { tag: true } } },
       })
     : [];
-  const membershipByUser = new Map(memberships.map((m) => [m.userId, m]));
+  const membershipByUserWorld = new Map(memberships.map((m: any) => [`${m.userId}:${m.worldId}`, m]));
 
   const cityMap = new Map(cities.map(c => [c.id, c]));
   const campMap = new Map(camps.map(c => [c.id, c]));
@@ -101,20 +121,29 @@ async function computeActiveMovements(): Promise<WorldMovement[]> {
   const ownerInfo = (cityId: string) => {
     const city = cityMap.get(cityId);
     if (!city) return {};
-    const membership = membershipByUser.get(city.userId);
+    const membership = membershipByUserWorld.get(`${city.userId}:${city.worldId}`);
     return {
       playerName: city.user?.name ?? city.name,
+      heraldry: (city.user?.heraldry as HeraldryConfig | null | undefined) ?? createDefaultHeraldry(city.userId),
       allianceId: membership?.allianceId,
       allianceTag: membership?.alliance?.tag,
     };
   };
 
   const movements: WorldMovement[] = [];
-  const { width, height } = LOCAL_WORLD_CONFIG.map;
-  const buildable = (x: number, y: number) => isBuildableTerrain(x, y, width, height);
+  const buildable = (x: number, y: number) => isWorldTerrainBuildable(terrain, x, y);
 
   const getPath = (fx: number, fy: number, tx: number, ty: number) =>
-    calculateWalkablePath(fx, fy, tx, ty, width, height);
+    getWorldTerrainPath(terrain, { x: fx, y: fy }, { x: tx, y: ty });
+  const snapshot = (value: unknown) => value && typeof value === "object" ? value as { path?: { x: number; y: number }[]; travelTimeMultiplier?: number; terrainVersion?: string } : null;
+  const savedMovement = (value: unknown, fallbackPath: { x: number; y: number }[]) => {
+    const saved = snapshot(value);
+    return {
+      path: saved?.path?.length ? saved.path : fallbackPath,
+      ...(typeof saved?.travelTimeMultiplier === "number" ? { terrainTimeMultiplier: saved.travelTimeMultiplier } : {}),
+      ...(saved?.terrainVersion ? { terrainVersion: saved.terrainVersion } : {}),
+    };
+  };
 
   // Player vs Player Battles
   for (const battle of battles) {
@@ -132,7 +161,7 @@ async function computeActiveMovements(): Promise<WorldMovement[]> {
       arrivesAt: battle.arrivesAt.toISOString(),
       resolvedAt: battle.resolvedAt?.toISOString(),
       returnsAt: battle.returnsAt?.toISOString(),
-      path: getPath(attacker.posX, attacker.posY, defender.posX, defender.posY),
+      ...savedMovement(battle.terrainSnapshot, getPath(attacker.posX, attacker.posY, defender.posX, defender.posY)),
       ...ownerInfo(battle.attackerCityId),
     });
   }
@@ -153,7 +182,7 @@ async function computeActiveMovements(): Promise<WorldMovement[]> {
       arrivesAt: battle.arrivesAt.toISOString(),
       resolvedAt: battle.resolvedAt?.toISOString(),
       returnsAt: battle.returnsAt?.toISOString(),
-      path: getPath(attacker.posX, attacker.posY, camp.posX, camp.posY),
+      ...savedMovement(battle.terrainSnapshot, getPath(attacker.posX, attacker.posY, camp.posX, camp.posY)),
       ...ownerInfo(battle.attackerCityId),
     });
   }
@@ -174,7 +203,7 @@ async function computeActiveMovements(): Promise<WorldMovement[]> {
       arrivesAt: raid.arrivesAt.toISOString(),
       resolvedAt: raid.resolvedAt?.toISOString(),
       returnsAt: raid.returnsAt?.toISOString(),
-      path: getPath(camp.posX, camp.posY, defender.posX, defender.posY),
+      ...savedMovement(raid.terrainSnapshot, getPath(camp.posX, camp.posY, defender.posX, defender.posY)),
     });
   }
 
@@ -194,7 +223,7 @@ async function computeActiveMovements(): Promise<WorldMovement[]> {
       arrivesAt: caravan.arrivesAt.toISOString(),
       resolvedAt: caravan.completedAt?.toISOString(),
       returnsAt: undefined,
-      path: getPath(sender.posX, sender.posY, recipient.posX, recipient.posY),
+      ...savedMovement(caravan.terrainSnapshot, getPath(sender.posX, sender.posY, recipient.posX, recipient.posY)),
       ...ownerInfo(caravan.senderCityId),
     });
   }
@@ -213,7 +242,7 @@ async function computeActiveMovements(): Promise<WorldMovement[]> {
       to: { x: m.toX, y: m.toY, name: camp.name },
       startedAt: m.startedAt.toISOString(),
       arrivesAt: m.arrivesAt.toISOString(),
-      path: getPath(m.fromX, m.fromY, m.toX, m.toY),
+      ...savedMovement(m.terrainSnapshot, getPath(m.fromX, m.fromY, m.toX, m.toY)),
     });
   }
 
@@ -224,7 +253,9 @@ async function computeActiveMovements(): Promise<WorldMovement[]> {
     if (!attacker || !defender) continue;
     // Skip if either camp is in water (stale data)
     if (!buildable(attacker.posX, attacker.posY) || !buildable(defender.posX, defender.posY)) continue;
-    const { mid, sub } = halfPath(getPath(attacker.posX, attacker.posY, defender.posX, defender.posY));
+    const saved = snapshot(d.terrainSnapshot);
+    const { mid, sub: calculatedSub } = halfPath(saved?.path?.length ? saved.path : getPath(attacker.posX, attacker.posY, defender.posX, defender.posY));
+    const sub = saved?.path?.length ? halfPath(saved.path).sub : calculatedSub;
     movements.push({
       id: d.id,
       type: "BARBARIAN_VS_BARBARIAN",
@@ -233,7 +264,7 @@ async function computeActiveMovements(): Promise<WorldMovement[]> {
       to: { x: mid.x, y: mid.y, name: `${attacker.name} vs ${defender.name}` },
       startedAt: d.startedAt.toISOString(),
       arrivesAt: d.arrivesAt.toISOString(),
-      path: sub,
+      ...savedMovement({ ...saved, path: sub }, sub),
     });
   }
 
@@ -254,7 +285,7 @@ async function computeActiveMovements(): Promise<WorldMovement[]> {
       startedAt: t.startedAt.toISOString(),
       arrivesAt: t.arrivesAt.toISOString(),
       returnsAt: t.returnsAt?.toISOString(),
-      path: getPath(from.posX, from.posY, to.posX, to.posY),
+      ...savedMovement(t.terrainSnapshot, getPath(from.posX, from.posY, to.posX, to.posY)),
     });
   }
 

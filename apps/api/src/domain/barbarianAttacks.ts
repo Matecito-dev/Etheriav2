@@ -9,7 +9,7 @@ import { getSeasonState } from './seasons.js';
 import { calculateTravelTimeWithMultiplier } from './battles.js';
 import { getUnitStats } from './units.js';
 import { getWorldConfig } from './worldConfig.js';
-import { calculatePathSpeedMultiplier } from './worldTerrainConfigData.js';
+import { calculateWorldMovementTerrainProfile } from './worldMovementTerrain.js';
 import { prisma } from '@etheria/database';
 
 const genId = () => crypto.randomUUID();
@@ -26,7 +26,7 @@ export interface CityTargetCandidate {
 export async function getAttackableCamps(): Promise<any[]> {
   const camps = await prisma.barbarianCamp.findMany({
     where: { status: "ACTIVE" as any },
-    select: { id: true, archetype: true, level: true, name: true, posX: true, posY: true, lastActionAt: true },
+    select: { id: true, worldId: true, archetype: true, level: true, name: true, posX: true, posY: true, lastActionAt: true },
   });
   const armies = camps.length > 0
     ? await prisma.barbarianArmy.findMany({
@@ -68,19 +68,22 @@ export async function getTargetCandidates(
   season: Season
 ): Promise<CityTargetCandidate[]> {
   const config = LOCAL_BARBARIAN_ATTACK_CONFIG;
-  const minPosX = Math.floor(camp.posX - config.targetRadius);
-  const maxPosX = Math.ceil(camp.posX + config.targetRadius);
-  const minPosY = Math.floor(camp.posY - config.targetRadius);
-  const maxPosY = Math.ceil(camp.posY + config.targetRadius);
+  const minPosX = Math.floor(camp.posX - config.detectionRadius);
+  const maxPosX = Math.ceil(camp.posX + config.detectionRadius);
+  const minPosY = Math.floor(camp.posY - config.detectionRadius);
+  const maxPosY = Math.ceil(camp.posY + config.detectionRadius);
 
   const allCities = await prisma.city.findMany({
     where: {
       posX: { gte: minPosX, lte: maxPosX },
       posY: { gte: minPosY, lte: maxPosY },
+      worldId: camp.worldId,
     },
     select: {
       id: true,
       userId: true,
+      worldId: true,
+      shieldExpiresAt: true,
       createdAt: true,
       posX: true,
       posY: true,
@@ -95,6 +98,16 @@ export async function getTargetCandidates(
     },
   });
   const now = new Date();
+  const protectedProfiles = await prisma.playerWorldProfile.findMany({
+    where: {
+      worldId: camp.worldId,
+      userId: { in: allCities.map((city) => city.userId) },
+      shieldBrokenAt: null,
+      initialShieldUntil: { gt: now },
+    },
+    select: { userId: true },
+  });
+  const protectedUserIds = new Set(protectedProfiles.map((profile: any) => profile.userId));
   const incomingAttacks = await prisma.barbarianAttack.findMany({
     where: {
       status: "MARCHING" as any,
@@ -127,6 +140,7 @@ export async function getTargetCandidates(
   const candidates: CityTargetCandidate[] = [];
 
   for (const city of allCities) {
+    if (protectedUserIds.has(city.userId) || (city.shieldExpiresAt && new Date(city.shieldExpiresAt) > now)) continue;
     // Skip if city is too new
     const cityAgeHours = (now.getTime() - new Date(city.createdAt).getTime()) / (1000 * 60 * 60);
     if (cityAgeHours < config.minCityAgeHours) continue;
@@ -214,6 +228,9 @@ export async function createBarbarianAttack(params: {
   season: Season;
 }): Promise<{ attackId: string; arrivesAt: string; warningSent: boolean }> {
   const { camp, army, targetCity, units, season } = params;
+  if ((camp.worldId ?? 'default') !== (targetCity.worldId ?? 'default')) {
+    throw new Error('Barbarian camp and target city must belong to the same world');
+  }
   const now = new Date();
   const config = LOCAL_BARBARIAN_ATTACK_CONFIG;
 
@@ -224,18 +241,13 @@ export async function createBarbarianAttack(params: {
     if (stats.speed < minSpeed) minSpeed = stats.speed;
   }
 
-  const world = await getWorldConfig();
-  const terrainSpeed = calculatePathSpeedMultiplier(
-    camp.posX, camp.posY,
-    targetCity.posX, targetCity.posY,
-    world.map.width,
-    world.map.height
-  );
+  const world = await getWorldConfig(camp.worldId);
+  const terrainProfile = await calculateWorldMovementTerrainProfile(camp.worldId, { x: camp.posX, y: camp.posY }, { x: targetCity.posX, y: targetCity.posY });
   const travelTime = calculateTravelTimeWithMultiplier(
     camp.posX, camp.posY,
     targetCity.posX, targetCity.posY,
     minSpeed,
-    terrainSpeed
+    terrainProfile.speedMultiplier
   );
 
   const arrivesAt = new Date(now.getTime() + travelTime * 1000).toISOString();
@@ -252,6 +264,7 @@ export async function createBarbarianAttack(params: {
     status: 'MARCHING',
     startedAt: now.toISOString(),
     arrivesAt,
+    terrainSnapshot: terrainProfile,
     archetype: camp.archetype,
     campName: camp.name,
     campLevel: camp.level,
@@ -305,14 +318,13 @@ function calculateCityPower(city: any): number {
  * Process barbarian attacks: select targets and create marches.
  */
 export async function processBarbarianAttacks(): Promise<number> {
-  const seasonState = await getSeasonState();
-  if (!seasonState) return 0;
-
-  const season = seasonState.currentSeason as Season;
   const camps = await getAttackableCamps();
   let attacksCreated = 0;
 
   for (const { camp, army } of camps) {
+    const seasonState = await getSeasonState(camp.worldId);
+    if (!seasonState) continue;
+    const season = seasonState.currentSeason as Season;
     // Check archetype frequency for this season
     const baseFrequency = LOCAL_BARBARIAN_ATTACK_CONFIG.archetypeFrequency[camp.archetype as BarbarianArchetype] ?? 2;
     const seasonMult = LOCAL_BARBARIAN_ATTACK_CONFIG.seasonFrequencyMultiplier[season];

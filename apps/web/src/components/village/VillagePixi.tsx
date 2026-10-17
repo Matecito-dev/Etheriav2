@@ -48,6 +48,8 @@ type BuildingNode = {
   nameLabel: Text;
   timerLabel: Text;
   completesAt: string | null;
+  completesAtMs: number | null;
+  lastTimerSecond: number | null;
 };
 
 /** Escala un sprite respetando aspect ratio (equivalente a object-contain). */
@@ -56,6 +58,18 @@ function fitSprite(sprite: Sprite, maxW: number, maxH: number) {
   if (!tex.width || !tex.height) { sprite.width = maxW; sprite.height = maxH; return; }
   const s = Math.min(maxW / tex.width, maxH / tex.height);
   sprite.scale.set(s);
+}
+
+/** Fills the scene without distorting the illustrated village background. */
+function fitBackground(sprite: Sprite, width: number, height: number) {
+  const texture = sprite.texture;
+  if (!texture.width || !texture.height) return;
+  const scale = Math.max(width / texture.width, height / texture.height);
+  sprite.scale.set(scale);
+  sprite.position.set(
+    (width - texture.width * scale) / 2,
+    (height - texture.height * scale) / 2,
+  );
 }
 
 function formatCountdown(secs: number): string {
@@ -83,6 +97,7 @@ export const VillageHTMLCanvas = memo(function VillagePixi({
   const bgRef = useRef<Sprite | Graphics | null>(null);
   const buildingsCRef = useRef<Container | null>(null);
   const nodeMapRef = useRef<Map<string, BuildingNode>>(new Map());
+  const buildGenerationRef = useRef(0);
   const sizeRef = useRef({ w: 1280, h: 720 });
   const readyRef = useRef(false);
   const fogRef = useRef<HTMLDivElement>(null);
@@ -109,6 +124,8 @@ export const VillageHTMLCanvas = memo(function VillagePixi({
   layoutRef.current = layout;
 
   const renderableBuildings = useMemo(() => resolveVillageRenderableBuildings(buildings), [buildings]);
+  const renderableBuildingsRef = useRef(renderableBuildings);
+  renderableBuildingsRef.current = renderableBuildings;
 
   const queueMap = useMemo(
     () => new Map(buildQueues.map((q) => [q.buildingId, q])),
@@ -123,17 +140,38 @@ export const VillageHTMLCanvas = memo(function VillagePixi({
     const vp = vpRef.current;
     const buildingsC = buildingsCRef.current;
     if (!vp || !buildingsC) return;
-
-    // Destroy existing nodes
-    for (const [, node] of nodeMapRef.current) node.c.destroy({ children: true });
-    nodeMapRef.current.clear();
-    buildingsC.removeChildren();
-
-    for (const b of bldgs) {
+    const generation = ++buildGenerationRef.current;
+    const layoutAtStart = layoutRef.current;
+    const editorModeAtStart = editorModeRef.current;
+    const visibleBuildings = bldgs.filter((b) => {
       const tileKey = getVillageTileKey(b.positionX, b.positionY);
-      const isHidden = layoutRef.current.editor?.buildings?.[tileKey]?.hidden;
-      if (isHidden && !editorModeRef.current) continue;
+      return !layoutRef.current.editor?.buildings?.[tileKey]?.hidden || editorModeRef.current;
+    });
 
+    // Load each required texture once, then replace the scene in one synchronous
+    // commit. This avoids a blank village and prevents overlapping rebuilds.
+    const texturePaths = [...new Set(visibleBuildings.map((b) => getBuildingImagePath(b.type, b.level)))];
+    const textureEntries = await Promise.all(texturePaths.map(async (path) => {
+      try {
+        return [path, await Assets.load<Texture>(path)] as const;
+      } catch {
+        return [path, Texture.WHITE] as const;
+      }
+    }));
+    const textures = new Map(textureEntries);
+    const loaded = visibleBuildings.map((building) => ({
+      building,
+      texture: textures.get(getBuildingImagePath(building.type, building.level)) ?? Texture.WHITE,
+    }));
+    if (generation !== buildGenerationRef.current || vp !== vpRef.current || buildingsC !== buildingsCRef.current) return;
+    if (bldgs !== renderableBuildingsRef.current || layoutAtStart !== layoutRef.current || editorModeAtStart !== editorModeRef.current) {
+      await buildNodes.current(renderableBuildingsRef.current, w, h);
+      return;
+    }
+
+    const nextNodes: Array<[string, BuildingNode]> = [];
+    for (const { building: b, texture } of loaded) {
+      const tileKey = getVillageTileKey(b.positionX, b.positionY);
       const frame = getVillageBuildingFrame(normLayoutRef.current, w, h, b.positionX, b.positionY, b.type);
 
       const c = new Container();
@@ -143,17 +181,12 @@ export const VillageHTMLCanvas = memo(function VillagePixi({
       c.eventMode = "static";
       c.cursor = editorModeRef.current ? "grab" : "pointer";
 
-      let sprite: Sprite;
-      try {
-        const tex: Texture = await Assets.load(getBuildingImagePath(b.type, b.level));
-        sprite = new Sprite(tex);
-      } catch {
-        sprite = new Sprite(Texture.WHITE);
-        sprite.tint = 0x556655;
-      }
+      const sprite = new Sprite(texture);
+      if (texture === Texture.WHITE) sprite.tint = 0x556655;
       sprite.anchor.set(0.5);
       fitSprite(sprite, frame.width, frame.height);
       const baseScale = sprite.scale.x;
+      if (b.id === selectedIdRef.current) sprite.scale.set(baseScale * 1.08);
       c.addChild(sprite);
 
       // Selection ring
@@ -190,11 +223,12 @@ export const VillageHTMLCanvas = memo(function VillagePixi({
       c.addChild(timerLabel);
 
       const queue = queueMapRef.current.get(b.id);
-      nodeMapRef.current.set(b.id, {
+      nextNodes.push([b.id, {
         c, sprite, baseScale, ring, nameLabel, timerLabel,
         completesAt: queue?.completesAt ?? null,
-      });
-      buildingsC.addChild(c);
+        completesAtMs: queue?.completesAt ? Date.parse(queue.completesAt) : null,
+        lastTimerSecond: null,
+      }]);
 
       // Click → select
       c.on("pointertap", (e) => {
@@ -245,6 +279,14 @@ export const VillageHTMLCanvas = memo(function VillagePixi({
       }
     }
 
+    for (const child of buildingsC.removeChildren()) {
+      if (!child.destroyed) child.destroy({ children: true });
+    }
+    nodeMapRef.current.clear();
+    for (const [id, node] of nextNodes) {
+      nodeMapRef.current.set(id, node);
+      buildingsC.addChild(node.c);
+    }
     buildingsC.sortableChildren = true;
   });
 
@@ -265,14 +307,15 @@ export const VillageHTMLCanvas = memo(function VillagePixi({
       sizeRef.current = { w, h };
 
       await app.init({
-        preference: "webgpu",
+        preference: "webgl",
         backgroundColor: 0x0a110e,
         resizeTo: el,
         antialias: true,
-        resolution: Math.min(window.devicePixelRatio, 2),
+        resolution: Math.min(window.devicePixelRatio || 1, 1.5),
         autoDensity: true,
       });
       if (destroyed) { app.destroy(); return; }
+      app.ticker.maxFPS = 45;
 
       el.appendChild(app.canvas as HTMLCanvasElement);
       appRef.current = app;
@@ -284,6 +327,7 @@ export const VillageHTMLCanvas = memo(function VillagePixi({
         screenWidth: w, screenHeight: h,
         worldWidth: w, worldHeight: h,
         events: app.renderer.events,
+        ticker: app.ticker,
       });
       vpRef.current = vp;
       app.stage.addChild(vp);
@@ -305,11 +349,13 @@ export const VillageHTMLCanvas = memo(function VillagePixi({
       // Background
       try {
         const bgTex: Texture = await Assets.load(normLayoutRef.current.backgroundAssetPath);
+        if (destroyed) return;
         const bg = new Sprite(bgTex);
-        bg.width = w; bg.height = h;
+        fitBackground(bg, w, h);
         bgRef.current = bg;
         vp.addChild(bg);
       } catch {
+        if (destroyed) return;
         const bg = new Graphics();
         bg.rect(0, 0, w, h).fill({ color: 0x0a110e });
         bgRef.current = bg as unknown as Sprite;
@@ -320,33 +366,52 @@ export const VillageHTMLCanvas = memo(function VillagePixi({
       buildingsCRef.current = buildingsC;
       vp.addChild(buildingsC);
 
-      await buildNodes.current(renderableBuildings, w, h);
+      await buildNodes.current(renderableBuildingsRef.current, w, h);
+      if (destroyed) return;
       readyRef.current = true;
 
-      // Ticker: countdown timers + counter-scale labels
+      // Nonvisual UI work is capped at 10fps; Pixi still renders and moves the
+      // viewport at the renderer rate. Countdown text is regenerated only when
+      // its displayed second changes.
+      let lastUiTick = 0;
+      let lastLabelScale = -1;
+      let lastFogOpacity = -1;
       app.ticker.add(() => {
-        const now = Date.now();
+        const now = performance.now();
+        if (now - lastUiTick < 100) return;
+        lastUiTick = now;
+
         const sc = vp.scale.x;
         const lscale = Math.max(0.6, Math.min(2.0, 1 / sc));
 
-        // Update fog opacity via DOM ref
-        if (fogRef.current) {
-          const fogOpacity = Math.max(0, Math.min(0.85, (0.95 - sc) * 2.2));
+        if (Math.abs(lscale - lastLabelScale) > 0.015) {
+          lastLabelScale = lscale;
+          for (const node of nodeMapRef.current.values()) {
+            node.nameLabel.scale.set(lscale);
+            node.timerLabel.scale.set(lscale);
+          }
+        }
+
+        const fogOpacity = Math.max(0, Math.min(0.85, (0.95 - sc) * 2.2));
+        if (fogRef.current && Math.abs(fogOpacity - lastFogOpacity) > 0.015) {
+          lastFogOpacity = fogOpacity;
           fogRef.current.style.opacity = String(fogOpacity);
         }
 
-        for (const [, node] of nodeMapRef.current) {
-          node.nameLabel.scale.set(lscale);
-          node.timerLabel.scale.set(lscale);
-
-          if (node.completesAt) {
-            const secsLeft = Math.max(0, Math.floor((new Date(node.completesAt).getTime() - now) / 1000));
+        const nowMs = Date.now();
+        for (const node of nodeMapRef.current.values()) {
+          if (node.completesAtMs !== null) {
+            const secsLeft = Math.max(0, Math.floor((node.completesAtMs - nowMs) / 1000));
+            if (secsLeft === node.lastTimerSecond) continue;
+            node.lastTimerSecond = secsLeft;
             if (secsLeft > 0) {
-              node.timerLabel.text = `⏱ ${formatCountdown(secsLeft)}`;
+              const nextText = formatCountdown(secsLeft);
+              if (node.timerLabel.text !== nextText) node.timerLabel.text = nextText;
               node.timerLabel.visible = true;
             } else {
               node.timerLabel.visible = false;
               node.completesAt = null;
+              node.completesAtMs = null;
             }
           }
         }
@@ -358,7 +423,7 @@ export const VillageHTMLCanvas = memo(function VillagePixi({
         if (!width || !height) return;
         sizeRef.current = { w: width, h: height };
         vp.resize(width, height, width, height);
-        for (const b of renderableBuildings) {
+        for (const b of renderableBuildingsRef.current) {
           const node = nodeMapRef.current.get(b.id);
           if (!node) continue;
           const frame = getVillageBuildingFrame(normLayoutRef.current, width, height, b.positionX, b.positionY, b.type);
@@ -367,21 +432,35 @@ export const VillageHTMLCanvas = memo(function VillagePixi({
           node.c.zIndex = frame.zIndex;
           fitSprite(node.sprite, frame.width, frame.height);
           node.baseScale = node.sprite.scale.x;
+          node.sprite.scale.set(node.baseScale * (b.id === selectedIdRef.current ? 1.08 : 1));
           node.ring.clear().circle(0, 0, Math.max(frame.width, frame.height) / 2 + 6)
             .stroke({ color: 0xf59e0b, width: 2, alpha: 0.9 });
           node.nameLabel.y = -(frame.height / 2) - 4;
           node.timerLabel.y = node.nameLabel.y - 13;
         }
-        if (bgRef.current) {
+        if (bgRef.current instanceof Sprite) {
+          fitBackground(bgRef.current, width, height);
+        } else if (bgRef.current) {
+          bgRef.current.position.set(0, 0);
           bgRef.current.width = width;
           bgRef.current.height = height;
         }
       });
       ro.observe(el);
-    })();
+    })().catch((error) => {
+      if (destroyed) return;
+      console.error("[VillagePixi] No se pudo preparar la aldea", error);
+      readyRef.current = false;
+      try { app.destroy({ removeView: true }, { children: true }); } catch {}
+      if (appRef.current === app) appRef.current = null;
+      vpRef.current = null;
+      buildingsCRef.current = null;
+      nodeMapRef.current.clear();
+    });
 
     return () => {
       destroyed = true;
+      buildGenerationRef.current++;
       readyRef.current = false;
       ro?.disconnect();
       dblclickCleanup?.();
@@ -409,6 +488,8 @@ export const VillageHTMLCanvas = memo(function VillagePixi({
     for (const [id, node] of nodeMapRef.current) {
       const q = queueMap.get(id);
       node.completesAt = q?.completesAt ?? null;
+      node.completesAtMs = q?.completesAt ? Date.parse(q.completesAt) : null;
+      node.lastTimerSecond = null;
       if (!node.completesAt) node.timerLabel.visible = false;
     }
   }, [queueMap]);
@@ -419,7 +500,7 @@ export const VillageHTMLCanvas = memo(function VillagePixi({
     if (!readyRef.current) return;
     const { w, h } = sizeRef.current;
     buildNodes.current(renderableBuildings, w, h);
-  }, [renderableBuildings, layout]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [renderableBuildings, layout, editorMode]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
     <div

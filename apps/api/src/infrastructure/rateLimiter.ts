@@ -7,6 +7,10 @@ interface RateLimitEntry {
 
 const stores = new Map<string, Map<string, RateLimitEntry>>();
 const cleanupIntervals = new Set<string>();
+const configuredMaxKeys = Number(process.env.RATE_LIMIT_MAX_KEYS ?? 10_000);
+const MAX_KEYS_PER_STORE = Number.isFinite(configuredMaxKeys)
+  ? Math.max(100, Math.min(100_000, Math.floor(configuredMaxKeys)))
+  : 10_000;
 
 function getStore(name: string) {
   if (!stores.has(name)) {
@@ -32,6 +36,24 @@ function getClientIp(c: any): string {
   );
 }
 
+function storeEntry(store: Map<string, RateLimitEntry>, key: string, entry: RateLimitEntry, now: number) {
+  if (!store.has(key) && store.size >= MAX_KEYS_PER_STORE) {
+    let expiredKey: string | null = null;
+    let earliestResetAt = Number.POSITIVE_INFINITY;
+    for (const [candidate, current] of store) {
+      if (current.resetAt <= now) {
+        expiredKey = candidate;
+        break;
+      }
+      earliestResetAt = Math.min(earliestResetAt, current.resetAt);
+    }
+    if (expiredKey !== null) store.delete(expiredKey);
+    else return { stored: false, retryAt: earliestResetAt };
+  }
+  store.set(key, entry);
+  return { stored: true, retryAt: entry.resetAt };
+}
+
 export function rateLimit(opts: {
   name: string;
   windowMs: number;
@@ -47,7 +69,11 @@ export function rateLimit(opts: {
     const entry = store.get(key);
 
     if (!entry || entry.resetAt <= now) {
-      store.set(key, { count: 1, resetAt: now + windowMs });
+      const stored = storeEntry(store, key, { count: 1, resetAt: now + windowMs }, now);
+      if (!stored.stored) {
+        c.header("Retry-After", String(Math.max(1, Math.ceil((stored.retryAt - now) / 1000))));
+        return c.json({ error: "Too many requests, try again later" }, 429);
+      }
       await next();
       return;
     }

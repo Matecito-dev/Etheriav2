@@ -1,4 +1,5 @@
 import { processBarbarianSpawns, processCampEscalation } from '../domain/barbarians.js';
+import { withWorkerLease } from '../infrastructure/workerLease.js';
 
 let workerRunning = false;
 let workerTickRunning = false;
@@ -16,13 +17,17 @@ export function startBarbarianSpawnWorker(): void {
     if (workerTickRunning) return;
     workerTickRunning = true;
     try {
-      await processBarbarianSpawnTick();
+      await runBarbarianSpawnTickLeased();
     } catch (err) {
       console.error('Barbarian spawn worker error:', err);
     } finally {
       workerTickRunning = false;
     }
   }, SPAWN_INTERVAL_MS);
+}
+
+export function runBarbarianSpawnTickLeased() {
+  return withWorkerLease("game-barbarian-spawn", processBarbarianSpawnTick, 120_000);
 }
 
 export async function processBarbarianSpawnTick(): Promise<void> {

@@ -19,6 +19,11 @@ type PerfSnapshot = AdminResponse & {
     byPath: Array<{ key: string; count: number; errors: number; unauthorized: number; p50: number; p95: number; max: number }>;
   };
   workers?: Array<{ name: string; lastStartedAt: string | null; lastFinishedAt: string | null; lastDurationMs: number | null; lastError: string | null; runs: number }>;
+  database?: {
+    enabled: boolean;
+    sampledQueries: number;
+    byOperation: Array<{ operation: string; count: number; p50: number; p95: number; max: number }>;
+  };
 };
 
 const SERVICES: { id: Service; label: string; description: string }[] = [
@@ -381,6 +386,26 @@ export function OpsPanel() {
                     </div>
                   </div>
                 ))}
+              </div>
+              <div className="mt-3 rounded-md border border-slate-800 bg-slate-950 p-3 text-xs">
+                <div className="flex items-center justify-between gap-2 text-slate-200">
+                  <span>PostgreSQL</span>
+                  <span className={perf?.database?.enabled ? "text-emerald-300" : "text-slate-500"}>
+                    {perf?.database?.enabled ? `muestra ${perf.database.sampledQueries}` : "muestreo apagado"}
+                  </span>
+                </div>
+                {perf?.database?.enabled ? (
+                  perf.database.byOperation.length ? (
+                    <div className="mt-2 space-y-1">
+                      {perf.database.byOperation.slice(0, 5).map((item) => (
+                        <div key={item.operation} className="flex justify-between gap-2 text-slate-400">
+                          <span>{item.operation} · {item.count}</span>
+                          <span>p95 {item.p95}ms · max {item.max}ms</span>
+                        </div>
+                      ))}
+                    </div>
+                  ) : <div className="mt-1 text-slate-500">Todavia no hay consultas muestreadas.</div>
+                ) : <div className="mt-1 text-slate-500">Activa DATABASE_QUERY_METRICS y reinicia la API para medirlas.</div>}
               </div>
             </section>
 

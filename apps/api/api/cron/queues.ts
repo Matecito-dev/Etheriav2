@@ -1,11 +1,11 @@
 import { ensureGameConfigsLoaded } from '../../src/app.js';
-import { processQueueWorkerTick } from '../../src/workers/queueWorker.js';
+import { runQueueWorkerTickLeased } from '../../src/workers/queueWorker.js';
 import type { CronRequest, CronResponse } from './shared.js';
 import { isCronAuthorized } from './shared.js';
 
 export default async function handler(req: CronRequest, res: CronResponse) {
   if (!isCronAuthorized(req)) return res.status(401).json({ error: 'Unauthorized' });
   await ensureGameConfigsLoaded();
-  await processQueueWorkerTick();
+  await runQueueWorkerTickLeased();
   return res.status(200).json({ ok: true });
 }

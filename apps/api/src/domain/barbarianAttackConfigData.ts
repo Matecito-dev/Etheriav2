@@ -22,8 +22,10 @@ export interface BarbarianAttackConfig {
   maxLootPercentage: number;
   /** Warning time (seconds) before attack arrives */
   warningTimeSeconds: number;
-  /** Target selection radius (pixels) */
+  /** Maximum distance at which a camp will start an attack (world units). */
   targetRadius: number;
+  /** Radius used to search candidate cities before the camp decides whether to engage (world units). */
+  detectionRadius: number;
   /** Archetype-specific attack frequency (attacks per day) */
   archetypeFrequency: Record<BarbarianArchetype, number>;
   /** Season multipliers for attack frequency */
@@ -46,7 +48,10 @@ export const LOCAL_BARBARIAN_ATTACK_CONFIG: BarbarianAttackConfig = {
   minSurvivalResources: { gold: 100, wood: 100, stone: 100, food: 100 },
   maxLootPercentage: 0.3,
   warningTimeSeconds: 120,
-  targetRadius: 400,
+  // Camps are deliberately spawned at least ~960 world units from cities, so
+  // the former 400-unit interaction radius made raids impossible at launch.
+  targetRadius: 8_000,
+  detectionRadius: 16_000,
   archetypeFrequency: {
     RAIDERS: 4,
     HUNTERS: 3,
@@ -96,7 +101,7 @@ export function calculateTargetScore(params: {
   const defenseScore = Math.max(0, 1 - cityDefense / (campLevel * 100));
 
   // Distance penalty (closer = more likely)
-  const distanceScore = Math.max(0, 1 - distance / LOCAL_BARBARIAN_ATTACK_CONFIG.targetRadius);
+  const distanceScore = Math.max(0, 1 - distance / LOCAL_BARBARIAN_ATTACK_CONFIG.detectionRadius);
 
   // Season aggression bonus
   const seasonAggression = LOCAL_BARBARIAN_ATTACK_CONFIG.seasonFrequencyMultiplier[season];

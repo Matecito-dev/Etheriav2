@@ -1,7 +1,9 @@
+import type { ReactNode } from "react";
+
 interface Tab {
   id: string;
   label: string;
-  icon?: string;
+  icon?: ReactNode;
   badge?: number;
 }
 
@@ -14,15 +16,15 @@ interface TabBarProps {
 
 export function TabBar({ tabs, activeTab, onChange, className = "" }: TabBarProps) {
   return (
-    <div className={`flex border-b border-stone-100 ${className}`}>
+    <div className={`flex border-b border-amber-200/15 ${className}`}>
       {tabs.map((tab) => (
         <button
           key={tab.id}
           onClick={() => onChange(tab.id)}
           className={`flex-1 flex items-center justify-center gap-1.5 py-2.5 text-xs font-semibold uppercase tracking-wider transition-all relative ${
             activeTab === tab.id
-              ? "text-amber-600 bg-stone-50"
-              : "text-stone-400 hover:text-stone-700 hover:bg-stone-50/50"
+              ? "text-amber-200 bg-amber-200/10"
+              : "text-white/45 hover:text-white/85 hover:bg-white/5"
           }`}
         >
           {tab.icon && <span>{tab.icon}</span>}
@@ -33,7 +35,7 @@ export function TabBar({ tabs, activeTab, onChange, className = "" }: TabBarProp
             </span>
           )}
           {activeTab === tab.id && (
-            <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-amber-500" />
+            <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-amber-300 shadow-[0_0_9px_rgba(252,211,77,0.55)]" />
           )}
         </button>
       ))}

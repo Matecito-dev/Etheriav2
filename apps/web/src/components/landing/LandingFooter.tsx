@@ -9,7 +9,7 @@ export function LandingFooter() {
     <footer className="border-t border-[#f6ebdb] px-6 py-12" style={{ background: "#fdf7ee" }}>
       <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-6 sm:flex-row">
         <div className="flex items-center gap-3">
-          <img src="/assets/landing/conquest-of-etheria/logo-conquest-of-etheria.png" className="h-11 w-auto" alt="" />
+          <img src="/assets/landing/conquest-of-etheria/logo-conquest-of-etheria.webp" className="h-11 w-auto" alt="" />
           <div>
             <div className="text-[16px] font-semibold text-[#2c2118]" style={{ fontFamily: DISPLAY_FONT }}>Etheria</div>
             <div className="text-[12px] text-[#6f6052]">Conquista. Construye. Domina.</div>

@@ -7,19 +7,47 @@ import { useState, useEffect, useCallback } from "react";
 // notifies all subscribers together so React 18 can batch the state updates.
 const _listeners = new Set<() => void>();
 let _tickId: ReturnType<typeof setInterval> | null = null;
+let _visibilityBound = false;
+
+function _clearTick() {
+  if (_tickId !== null) {
+    clearInterval(_tickId);
+    _tickId = null;
+  }
+}
+
+function _startTick() {
+  if (_tickId !== null || (typeof document !== "undefined" && document.visibilityState === "hidden")) return;
+  _tickId = setInterval(() => {
+    _listeners.forEach((fn) => fn());
+  }, 1000);
+}
+
+function _onVisibilityChange() {
+  if (document.visibilityState === "hidden") {
+    _clearTick();
+    return;
+  }
+  // Correct displayed deadlines immediately when the app returns to foreground.
+  _listeners.forEach((fn) => fn());
+  _startTick();
+}
 
 function _subscribe(cb: () => void) {
   _listeners.add(cb);
-  if (!_tickId) {
-    _tickId = setInterval(() => {
-      _listeners.forEach((fn) => fn());
-    }, 1000);
+  if (typeof document !== "undefined" && !_visibilityBound) {
+    document.addEventListener("visibilitychange", _onVisibilityChange);
+    _visibilityBound = true;
   }
+  _startTick();
   return () => {
     _listeners.delete(cb);
-    if (_listeners.size === 0 && _tickId !== null) {
-      clearInterval(_tickId);
-      _tickId = null;
+    if (_listeners.size === 0) {
+      _clearTick();
+      if (typeof document !== "undefined" && _visibilityBound) {
+        document.removeEventListener("visibilitychange", _onVisibilityChange);
+        _visibilityBound = false;
+      }
     }
   };
 }

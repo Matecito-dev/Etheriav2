@@ -60,8 +60,14 @@ let cachedMask: { mtimeMs: number; data: WorldTerrainMaskData | null } | null = 
 
 // ── Active procedural terrain ─────────────────────────────────────────────────
 // Set by worldTerrainRuntime after generation. Checked first in resolveTerrainAt.
-type ProceduralTerrain = { cols: number; rows: number; cells: TerrainKind[] };
+type ProceduralTerrain = { cols: number; rows: number; cells: Uint8Array | TerrainKind[] };
 let activeProcedural: ProceduralTerrain | null = null;
+
+function getProceduralKind(cells: Uint8Array | TerrainKind[], index: number): TerrainKind {
+  return cells instanceof Uint8Array
+    ? TERRAIN_KINDS[cells[index]] ?? "PLAINS"
+    : cells[index] ?? "PLAINS";
+}
 
 // ── Navigation grid (pathfinding) ─────────────────────────────────────────────
 // A coarse, roughly-square walkability + cost grid downsampled ONCE from the
@@ -90,6 +96,13 @@ const MAX_SPEED_MULTIPLIER = 1.25;
 
 /** Path cache: keyed by quantized grid coords (static terrain → stable paths). */
 const pathCache = new Map<string, { x: number; y: number }[]>();
+const PATH_CACHE_MAX = 2048;
+
+function rememberPath(key: string, path: { x: number; y: number }[]) {
+  pathCache.delete(key);
+  pathCache.set(key, path);
+  while (pathCache.size > PATH_CACHE_MAX) pathCache.delete(pathCache.keys().next().value!);
+}
 
 export function setActiveProceduralTerrain(data: ProceduralTerrain | null) {
   activeProcedural = data;
@@ -150,7 +163,7 @@ export function resolveTerrainAt(x: number, y: number, width: number, height: nu
     const { cols, rows, cells } = activeProcedural;
     const col = Math.min(cols - 1, Math.max(0, Math.floor(p.x * cols)));
     const row = Math.min(rows - 1, Math.max(0, Math.floor(p.y * rows)));
-    return TERRAIN_RULES[cells[row * cols + col] ?? "PLAINS"];
+    return TERRAIN_RULES[getProceduralKind(cells, row * cols + col)];
   }
 
   const mask = readTerrainMask();
@@ -200,7 +213,7 @@ function buildNavGrid(width: number, height: number): NavGrid {
         for (let tr = r0; tr < r1 && tr < tRows; tr++) {
           for (let tc = c0; tc < c1 && tc < tCols; tc++) {
             total++;
-            const rule = TERRAIN_RULES[cells[tr * tCols + tc] ?? "PLAINS"];
+            const rule = TERRAIN_RULES[getProceduralKind(cells, tr * tCols + tc)];
             if (!rule.walkable) blockedCount++;
             else if (rule.speedMultiplier < minSpeed) minSpeed = rule.speedMultiplier;
           }
@@ -419,12 +432,17 @@ export function calculateWalkablePath(
   const grid = getPathGrid(width, height);
   const sc = pointToCell(fromX, fromY, width, height);
   const ec = pointToCell(toX, toY, width, height);
-  const cacheKey = `${sc.col},${sc.row}:${ec.col},${ec.row}`;
-  if (pathCache.has(cacheKey)) return pathCache.get(cacheKey)!;
+  const cacheKey = `${grid.cols}x${grid.rows}:${width}x${height}:${sc.col},${sc.row}:${ec.col},${ec.row}:${fromX},${fromY}:${toX},${toY}`;
+  const cachedPath = pathCache.get(cacheKey);
+  if (cachedPath) {
+    pathCache.delete(cacheKey);
+    pathCache.set(cacheKey, cachedPath);
+    return cachedPath;
+  }
 
   const fallback = [{ x: fromX, y: fromY }, { x: toX, y: toY }];
   const result = runAStar(fromX, fromY, toX, toY, width, height);
-  if (!result) { pathCache.set(cacheKey, fallback); return fallback; }
+  if (!result) { rememberPath(cacheKey, fallback); return fallback; }
 
   // Reconstruct grid path from cameFrom
   const { cameFrom, cols, targetKey } = result;
@@ -445,7 +463,7 @@ export function calculateWalkablePath(
   const isClear = (a: { x: number; y: number }, b: { x: number; y: number }) =>
     !segmentCrossesBlocked(a.x, a.y, b.x, b.y, width, height);
   const simplified = douglasPeucker(rawPath, Math.min(grid.cellW, grid.cellH) * 0.15, isClear);
-  pathCache.set(cacheKey, simplified);
+  rememberPath(cacheKey, simplified);
   return simplified;
 }
 

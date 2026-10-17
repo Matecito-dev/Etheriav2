@@ -9,7 +9,7 @@ import {
 import { calculateCityStats } from '../domain/buildings.js';
 import { resolveBattle, calculateLoot, calculateTravelTimeWithMultiplier, calculateTravelTime } from '../domain/battles.js';
 import { getUnitStats } from '../domain/units.js';
-import { addResources } from '../domain/resources.js';
+import { addResources, settleCityResourceLedger } from '../domain/resources.js';
 import { calculateTechBonuses } from '../domain/techs.js';
 import { normalizeBuildingsByType } from '../domain/buildingNormalization.js';
 import { calculateEffectiveProduction } from '../domain/production.js';
@@ -21,7 +21,7 @@ import { processBarbarianMoves, processBarbarianDuels, processBarbarianCampTrade
 import { LOCAL_BARBARIAN_ATTACK_CONFIG } from '../domain/barbarianAttackConfigData.js';
 import { resolveWorldZone } from '../domain/worldZoneConfigData.js';
 import { getWorldConfig } from '../domain/worldConfig.js';
-import { calculatePathSpeedMultiplier } from '../domain/worldTerrainConfigData.js';
+import { calculateWorldMovementTerrainProfile } from '../domain/worldMovementTerrain.js';
 import {
   evaluateWinterPressure,
   resetWinterState,
@@ -34,6 +34,59 @@ import { unlockAchievement } from '../routes/achievements.js';
 import { finishWorkerMetric, startWorkerMetric } from '../infrastructure/perfMetrics.js';
 import { getActiveEventEffect } from '../routes/events.js';
 import { resolveEspionageMission } from '../routes/espionage.js';
+import {
+  ensurePlayerWorldProfile,
+  calculateProtectedLootAmounts,
+  isCityProtected,
+  recordPlayerWorldEventsTx,
+  sumResourceAmounts,
+  sumUnitCounts,
+} from '../domain/playerWorldProfiles.js';
+import { publishConquestRecovery, recordConquestOutcomeTx } from '../routes/conquest.js';
+import { enqueueRealtimeEventTx } from '../infrastructure/realtimeOutbox.js';
+import { withWorkerLease } from '../infrastructure/workerLease.js';
+import { processWorldRoadTraffic, recordWorldRoadTrafficTx, reverseWorldTrafficPath, trafficWeightFromResources, trafficWeightFromUnits } from '../domain/worldRoadTraffic.js';
+
+let lastWorldRoadTrafficAt = 0;
+
+async function enqueueMovementStateTx(
+  tx: any,
+  input: {
+    movementId: string;
+    movementType: 'ATTACK' | 'BARBARIAN_ATTACK' | 'TRADE' | 'ESPIONAGE' | 'EXPLORATION' | 'RALLY';
+    status: string;
+    cityIds: string[];
+    arrivesAt?: Date | null;
+    returnsAt?: Date | null;
+    occurredAt?: Date;
+  },
+): Promise<void> {
+  const cityIds = [...new Set(input.cityIds.filter(Boolean))];
+  if (!cityIds.length) return;
+  const cities = await tx.city.findMany({
+    where: { id: { in: cityIds } },
+    select: { id: true, userId: true, worldId: true },
+  });
+  const occurredAt = input.occurredAt ?? new Date();
+  for (const city of cities) {
+    if (!city.userId || !city.worldId) continue;
+    await enqueueRealtimeEventTx(tx, {
+      sourceKey: `movement-state:${input.movementId}:${input.status}:${city.userId}`,
+      type: 'MOVEMENT_UPDATED',
+      worldId: city.worldId,
+      cityId: city.id,
+      targetUserIds: [city.userId],
+      payload: {
+        movementId: input.movementId,
+        movementType: input.movementType,
+        status: input.status,
+        arrivesAt: input.arrivesAt?.toISOString() ?? null,
+        returnsAt: input.returnsAt?.toISOString() ?? null,
+      },
+      occurredAt,
+    });
+  }
+}
 
 let workerRunning = false;
 let workerTickRunning = false;
@@ -49,9 +102,9 @@ const RESOURCE_TICK_BATCH_SIZE = Number(process.env.RESOURCE_TICK_BATCH_SIZE ?? 
 const QUEUE_DUE_BATCH_SIZE = Number(process.env.QUEUE_DUE_BATCH_SIZE ?? 100);
 const BATTLE_DUE_BATCH_SIZE = Number(process.env.BATTLE_DUE_BATCH_SIZE ?? 100);
 
-async function getActiveAllianceEffects(userId?: string) {
-  if (!userId) return [];
-  const membershipRes = await db.from(COLLECTIONS.ALLIANCE_MEMBERS).eq('userId', userId).getFirst() as any;
+async function getActiveAllianceEffects(userId?: string, worldId?: string) {
+  if (!userId || !worldId) return [];
+  const membershipRes = await db.from(COLLECTIONS.ALLIANCE_MEMBERS).eq('userId', userId).eq('worldId', worldId).getFirst() as any;
   if (!membershipRes.data?.allianceId) return [];
 
   const effectsRes = await db.from(COLLECTIONS.ALLIANCE_EFFECTS).eq('allianceId', membershipRes.data.allianceId).get() as any;
@@ -70,7 +123,7 @@ export function startQueueWorker(): void {
     workerTickRunning = true;
     const metricStart = startWorkerMetric('queue');
     try {
-      await processQueueWorkerTick();
+      await runQueueWorkerTickLeased();
       finishWorkerMetric('queue', metricStart);
     } catch (err) {
       finishWorkerMetric('queue', metricStart, err);
@@ -99,6 +152,10 @@ export async function processQueueWorkerTick() {
   await resolveBarbarianAttackArrivals();
   await processBarbarianAttackReturns();
   await processTradeCaravans();
+  if (Date.now() - lastWorldRoadTrafficAt >= 15_000) {
+    lastWorldRoadTrafficAt = Date.now();
+    await processWorldRoadTraffic(new Date(), 4);
+  }
   await processWonderDayTick();
   if (Date.now() - lastBarbarianAIAt >= BARBARIAN_AI_INTERVAL_MS) {
     lastBarbarianAIAt = Date.now();
@@ -192,24 +249,28 @@ async function processBuildQueues() {
     }
 
     if (new Date(primary.completesAt) <= new Date(now)) {
-      if (canonicalBuilding) {
-        await mergeRecordBySelector(COLLECTIONS.BUILDINGS, canonicalBuilding, {
-          level: primary.targetLevel,
-          upgradedAt: now,
+      const owner = await prisma.city.findUnique({ where: { id: primary.cityId }, select: { userId: true, worldId: true, createdAt: true } });
+      if (owner) await ensurePlayerWorldProfile(owner.userId, owner.worldId, owner.createdAt);
+      const completed = await (prisma as any).$transaction(async (tx: any) => {
+        const claimed = await tx.buildQueue.updateMany({
+          where: { id: primary.id, isComplete: false, completesAt: { lte: nowDate } },
+          data: { isComplete: true },
         });
-      } else {
-        await deleteBuildQueues(allQueues);
-        continue;
-      }
-
-      await deleteBuildQueues(allQueues);
-
-      const updatedCityBuildings = await db.from(COLLECTIONS.BUILDINGS)
-        .eq('cityId', primary.cityId)
-        .get() as any;
-
-      const stats = calculateCityStats(updatedCityBuildings.data ?? []);
-      await mergeRecordByLogicalId(COLLECTIONS.CITIES, primary.cityId, {
+        if (!claimed.count) return false;
+        const freshBuilding = canonicalBuilding?.id
+          ? await tx.building.findUnique({ where: { id: canonicalBuilding.id } })
+          : null;
+        if (!freshBuilding) {
+          await tx.buildQueue.deleteMany({ where: { id: { in: allQueues.map((queue) => queue.id) } } });
+          return false;
+        }
+        if (freshBuilding && freshBuilding.level < primary.targetLevel) {
+          await tx.building.update({ where: { id: freshBuilding.id }, data: { level: primary.targetLevel, upgradedAt: nowDate } });
+        }
+        await tx.buildQueue.deleteMany({ where: { id: { in: allQueues.map((queue) => queue.id) } } });
+        const updatedBuildings = await tx.building.findMany({ where: { cityId: primary.cityId } });
+        const stats = calculateCityStats(updatedBuildings as any[]);
+        await tx.city.update({ where: { id: primary.cityId }, data: {
           goldPerHour: stats.production.goldPerHour,
           woodPerHour: stats.production.woodPerHour,
           stonePerHour: stats.production.stonePerHour,
@@ -218,9 +279,29 @@ async function processBuildQueues() {
           maxWood: stats.storage.maxWood,
           maxStone: stats.storage.maxStone,
           maxFood: stats.storage.maxFood,
+        } });
+        const gained = Math.max(0, primary.targetLevel - (freshBuilding?.level ?? currentLevel));
+        if (owner && gained > 0) {
+          await recordPlayerWorldEventsTx(tx, [{
+            sourceKey: `building-level:${primary.id}`,
+            userId: owner.userId,
+            worldId: owner.worldId,
+            type: 'BUILDING_LEVEL_GAINED',
+            deltas: { buildingLevelsGained: gained },
+          }], nowDate);
+        }
+        if (owner) await enqueueRealtimeEventTx(tx, {
+          sourceKey: `building-completed:${primary.id}`,
+          type: 'BUILDING_COMPLETED',
+          worldId: owner.worldId,
+          cityId: primary.cityId,
+          targetUserIds: [owner.userId],
+          payload: { queueId: primary.id, buildingId: primary.buildingId, buildingType: primary.buildingType, level: primary.targetLevel },
+          occurredAt: nowDate,
         });
-
-      console.log(`✅ Build completed: ${primary.buildingType} → L${primary.targetLevel} (city: ${primary.cityId})`);
+        return true;
+      });
+      if (completed) console.log(`✅ Build completed: ${primary.buildingType} → L${primary.targetLevel} (city: ${primary.cityId})`);
     }
   }
 }
@@ -278,26 +359,30 @@ async function processTrainingQueues() {
 
   for (const queue of queues.data ?? []) {
     if (new Date(queue.completesAt) <= nowDate) {
-      const existing = await db.from(COLLECTIONS.UNITS)
-        .eq('cityId', queue.cityId)
-        .eq('type', queue.unitType)
-        .get() as any;
-
-      if (existing.data?.length > 0) {
-        const current = existing.data[0];
-        await mergeRecordBySelector(COLLECTIONS.UNITS, current, { count: current.count + queue.count });
-      } else {
-        await db.from(COLLECTIONS.UNITS).insert({
-          id: crypto.randomUUID(),
-          cityId: queue.cityId,
-          type: queue.unitType,
-          count: queue.count,
+      const owner = await prisma.city.findUnique({ where: { id: queue.cityId }, select: { userId: true, worldId: true } });
+      const completed = await prisma.$transaction(async (tx) => {
+        const claimed = await tx.trainingQueue.updateMany({
+          where: { id: queue.id, isComplete: false, completesAt: { lte: nowDate } },
+          data: { isComplete: true },
         });
-      }
-
-      await mergeRecordBySelector(COLLECTIONS.TRAINING_QUEUES, queue, { isComplete: true });
-
-      console.log(`✅ Training completed: ${queue.count} ${queue.unitType} (city: ${queue.cityId})`);
+        if (!claimed.count) return false;
+        await tx.cityUnit.upsert({
+          where: { cityId_type: { cityId: queue.cityId, type: queue.unitType } },
+          create: { id: crypto.randomUUID(), cityId: queue.cityId, type: queue.unitType, count: queue.count },
+          update: { count: { increment: queue.count } },
+        });
+        if (owner) await enqueueRealtimeEventTx(tx, {
+          sourceKey: `training-completed:${queue.id}`,
+          type: 'TRAINING_COMPLETED',
+          worldId: owner.worldId,
+          cityId: queue.cityId,
+          targetUserIds: [owner.userId],
+          payload: { queueId: queue.id, unitType: queue.unitType, count: queue.count },
+          occurredAt: nowDate,
+        });
+        return true;
+      });
+      if (completed) console.log(`✅ Training completed: ${queue.count} ${queue.unitType} (city: ${queue.cityId})`);
     }
   }
 }
@@ -306,11 +391,22 @@ async function processTrainingQueues() {
 
 async function processResourceTicks() {
   const now = new Date();
+  const winterWorlds = await prisma.worldSeasonState.findMany({
+    where: { currentSeason: 'WINTER', intensity: { gt: 0 } },
+    select: { worldId: true },
+  });
+  const winterWorldIds = winterWorlds.map((item) => item.worldId);
+  const productionEventActive = getActiveEventEffect()?.type === 'PRODUCTION_MULTIPLIER';
+  // Outside winter and production event windows, ordinary accrual is settled
+  // from the shared ledger when a city is read or modified; don't sweep every
+  // city on a minute timer.
+  if (!winterWorldIds.length && !productionEventActive) return;
   const eligibleCities = await prisma.city.findMany({
     where: {
       lastResourceUpdate: {
         lte: new Date(now.getTime() - RESOURCE_TICK_MIN_ELAPSED_MS),
       },
+      ...(!productionEventActive ? { worldId: { in: winterWorldIds } } : {}),
     },
     include: { units: true },
     orderBy: { lastResourceUpdate: 'asc' },
@@ -334,11 +430,11 @@ async function processResourceTicks() {
 
   // Preload alliance effects to avoid N+1 queries per city
   const userIds = new Set(eligibleCities.map((city: any) => city.userId).filter(Boolean));
-  const allianceEffectsByUserId = new Map<string, any[]>();
+  const allianceEffectsByUserWorld = new Map<string, any[]>();
   if (userIds.size > 0) {
     const memberships = await prisma.allianceMember.findMany({
-      where: { userId: { in: [...userIds] } },
-      select: { userId: true, allianceId: true },
+      where: { userId: { in: [...userIds] }, worldId: { in: worldIds } },
+      select: { userId: true, worldId: true, allianceId: true },
     });
     const allianceIds = new Set(memberships.map((m: any) => m.allianceId).filter(Boolean));
     if (allianceIds.size > 0) {
@@ -357,7 +453,7 @@ async function processResourceTicks() {
       }
       for (const m of memberships) {
         if (m.allianceId) {
-          allianceEffectsByUserId.set(m.userId, effectsByAllianceId.get(m.allianceId) ?? []);
+          allianceEffectsByUserWorld.set(`${m.userId}:${m.worldId}`, effectsByAllianceId.get(m.allianceId) ?? []);
         }
       }
     }
@@ -365,7 +461,7 @@ async function processResourceTicks() {
 
   for (const city of eligibleCities) {
     const lastUpdate = new Date(city.lastResourceUpdate ?? city.createdAt);
-    const hoursElapsed = (now.getTime() - lastUpdate.getTime()) / (1000 * 60 * 60);
+    const hoursElapsed = Math.max(0, (now.getTime() - lastUpdate.getTime()) / (1000 * 60 * 60));
 
     if (hoursElapsed < 0.001) continue;
 
@@ -374,7 +470,7 @@ async function processResourceTicks() {
     const isWinter = seasonState?.currentSeason === 'WINTER';
     const worldCfg = configByWorld.get(cityWorldId) ?? null;
 
-    const activeAllianceEffects = allianceEffectsByUserId.get(city.userId) ?? [];
+    const activeAllianceEffects = allianceEffectsByUserWorld.get(`${city.userId}:${cityWorldId}`) ?? [];
     const effective = await calculateEffectiveProduction({
       goldPerHour: city.goldPerHour ?? 0,
       woodPerHour: city.woodPerHour ?? 0,
@@ -386,9 +482,17 @@ async function processResourceTicks() {
       seasonState,
       cityPosX: city.posX ?? 0,
       cityPosY: city.posY ?? 0,
+      worldId: cityWorldId,
     });
 
-    let newFood = Math.min(city.maxFood, Math.floor(city.food + effective.production.foodPerHour * hoursElapsed));
+    const settlement = settleCityResourceLedger(
+      { gold: city.gold, wood: city.wood, stone: city.stone, food: city.food, gems: city.gems },
+      effective.production,
+      { maxGold: city.maxGold, maxWood: city.maxWood, maxStone: city.maxStone, maxFood: city.maxFood },
+      lastUpdate,
+      now,
+    );
+    let newFood = settlement.resources.food;
 
     // Winter pressure: troop food consumption
     const units: Record<UnitType, number> = { WARRIOR: 0, ARCHER: 0, CAVALRY: 0, SIEGE: 0, SPY: 0, PIKEMAN: 0, CROSSBOWMAN: 0, CATAPULT: 0 };
@@ -458,16 +562,16 @@ async function processResourceTicks() {
       }
     }
 
-    const newGold = Math.min(city.maxGold, Math.floor(city.gold + effective.production.goldPerHour * hoursElapsed));
-    const newWood = Math.min(city.maxWood, Math.floor(city.wood + effective.production.woodPerHour * hoursElapsed));
-    const newStone = Math.min(city.maxStone, Math.floor(city.stone + effective.production.stonePerHour * hoursElapsed));
+    const newGold = settlement.resources.gold;
+    const newWood = settlement.resources.wood;
+    const newStone = settlement.resources.stone;
 
     await db.from(COLLECTIONS.CITIES).eq('id', city.id).merge({
         gold: newGold,
         wood: newWood,
         stone: newStone,
         food: newFood,
-        lastResourceUpdate: now.toISOString(),
+        lastResourceUpdate: settlement.lastResourceUpdate.toISOString(),
       }).execute() as any;
   }
 }
@@ -516,6 +620,55 @@ async function resolveAndProcessBattle(battle: any) {
     attackerUnits[u.type] = (attackerUnits[u.type] || 0) + u.count;
   }
 
+  const attackerCity = attackerCityRes.data;
+  const defenderCity = defenderCityRes.data;
+  const untouchedReturn = async (reason: string) => {
+    const returnSeconds = 30;
+    const returnsAt = new Date(now.getTime() + returnSeconds * 1000);
+    await (prisma as any).$transaction(async (tx: any) => {
+      const claimed = await tx.battle.updateMany({
+        where: { id: battleId, status: 'MARCHING' },
+        data: {
+          status: 'RETURNING',
+          resolvedAt: now,
+          returnsAt,
+          loot: { gold: 0, wood: 0, stone: 0, food: 0, gems: 0 },
+          result: { victory: false, attackerLosses: {}, defenderLosses: {}, attackerSurvivors: attackerUnits, blocked: reason },
+        },
+      });
+      if (!claimed.count) return;
+      await recordWorldRoadTrafficTx(tx, {
+        worldId: attackerCity?.worldId,
+        sourceKey: `battle:${battleId}:outbound`,
+        kind: 'MILITARY',
+        path: battle.terrainSnapshot,
+        weight: trafficWeightFromUnits(battle.units),
+        occurredAt: now,
+      });
+      await enqueueMovementStateTx(tx, {
+        movementId: battleId,
+        movementType: 'ATTACK',
+        status: 'RETURNING',
+        cityIds: [battle.attackerCityId, battle.defenderCityId],
+        returnsAt,
+        occurredAt: now,
+      });
+    });
+    console.warn(`Battle ${battleId} returned without combat: ${reason}`);
+  };
+  if (!attackerCity || !defenderCity) {
+    await untouchedReturn('city_missing');
+    return;
+  }
+  if ((attackerCity.worldId ?? 'default') !== (defenderCity.worldId ?? 'default')) {
+    await untouchedReturn('cross_world');
+    return;
+  }
+  if (await isCityProtected(defenderCity, now)) {
+    await untouchedReturn('city_protected');
+    return;
+  }
+
   // WALL is legacy; TOWER now provides both the defensive bonus and tower damage.
   const defenderBuildings = defenderBuildingsRes.data ?? [];
   const tower = defenderBuildings.find((b: any) => b.type === 'TOWER');
@@ -528,7 +681,7 @@ async function resolveAndProcessBattle(battle: any) {
   const towerLevel = tower?.level ?? 0;
   const defenderTechBonuses = defenderCityRes.data?.techBonuses ?? undefined;
   const attackerTechBonuses = attackerCityRes.data?.techBonuses ?? undefined;
-  const attackerEffects = (await getActiveAllianceEffects(attackerCityRes.data?.userId))
+  const attackerEffects = (await getActiveAllianceEffects(attackerCityRes.data?.userId, attackerCityRes.data?.worldId))
     .filter((effect: any) => effect.type === 'DISHONOR_ATTACK');
   const attackerAttackMultiplier = Math.max(0.1, 1 + attackerEffects.reduce((sum: number, effect: any) => sum + Number(effect.value ?? 0), 0));
 
@@ -544,119 +697,227 @@ async function resolveAndProcessBattle(battle: any) {
   );
 
   // Calculate loot based on surviving attacker's carry
-  const defenderResources = {
-    gold: defenderCityRes.data?.gold ?? 0,
-    wood: defenderCityRes.data?.wood ?? 0,
-    stone: defenderCityRes.data?.stone ?? 0,
-    food: defenderCityRes.data?.food ?? 0,
-    gems: 0,
-  };
-  const baseLoot = calculateLoot(result.attackerSurvivors, defenderResources);
   const pvpEventEffect = getActiveEventEffect();
   const pvpLootMult = pvpEventEffect?.type === 'PVP_LOOT_MULTIPLIER' ? pvpEventEffect.value : 1;
-  const loot = pvpLootMult !== 1
-    ? { gold: Math.floor(baseLoot.gold * pvpLootMult), wood: Math.floor(baseLoot.wood * pvpLootMult), stone: Math.floor(baseLoot.stone * pvpLootMult), food: Math.floor(baseLoot.food * pvpLootMult), gems: baseLoot.gems }
-    : baseLoot;
+  let loot = calculateProtectedLootAmounts(
+    calculateLoot(result.attackerSurvivors, { gold: defenderCity.gold, wood: defenderCity.wood, stone: defenderCity.stone, food: defenderCity.food, gems: 0 }),
+    defenderCity,
+    pvpLootMult,
+  );
 
   // Calculate return travel time (same distance, same slowest unit speed)
   const speeds = Object.entries(result.attackerSurvivors)
     .filter(([, count]) => count > 0)
     .map(([type]) => getUnitStats(type as any, 1, attackerTechBonuses).speed);
   const minSpeed = speeds.length > 0 ? Math.min(...speeds) : 60;
-  const worldConfig = await getWorldConfig(attackerCityRes.data?.worldId);
-  const terrainSpeed = calculatePathSpeedMultiplier(
-    attackerCityRes.data?.posX ?? 0,
-    attackerCityRes.data?.posY ?? 0,
-    defenderCityRes.data?.posX ?? 0,
-    defenderCityRes.data?.posY ?? 0,
-    worldConfig.map.width,
-    worldConfig.map.height
-  );
+  const terrainSnapshot = battle.terrainSnapshot as { speedMultiplier?: number; travelTimeMultiplier?: number; terrainVersion?: string; path?: { x: number; y: number }[] } | null;
+  const returnTerrainSpeed = terrainSnapshot?.speedMultiplier
+    ?? (await calculateWorldMovementTerrainProfile(attackerCityRes.data?.worldId, { x: attackerCityRes.data?.posX ?? 0, y: attackerCityRes.data?.posY ?? 0 }, { x: defenderCityRes.data?.posX ?? 0, y: defenderCityRes.data?.posY ?? 0 })).speedMultiplier;
   const returnTime = calculateTravelTimeWithMultiplier(
     attackerCityRes.data?.posX ?? 0,
     attackerCityRes.data?.posY ?? 0,
     defenderCityRes.data?.posX ?? 0,
     defenderCityRes.data?.posY ?? 0,
     minSpeed,
-    terrainSpeed
+    returnTerrainSpeed
   );
   const returnsAt = new Date(now.getTime() + returnTime * 1000).toISOString();
 
-  // Apply defender losses immediately
-  for (const [type, lossCount] of Object.entries(result.defenderLosses)) {
-    const existing = defenderUnitsRes.data?.find((u: any) => u.type === type);
-    if (existing) {
-      const newCount = Math.max(0, existing.count - lossCount);
-      if (newCount > 0) {
-        await mergeRecordBySelector(COLLECTIONS.UNITS, existing, { count: newCount });
-      } else {
-        await deleteRecordBySelector(COLLECTIONS.UNITS, existing);
-      }
+  const attackerName = attackerCityRes.data?.name ?? 'Unknown';
+  const defenderName = defenderCityRes.data?.name ?? 'Unknown';
+  const [attackerUser, defenderUser] = await Promise.all([
+    prisma.user.findUnique({ where: { id: attackerCity.userId }, select: { isBot: true } }),
+    prisma.user.findUnique({ where: { id: defenderCity.userId }, select: { isBot: true } }),
+  ]);
+  const worldId = attackerCity.worldId;
+  const attackerIsBot = !!attackerUser?.isBot;
+  const defenderIsBot = !!defenderUser?.isBot;
+  const humanVsHuman = !attackerIsBot && !defenderIsBot && attackerCity.userId !== defenderCity.userId;
+  const attackerLostCount = sumUnitCounts(result.attackerLosses);
+  const defenderLostCount = sumUnitCounts(result.defenderLosses);
+  const attackerWon = !!result.victory;
+  const competitiveEvents: any[] = [];
+  if (attackerCity.userId && defenderCity.userId && attackerCity.userId !== defenderCity.userId) {
+    await Promise.all([
+      ensurePlayerWorldProfile(attackerCity.userId, worldId),
+      ensurePlayerWorldProfile(defenderCity.userId, worldId),
+    ]);
+    if (!attackerIsBot && !defenderIsBot) {
+      competitiveEvents.push({
+        sourceKey: `city-battle:${battleId}:${attackerCity.userId}`,
+        userId: attackerCity.userId,
+        worldId,
+        type: 'PVP_BATTLE',
+        deltas: {
+          [attackerWon ? 'pvpWins' : 'pvpLosses']: 1,
+          pvpUnitsKilled: defenderLostCount,
+          pvpUnitsLost: attackerLostCount,
+        },
+      }, {
+        sourceKey: `city-battle:${battleId}:${defenderCity.userId}`,
+        userId: defenderCity.userId,
+        worldId,
+        type: 'PVP_DEFENSE',
+        deltas: {
+          [attackerWon ? 'pvpLosses' : 'pvpWins']: 1,
+          pvpUnitsKilled: attackerLostCount,
+          pvpUnitsLost: defenderLostCount,
+          [attackerWon ? 'defenseLosses' : 'defenseWins']: 1,
+          defenseUnitsKilled: attackerLostCount,
+          defenseUnitsLost: defenderLostCount,
+        },
+      });
+    } else {
+      const humanIsAttacker = !attackerIsBot;
+      const humanId = humanIsAttacker ? attackerCity.userId : defenderCity.userId;
+      const botId = humanIsAttacker ? defenderCity.userId : attackerCity.userId;
+      const humanWon = humanIsAttacker ? attackerWon : !attackerWon;
+      const humanKilled = humanIsAttacker ? defenderLostCount : attackerLostCount;
+      const humanLost = humanIsAttacker ? attackerLostCount : defenderLostCount;
+      competitiveEvents.push({
+        sourceKey: `bot-battle:${battleId}:${humanId}`,
+        userId: humanId,
+        worldId,
+        type: 'PVE_BOT_BATTLE',
+        deltas: {
+          [humanWon ? 'pveWins' : 'pveLosses']: 1,
+          pveBotWins: humanWon ? 1 : 0,
+          pveUnitsKilled: humanKilled,
+          pveUnitsLost: humanLost,
+        },
+      }, {
+        sourceKey: `bot-battle:${battleId}:${botId}`,
+        userId: botId,
+        worldId,
+        type: 'BOT_BATTLE',
+        deltas: {
+          [humanWon ? 'botLosses' : 'botWins']: 1,
+          botUnitsKilled: humanLost,
+          botUnitsLost: humanKilled,
+        },
+      });
     }
   }
 
-  // Deduct loot from defender
-  if (result.victory) {
-    await mergeRecordByLogicalId(COLLECTIONS.CITIES, battle.defenderCityId, {
-      gold: Math.max(0, defenderResources.gold - loot.gold),
-      wood: Math.max(0, defenderResources.wood - loot.wood),
-      stone: Math.max(0, defenderResources.stone - loot.stone),
-      food: Math.max(0, defenderResources.food - loot.food),
-      lastResourceUpdate: nowIso,
+  const resolutionState = await (prisma as any).$transaction(async (tx: any) => {
+    const claimed = await tx.battle.updateMany({
+      where: { id: battleId, status: 'MARCHING' },
+      data: { status: 'ONGOING' },
     });
+    if (!claimed.count) return 'skipped';
+    const freshDefender = await tx.city.findUnique({ where: { id: battle.defenderCityId } });
+    const freshAttacker = await tx.city.findUnique({ where: { id: battle.attackerCityId }, select: { worldId: true } });
+    if (!freshDefender || !freshAttacker || freshAttacker.worldId !== freshDefender.worldId || await isCityProtected(freshDefender, now, tx)) {
+      await tx.battle.update({
+        where: { id: battleId },
+        data: {
+          status: 'RETURNING',
+          resolvedAt: now,
+          returnsAt: new Date(now.getTime() + 30_000),
+          loot: { gold: 0, wood: 0, stone: 0, food: 0, gems: 0 },
+          result: { victory: false, attackerLosses: {}, defenderLosses: {}, attackerSurvivors: attackerUnits, blocked: 'city_protected_or_cross_world' },
+        },
+      });
+      await recordWorldRoadTrafficTx(tx, {
+        worldId: freshAttacker?.worldId,
+        sourceKey: `battle:${battleId}:outbound`,
+        kind: 'MILITARY', path: battle.terrainSnapshot,
+        weight: trafficWeightFromUnits(battle.units), occurredAt: now,
+      });
+      await enqueueMovementStateTx(tx, {
+        movementId: battleId,
+        movementType: 'ATTACK',
+        status: 'RETURNING',
+        cityIds: [battle.attackerCityId, battle.defenderCityId],
+        returnsAt: new Date(now.getTime() + 30_000),
+        occurredAt: now,
+      });
+      return 'blocked';
+    }
+
+    for (const [type, lossCount] of Object.entries(result.defenderLosses)) {
+      const currentUnit = await tx.cityUnit.findFirst({ where: { cityId: battle.defenderCityId, type } });
+      if (!currentUnit) continue;
+      const remaining = Math.max(0, currentUnit.count - Number(lossCount));
+      if (remaining > 0) await tx.cityUnit.update({ where: { id: currentUnit.id }, data: { count: remaining } });
+      else await tx.cityUnit.delete({ where: { id: currentUnit.id } });
+    }
+
+    const freshBaseLoot = calculateLoot(result.attackerSurvivors, {
+      gold: freshDefender.gold, wood: freshDefender.wood, stone: freshDefender.stone, food: freshDefender.food, gems: 0,
+    });
+    loot = result.victory
+      ? calculateProtectedLootAmounts(freshBaseLoot, freshDefender, pvpLootMult)
+      : { gold: 0, wood: 0, stone: 0, food: 0, gems: 0 };
+    if (result.victory) {
+      await tx.city.update({
+        where: { id: battle.defenderCityId },
+        data: {
+          gold: Math.max(0, freshDefender.gold - loot.gold),
+          wood: Math.max(0, freshDefender.wood - loot.wood),
+          stone: Math.max(0, freshDefender.stone - loot.stone),
+          food: Math.max(0, freshDefender.food - loot.food),
+          lastResourceUpdate: now,
+        },
+      });
+    }
+    const conquest = humanVsHuman
+      ? await recordConquestOutcomeTx(tx, battle.attackerCityId, battle.defenderCityId, attackerWon, now)
+      : null;
+    await tx.battle.update({
+      where: { id: battleId },
+      data: {
+        status: 'RETURNING',
+        conquestProcessed: humanVsHuman,
+        resolvedAt: now,
+        returnsAt: new Date(returnsAt),
+        loot,
+        result: {
+          victory: result.victory,
+          attackerLosses: result.attackerLosses,
+          defenderLosses: result.defenderLosses,
+          attackerSurvivors: result.attackerSurvivors,
+        },
+      },
+    });
+    await recordWorldRoadTrafficTx(tx, {
+      worldId,
+      sourceKey: `battle:${battleId}:outbound`,
+      kind: 'MILITARY', path: battle.terrainSnapshot,
+      weight: trafficWeightFromUnits(battle.units), occurredAt: now,
+    });
+    await tx.battleReport.createMany({ data: [
+      {
+        id: crypto.randomUUID(), battleId, cityId: battle.attackerCityId,
+        attackerCityId: battle.attackerCityId, defenderCityId: battle.defenderCityId,
+        attackerName, defenderName, status: result.victory ? 'VICTORY' : 'DEFEAT',
+        attackerLosses: result.attackerLosses, defenderLosses: result.defenderLosses,
+        loot: result.victory ? loot : undefined, read: false, createdAt: now,
+      },
+      {
+        id: crypto.randomUUID(), battleId, cityId: battle.defenderCityId,
+        attackerCityId: battle.attackerCityId, defenderCityId: battle.defenderCityId,
+        attackerName, defenderName, status: result.victory ? 'DEFEAT' : 'VICTORY',
+        attackerLosses: result.attackerLosses, defenderLosses: result.defenderLosses,
+        loot: result.victory ? loot : undefined, read: false, createdAt: now,
+      },
+    ] });
+    await recordPlayerWorldEventsTx(tx, competitiveEvents, now);
+    await enqueueMovementStateTx(tx, {
+      movementId: battleId,
+      movementType: 'ATTACK',
+      status: 'RETURNING',
+      cityIds: [battle.attackerCityId, battle.defenderCityId],
+      returnsAt: new Date(returnsAt),
+      occurredAt: now,
+    });
+    return { state: 'resolved', recovery: conquest?.recovery ?? null };
+  });
+  if (resolutionState === 'skipped' || resolutionState === 'blocked') {
+    if (resolutionState === 'blocked') console.warn(`Battle ${battleId} returned without combat due to protection/world validation`);
+    return;
   }
-
-  // Update battle status
-  await mergeRecordByLogicalId(COLLECTIONS.BATTLES, battleId, {
-    status: 'RETURNING',
-    resolvedAt: nowIso,
-    returnsAt,
-    loot,
-    result: {
-      victory: result.victory,
-      attackerLosses: result.attackerLosses,
-      defenderLosses: result.defenderLosses,
-      attackerSurvivors: result.attackerSurvivors,
-    },
-  });
-
-  // Create battle reports for both sides
-  const attackerName = attackerCityRes.data?.name ?? 'Unknown';
-  const defenderName = defenderCityRes.data?.name ?? 'Unknown';
-
-  // Attacker report
-  await db.from(COLLECTIONS.BATTLE_REPORTS).insert({
-    id: crypto.randomUUID(),
-    battleId,
-    cityId: battle.attackerCityId,
-    attackerCityId: battle.attackerCityId,
-    defenderCityId: battle.defenderCityId,
-    attackerName,
-    defenderName,
-    status: result.victory ? 'VICTORY' : 'DEFEAT',
-    attackerLosses: result.attackerLosses,
-    defenderLosses: result.defenderLosses,
-    loot: result.victory ? loot : undefined,
-    read: false,
-    createdAt: nowIso,
-  });
-
-  // Defender report
-  await db.from(COLLECTIONS.BATTLE_REPORTS).insert({
-    id: crypto.randomUUID(),
-    battleId,
-    cityId: battle.defenderCityId,
-    attackerCityId: battle.attackerCityId,
-    defenderCityId: battle.defenderCityId,
-    attackerName,
-    defenderName,
-    status: result.victory ? 'DEFEAT' : 'VICTORY', // Opposite perspective
-    attackerLosses: result.attackerLosses,
-    defenderLosses: result.defenderLosses,
-    loot: result.victory ? loot : undefined,
-    read: false,
-    createdAt: nowIso,
-  });
+  if (resolutionState.recovery) await publishConquestRecovery(resolutionState.recovery);
 
   console.log(
     `⚔️ Battle resolved: ${result.victory ? 'ATTACKER WON' : 'DEFENDER WON'} | ` +
@@ -727,54 +988,109 @@ async function processBattleReturn(battle: any) {
     return;
   }
 
-  // Add surviving troops back to attacker
-  for (const [type, count] of Object.entries(result.attackerSurvivors)) {
-    if ((count as number) <= 0) continue;
-
-    const existing = await db.from(COLLECTIONS.UNITS)
-      .eq('cityId', battle.attackerCityId)
-      .eq('type', type)
-      .get() as any;
-
-    if (existing.data?.length > 0) {
-      const current = existing.data[0];
-      await mergeRecordBySelector(COLLECTIONS.UNITS, current, { count: current.count + (count as number) });
-    } else {
-      await db.from(COLLECTIONS.UNITS).insert({
-        id: crypto.randomUUID(),
-        cityId: battle.attackerCityId,
-        type,
-        count: count as number,
+  if (battle.rallyId) {
+    const returned = await (prisma as any).$transaction(async (tx: any) => {
+      const claimed = await tx.battle.updateMany({
+        where: { id: battleId, status: 'RETURNING' },
+        data: { status: result.victory ? 'VICTORY' : 'DEFEAT' },
       });
-    }
+      if (!claimed.count) return false;
+      const participants = await tx.rallyParticipant.findMany({ where: { rallyId: battle.rallyId }, select: { cityId: true, units: true } });
+      const originCity = await tx.city.findUnique({ where: { id: battle.attackerCityId }, select: { worldId: true } });
+      await recordWorldRoadTrafficTx(tx, {
+        worldId: originCity?.worldId,
+        sourceKey: `battle:${battleId}:return`, kind: 'MILITARY',
+        path: reverseWorldTrafficPath(battle.terrainSnapshot),
+        weight: trafficWeightFromUnits(result.attackerSurvivors), occurredAt: new Date(now),
+      });
+      const allocations = allocateRallySurvivors(participants, result.attackerSurvivors ?? {});
+      for (const [key, count] of Object.entries(allocations)) {
+        if (count <= 0) continue;
+        const [cityId, type] = key.split(':');
+        await tx.cityUnit.upsert({
+          where: { cityId_type: { cityId, type } },
+          create: { id: crypto.randomUUID(), cityId, type, count },
+          update: { count: { increment: count } },
+        });
+      }
+      if (result.victory && battle.loot) {
+        const city = await tx.city.findUnique({ where: { id: battle.attackerCityId } });
+        if (city) {
+          const received = addResources(
+            { gold: city.gold, wood: city.wood, stone: city.stone, food: city.food, gems: city.gems },
+            battle.loot,
+          );
+          await tx.city.update({ where: { id: city.id }, data: {
+            gold: Math.min(city.maxGold, received.gold),
+            wood: Math.min(city.maxWood, received.wood),
+            stone: Math.min(city.maxStone, received.stone),
+            food: Math.min(city.maxFood, received.food),
+            lastResourceUpdate: new Date(now),
+          } });
+        }
+      }
+      await enqueueMovementStateTx(tx, {
+        movementId: battleId,
+        movementType: 'RALLY',
+        status: result.victory ? 'VICTORY' : 'DEFEAT',
+        cityIds: participants.map((participant: { cityId: string }) => participant.cityId),
+        occurredAt: new Date(now),
+      });
+      return true;
+    });
+    if (returned) console.log(`✅ Rally battle completed: ${result.victory ? 'VICTORY' : 'DEFEAT'} | surviving troops returned to their origin cities`);
+    return;
   }
 
-  // Add loot to attacker's resources
-  if (result.victory && battle.loot) {
-    const cityRes = await db.from(COLLECTIONS.CITIES).eq('id', battle.attackerCityId).getFirst() as any;
-    const city = cityRes.data;
-    if (city) {
-      const newResources = addResources(
-        { gold: city.gold, wood: city.wood, stone: city.stone, food: city.food, gems: city.gems },
-        battle.loot
-      );
-      await mergeRecordBySelector(COLLECTIONS.CITIES, city, {
-        gold: Math.min(city.maxGold, newResources.gold),
-        wood: Math.min(city.maxWood, newResources.wood),
-        stone: Math.min(city.maxStone, newResources.stone),
-        food: Math.min(city.maxFood, newResources.food),
-        lastResourceUpdate: now,
-      });
-    }
-  }
-
-  // Mark battle as completed
   const finalStatus = result.victory ? 'VICTORY' : 'DEFEAT';
-  await mergeRecordByLogicalId(COLLECTIONS.BATTLES, battleId, {
-    status: finalStatus,
+  const returned = await (prisma as any).$transaction(async (tx: any) => {
+    const claimed = await tx.battle.updateMany({
+      where: { id: battleId, status: 'RETURNING' },
+      data: { status: finalStatus },
+    });
+    if (!claimed.count) return false;
+
+    for (const [type, count] of Object.entries(result.attackerSurvivors ?? {})) {
+      const survivors = Math.max(0, Math.floor(Number(count) || 0));
+      if (!survivors) continue;
+      await tx.cityUnit.upsert({
+        where: { cityId_type: { cityId: battle.attackerCityId, type } },
+        create: { id: crypto.randomUUID(), cityId: battle.attackerCityId, type, count: survivors },
+        update: { count: { increment: survivors } },
+      });
+    }
+
+    const city = await tx.city.findUnique({ where: { id: battle.attackerCityId } });
+    if (city) await recordWorldRoadTrafficTx(tx, {
+      worldId: city.worldId,
+      sourceKey: `battle:${battleId}:return`, kind: 'MILITARY',
+      path: reverseWorldTrafficPath(battle.terrainSnapshot),
+      weight: trafficWeightFromUnits(result.attackerSurvivors), occurredAt: new Date(now),
+    });
+    if (city && result.victory && battle.loot) {
+      const received = addResources(
+        { gold: city.gold, wood: city.wood, stone: city.stone, food: city.food, gems: city.gems ?? 0 },
+        battle.loot,
+      );
+      await tx.city.update({ where: { id: city.id }, data: {
+        gold: Math.min(city.maxGold, received.gold),
+        wood: Math.min(city.maxWood, received.wood),
+        stone: Math.min(city.maxStone, received.stone),
+        food: Math.min(city.maxFood, received.food),
+        lastResourceUpdate: new Date(now),
+      } });
+    }
+    await enqueueMovementStateTx(tx, {
+      movementId: battleId,
+      movementType: battle.rallyId ? 'RALLY' : 'ATTACK',
+      status: finalStatus,
+      cityIds: [battle.attackerCityId, battle.defenderCityId],
+      occurredAt: new Date(now),
+    });
+    return true;
   });
 
-  console.log(`✅ Battle completed: ${finalStatus} | Troops returned to ${battle.attackerCityId}`);
+  if (returned) console.log(`✅ Battle completed: ${finalStatus} | Troops returned to ${battle.attackerCityId}`);
 }
 
 // ─── Barbarian Battle Resolution ───
@@ -819,19 +1135,13 @@ async function resolveAndProcessBarbarianBattle(battle: any) {
   const army = armyRes.data;
   if (!army) {
     // Camp army missing, auto-victory
-    await mergeRecordByLogicalId(COLLECTIONS.BARBARIAN_BATTLES, battleId, {
-      status: 'RETURNING',
-      resolvedAt: nowIso,
-      returnsAt: nowIso,
-      result: {
-        victory: true,
-        attackerLosses: {},
-        defenderLosses: {},
-        attackerSurvivors: attackerUnits,
-        roundsFought: 0,
-      },
-      loot: { gold: 0, wood: 0, stone: 0, food: 0 },
-    });
+    await completeBarbarianCampBattle(battle, attackerCity, {
+      victory: true,
+      attackerLosses: {},
+      defenderLosses: {},
+      attackerSurvivors: attackerUnits,
+      roundsFought: 0,
+    }, { gold: 0, wood: 0, stone: 0, food: 0 }, now, now);
     return;
   }
 
@@ -851,14 +1161,19 @@ async function resolveAndProcessBarbarianBattle(battle: any) {
     .filter(([, count]) => (count as number) > 0)
     .map(([type]) => getUnitStats(type as any, 1, attackerTechBonuses).speed);
   const minSpeed = speeds.length > 0 ? Math.min(...speeds) : 60;
-  const returnTime = Math.max(10, Math.floor(minSpeed * 2)); // simplified return time
+  const campRes = await db.from(COLLECTIONS.BARBARIAN_CAMPS).eq('id', battle.targetCampId).getFirst() as any;
+  const camp = campRes.data;
+  const outboundTerrain = battle.terrainSnapshot as { speedMultiplier?: number } | null;
+  const returnTerrainSpeed = outboundTerrain?.speedMultiplier
+    ?? (await calculateWorldMovementTerrainProfile(attackerCity?.worldId, { x: attackerCity?.posX ?? 0, y: attackerCity?.posY ?? 0 }, { x: camp?.posX ?? 0, y: camp?.posY ?? 0 })).speedMultiplier;
+  const returnTime = camp && attackerCity
+    ? calculateTravelTimeWithMultiplier(attackerCity.posX, attackerCity.posY, camp.posX, camp.posY, minSpeed, returnTerrainSpeed)
+    : 10;
   const returnsAt = new Date(now.getTime() + returnTime * 1000).toISOString();
 
   // Calculate rewards if victory
   let loot = { gold: 0, wood: 0, stone: 0, food: 0 };
   if (result.victory) {
-    const campRes = await db.from(COLLECTIONS.BARBARIAN_CAMPS).eq('id', battle.targetCampId).getFirst() as any;
-    const camp = campRes.data;
     if (camp) {
       const seasonState = await getSeasonState(camp.worldId ?? attackerCity?.worldId);
       const season = (seasonState?.currentSeason ?? 'SUMMER') as Season;
@@ -874,22 +1189,16 @@ async function resolveAndProcessBarbarianBattle(battle: any) {
     }
   }
 
-  // Update battle status
-  await mergeRecordByLogicalId(COLLECTIONS.BARBARIAN_BATTLES, battleId, {
-    status: 'RETURNING',
-    resolvedAt: nowIso,
-    returnsAt,
-    result: {
-      victory: result.victory,
-      attackerLosses: result.attackerLosses,
-      defenderLosses: result.defenderLosses,
-      attackerSurvivors: result.attackerSurvivors,
-      roundsFought: Math.ceil(result.victory
-        ? (army.power * 2) / (Object.values(attackerUnits).reduce((s: number, v: number) => s + v, 0) * 10)
-        : 10),
-    },
-    loot,
-  });
+  const resolved = await completeBarbarianCampBattle(battle, attackerCity, {
+    victory: result.victory,
+    attackerLosses: result.attackerLosses,
+    defenderLosses: result.defenderLosses,
+    attackerSurvivors: result.attackerSurvivors,
+    roundsFought: Math.ceil(result.victory
+      ? (army.power * 2) / (Object.values(attackerUnits).reduce((s: number, v: number) => s + v, 0) * 10)
+      : 10),
+  }, loot, now, new Date(returnsAt));
+  if (!resolved) return;
 
   console.log(
     `⚔️ Barbarian battle resolved: ${result.victory ? 'VICTORY' : 'DEFEAT'} | ` +
@@ -954,73 +1263,61 @@ async function processBarbarianReturn(battle: any) {
     return;
   }
 
-  // Add surviving troops back to attacker
-  for (const [type, count] of Object.entries(result.attackerSurvivors)) {
-    if ((count as number) <= 0) continue;
-
-    const existing = await db.from(COLLECTIONS.UNITS)
-      .eq('cityId', battle.attackerCityId)
-      .eq('type', type)
-      .get() as any;
-
-    if (existing.data?.length > 0) {
-      const current = existing.data[0];
-      await mergeRecordBySelector(COLLECTIONS.UNITS, current, { count: current.count + (count as number) });
-    } else {
-      await db.from(COLLECTIONS.UNITS).insert({
-        id: crypto.randomUUID(),
-        cityId: battle.attackerCityId,
-        type,
-        count: count as number,
-      });
-    }
-  }
-
-  // Add loot to attacker's resources if victory
-  if (result.victory && battle.loot) {
-    const cityRes = await db.from(COLLECTIONS.CITIES).eq('id', battle.attackerCityId).getFirst() as any;
-    const city = cityRes.data;
-    if (city) {
-      const newResources = addResources(
-        { gold: city.gold, wood: city.wood, stone: city.stone, food: city.food, gems: city.gems ?? 0 },
-        battle.loot
-      );
-      await mergeRecordBySelector(COLLECTIONS.CITIES, city, {
-        gold: Math.min(city.maxGold, newResources.gold),
-        wood: Math.min(city.maxWood, newResources.wood),
-        stone: Math.min(city.maxStone, newResources.stone),
-        food: Math.min(city.maxFood, newResources.food),
-        lastResourceUpdate: now,
-      });
-    }
-
-    // Mark camp as DESPAWNING (will be cleaned up by spawn worker)
-    await mergeRecordByLogicalId(COLLECTIONS.BARBARIAN_CAMPS, battle.targetCampId, {
-      status: 'DESPAWNING',
-      expiresAt: now,
-    });
-
-    // Delete barbarian army
-    const armyRes = await db.from(COLLECTIONS.BARBARIAN_ARMIES).eq('campId', battle.targetCampId).getFirst() as any;
-    if (armyRes.data) {
-      await db.from(COLLECTIONS.BARBARIAN_ARMIES).eq('id', armyRes.data.id).delete();
-    }
-  }
-
-  // Mark battle as completed
   const finalStatus = result.victory ? 'VICTORY' : 'DEFEAT';
-  await mergeRecordByLogicalId(COLLECTIONS.BARBARIAN_BATTLES, battleId, {
-    status: finalStatus,
+  const returned = await (prisma as any).$transaction(async (tx: any) => {
+    const claimed = await tx.barbarianBattle.updateMany({
+      where: { id: battleId, status: 'RETURNING' },
+      data: { status: finalStatus },
+    });
+    if (!claimed.count) return false;
+    for (const [type, count] of Object.entries(result.attackerSurvivors ?? {})) {
+      const survivors = Math.max(0, Math.floor(Number(count) || 0));
+      if (!survivors) continue;
+      await tx.cityUnit.upsert({
+        where: { cityId_type: { cityId: battle.attackerCityId, type } },
+        create: { id: crypto.randomUUID(), cityId: battle.attackerCityId, type, count: survivors },
+        update: { count: { increment: survivors } },
+      });
+    }
+    const city = await tx.city.findUnique({ where: { id: battle.attackerCityId } });
+    if (city) await recordWorldRoadTrafficTx(tx, {
+      worldId: city.worldId,
+      sourceKey: `barbarian-battle:${battleId}:return`, kind: 'MILITARY',
+      path: reverseWorldTrafficPath(battle.terrainSnapshot),
+      weight: trafficWeightFromUnits(result.attackerSurvivors), occurredAt: new Date(now),
+    });
+    if (city && result.victory && battle.loot) {
+      const received = addResources(
+        { gold: city.gold, wood: city.wood, stone: city.stone, food: city.food, gems: city.gems ?? 0 },
+        battle.loot,
+      );
+      await tx.city.update({ where: { id: city.id }, data: {
+        gold: Math.min(city.maxGold, received.gold),
+        wood: Math.min(city.maxWood, received.wood),
+        stone: Math.min(city.maxStone, received.stone),
+        food: Math.min(city.maxFood, received.food),
+        lastResourceUpdate: new Date(now),
+      } });
+      await tx.barbarianCamp.updateMany({ where: { id: battle.targetCampId }, data: { status: 'DESPAWNING', expiresAt: new Date(now) } });
+      await tx.barbarianArmy.deleteMany({ where: { campId: battle.targetCampId } });
+    }
+    await enqueueMovementStateTx(tx, {
+      movementId: battleId,
+      movementType: 'BARBARIAN_ATTACK',
+      status: finalStatus,
+      cityIds: [battle.attackerCityId],
+      occurredAt: new Date(now),
+    });
+    return true;
   });
 
-  console.log(`✅ Barbarian battle completed: ${finalStatus} | Troops returned to ${battle.attackerCityId}`);
+  if (returned) console.log(`✅ Barbarian battle completed: ${finalStatus} | Troops returned to ${battle.attackerCityId}`);
 }
 
 // ─── Research Queues ───
 
 async function processResearchQueues() {
   const nowDate = new Date();
-  const now = nowDate.toISOString();
   const queues = {
     data: await prisma.researchQueue.findMany({
       where: { isComplete: false, completesAt: { lte: nowDate } },
@@ -1034,41 +1331,47 @@ async function processResearchQueues() {
       const cityId = queue.cityId;
       const techId = queue.techId;
       const targetLevel = queue.targetLevel;
-
-      // Upsert city_tech record
-      const existingRes = await db.from(COLLECTIONS.CITY_TECHS)
-        .eq('cityId', cityId)
-        .eq('techId', techId)
-        .get() as any;
-
-      if (existingRes.data?.length > 0) {
-        await mergeRecordBySelector(COLLECTIONS.CITY_TECHS, existingRes.data[0], {
-          level: targetLevel,
-          unlockedAt: now,
+      const owner = await prisma.city.findUnique({ where: { id: cityId }, select: { userId: true, worldId: true, createdAt: true } });
+      if (owner) await ensurePlayerWorldProfile(owner.userId, owner.worldId, owner.createdAt);
+      const completed = await (prisma as any).$transaction(async (tx: any) => {
+        const claimed = await tx.researchQueue.updateMany({
+          where: { id: queue.id, isComplete: false, completesAt: { lte: nowDate } },
+          data: { isComplete: true },
         });
-      } else {
-        await db.from(COLLECTIONS.CITY_TECHS).insert({
-          id: crypto.randomUUID(),
+        if (!claimed.count) return false;
+        const existing = await tx.cityTech.findUnique({ where: { cityId_techId: { cityId, techId } } });
+        const oldLevel = existing?.level ?? 0;
+        if (oldLevel < targetLevel) {
+          await tx.cityTech.upsert({
+            where: { cityId_techId: { cityId, techId } },
+            create: { id: crypto.randomUUID(), cityId, techId, level: targetLevel, unlockedAt: nowDate },
+            update: { level: targetLevel, unlockedAt: nowDate },
+          });
+        }
+        const cityTechs = await tx.cityTech.findMany({ where: { cityId }, select: { techId: true, level: true } });
+        const bonuses = calculateTechBonuses(cityTechs as any[]);
+        await tx.city.update({ where: { id: cityId }, data: { techBonuses: bonuses } });
+        if (owner && oldLevel < targetLevel) {
+          await recordPlayerWorldEventsTx(tx, [{
+            sourceKey: `technology-completed:${queue.id}`,
+            userId: owner.userId,
+            worldId: owner.worldId,
+            type: 'TECHNOLOGY_COMPLETED',
+            deltas: { technologiesCompleted: 1 },
+          }], nowDate);
+        }
+        if (owner && oldLevel < targetLevel) await enqueueRealtimeEventTx(tx, {
+          sourceKey: `research-completed:${queue.id}`,
+          type: 'RESEARCH_COMPLETED',
+          worldId: owner.worldId,
           cityId,
-          techId,
-          level: targetLevel,
-          unlockedAt: now,
+          targetUserIds: [owner.userId],
+          payload: { queueId: queue.id, techId, level: targetLevel },
+          occurredAt: nowDate,
         });
-      }
-
-      // Mark queue complete
-      await mergeRecordBySelector(COLLECTIONS.RESEARCH_QUEUES, queue, { isComplete: true });
-
-      // Recalculate and store tech bonuses on city
-      const cityTechsRes = await db.from(COLLECTIONS.CITY_TECHS)
-        .eq('cityId', cityId)
-        .get() as any;
-      const cityTechs = (cityTechsRes.data ?? []).map((t: any) => ({ techId: t.techId, level: t.level }));
-      const bonuses = calculateTechBonuses(cityTechs);
-
-      await mergeRecordByLogicalId(COLLECTIONS.CITIES, cityId, { techBonuses: bonuses });
-
-      console.log(`🔬 Research completed: ${techId} L${targetLevel} (city: ${cityId})`);
+        return true;
+      });
+      if (completed) console.log(`🔬 Research completed: ${techId} L${targetLevel} (city: ${cityId})`);
     }
   }
 }
@@ -1148,45 +1451,11 @@ async function resolveBarbarianAttack(attack: any) {
     1 // no multiplier
   );
 
-  // Apply defender losses
-  for (const [type, lossCount] of Object.entries(result.defenderLosses)) {
-    const existing = defenderUnitsRes.data?.find((u: any) => u.type === type);
-    if (existing) {
-      const newCount = Math.max(0, existing.count - lossCount);
-      if (newCount > 0) {
-        await mergeRecordBySelector(COLLECTIONS.UNITS, existing, { count: newCount });
-      } else {
-        await deleteRecordBySelector(COLLECTIONS.UNITS, existing);
-      }
-    }
-  }
-
   // Calculate loot if barbarians win
   let loot = { gold: 0, wood: 0, stone: 0, food: 0 };
   if (result.victory) {
-    const config = LOCAL_BARBARIAN_ATTACK_CONFIG;
-
-    const totalResources = {
-      gold: defenderCity.gold ?? 0,
-      wood: defenderCity.wood ?? 0,
-      stone: defenderCity.stone ?? 0,
-      food: defenderCity.food ?? 0,
-    };
-
-    // Loot up to maxLootPercentage but leave minimum survival resources
-    for (const resource of ['gold', 'wood', 'stone', 'food'] as const) {
-      const maxLootable = Math.max(0, totalResources[resource] - config.minSurvivalResources[resource]);
-      loot[resource] = Math.floor(Math.min(maxLootable, totalResources[resource] * config.maxLootPercentage));
-    }
-
-    // Deduct loot from city
-    await db.from(COLLECTIONS.CITIES).eq('id', attack.targetCityId).merge({
-      gold: Math.max(config.minSurvivalResources.gold, totalResources.gold - loot.gold),
-      wood: Math.max(config.minSurvivalResources.wood, totalResources.wood - loot.wood),
-      stone: Math.max(config.minSurvivalResources.stone, totalResources.stone - loot.stone),
-      food: Math.max(config.minSurvivalResources.food, totalResources.food - loot.food),
-      lastResourceUpdate: nowIso,
-    }).execute() as any;
+    // The exact loot is recomputed against fresh stock and warehouse capacity
+    // inside the resolution transaction below.
   }
 
   // Calculate return travel time
@@ -1194,23 +1463,102 @@ async function resolveBarbarianAttack(attack: any) {
     .filter(([, count]) => (count as number) > 0)
     .map(([type]) => getUnitStats(type as any, 1).speed);
   const minSpeed = speeds.length > 0 ? Math.min(...speeds) : 60;
-  const returnTime = Math.max(10, Math.floor(minSpeed * 2));
+  const outboundTerrain = attack.terrainSnapshot as { speedMultiplier?: number } | null;
+  const returnTerrainSpeed = outboundTerrain?.speedMultiplier
+    ?? (camp ? (await calculateWorldMovementTerrainProfile(camp.worldId, { x: camp.posX, y: camp.posY }, { x: defenderCity.posX, y: defenderCity.posY })).speedMultiplier : 1);
+  const returnTime = camp ? calculateTravelTimeWithMultiplier(camp.posX, camp.posY, defenderCity.posX, defenderCity.posY, minSpeed, returnTerrainSpeed) : 10;
   const returnsAt = new Date(now.getTime() + returnTime * 1000).toISOString();
 
-  // Update attack status
-  await db.from(COLLECTIONS.BARBARIAN_ATTACKS).eq('id', attackId).merge({
-    status: 'RETURNING',
-    resolvedAt: nowIso,
-    returnsAt,
-    result: {
+  const defenderOwner = await prisma.user.findUnique({ where: { id: defenderCity.userId }, select: { isBot: true } });
+  await ensurePlayerWorldProfile(defenderCity.userId, defenderCity.worldId, defenderCity.createdAt);
+  const resolution = await (prisma as any).$transaction(async (tx: any) => {
+    const claimed = await tx.barbarianAttack.updateMany({
+      where: { id: attackId, status: 'MARCHING' },
+      data: { status: 'RETURNING', resolvedAt: now, returnsAt: new Date(returnsAt) },
+    });
+    if (!claimed.count) return { state: 'skipped' };
+
+    const freshCity = await tx.city.findUnique({ where: { id: attack.targetCityId } });
+    if (!freshCity || !camp || camp.worldId !== freshCity.worldId || await isCityProtected(freshCity, now, tx)) {
+      await tx.barbarianAttack.update({ where: { id: attackId }, data: {
+        status: 'DEFEAT',
+        result: { victory: false, attackerLosses: {}, defenderLosses: {}, attackerSurvivors: attackerUnits, blocked: 'city_protected_or_cross_world' },
+        loot: { gold: 0, wood: 0, stone: 0, food: 0 },
+      } });
+      return { state: 'blocked' };
+    }
+
+    const actualDefenderLosses: Record<string, number> = {};
+    for (const [type, requestedLoss] of Object.entries(result.defenderLosses)) {
+      const unit = await tx.cityUnit.findUnique({ where: { cityId_type: { cityId: freshCity.id, type } } });
+      const actualLoss = Math.min(unit?.count ?? 0, Number(requestedLoss));
+      if (!unit || actualLoss <= 0) continue;
+      actualDefenderLosses[type] = actualLoss;
+      const remaining = unit.count - actualLoss;
+      if (remaining > 0) await tx.cityUnit.update({ where: { id: unit.id }, data: { count: remaining } });
+      else await tx.cityUnit.delete({ where: { id: unit.id } });
+    }
+
+    const actualLoot = { gold: 0, wood: 0, stone: 0, food: 0 };
+    if (result.victory) {
+      for (const resource of ['gold', 'wood', 'stone', 'food'] as const) {
+        const stock = Math.max(0, Number(freshCity[resource] ?? 0));
+        const capacity = Math.max(0, Number(freshCity[`max${resource[0].toUpperCase()}${resource.slice(1)}`] ?? 0));
+        const reserve = Math.floor(capacity * 0.2);
+        actualLoot[resource] = Math.max(0, Math.min(stock - reserve, Math.floor(stock * LOCAL_BARBARIAN_ATTACK_CONFIG.maxLootPercentage)));
+      }
+      await tx.city.update({ where: { id: freshCity.id }, data: {
+        gold: Math.max(0, freshCity.gold - actualLoot.gold),
+        wood: Math.max(0, freshCity.wood - actualLoot.wood),
+        stone: Math.max(0, freshCity.stone - actualLoot.stone),
+        food: Math.max(0, freshCity.food - actualLoot.food),
+        lastResourceUpdate: now,
+      } });
+    }
+
+    const finalResult = {
       victory: result.victory,
       attackerLosses: result.attackerLosses,
-      defenderLosses: result.defenderLosses,
+      defenderLosses: actualDefenderLosses,
       attackerSurvivors: result.attackerSurvivors,
       roundsFought: Math.ceil(result.victory ? 5 : 10),
-    },
-    loot,
-  }).execute() as any;
+    };
+    await tx.barbarianAttack.update({ where: { id: attackId }, data: { result: finalResult, loot: actualLoot } });
+    if (defenderOwner?.isBot) {
+      await recordPlayerWorldEventsTx(tx, [{
+        sourceKey: `barbarian-raid:${attackId}:${freshCity.userId}`,
+        userId: freshCity.userId,
+        worldId: freshCity.worldId,
+        type: 'BOT_DEFENSE',
+        deltas: {
+          [result.victory ? 'botLosses' : 'botWins']: 1,
+          botUnitsKilled: sumUnitCounts(actualDefenderLosses),
+          botUnitsLost: sumUnitCounts(result.attackerLosses),
+        },
+      }], now);
+    } else {
+      await recordPlayerWorldEventsTx(tx, [{
+        sourceKey: `barbarian-raid:${attackId}:${freshCity.userId}`,
+        userId: freshCity.userId,
+        worldId: freshCity.worldId,
+        type: 'PVE_BARBARIAN_DEFENSE',
+        deltas: {
+          [result.victory ? 'pveLosses' : 'pveWins']: 1,
+          pveUnitsKilled: sumUnitCounts(result.attackerLosses),
+          pveUnitsLost: sumUnitCounts(actualDefenderLosses),
+        },
+      }], now);
+    }
+    return { state: 'resolved', result: finalResult, loot: actualLoot };
+  });
+  if (resolution.state !== 'resolved') {
+    await db.from(COLLECTIONS.BARBARIAN_ATTACK_ALERTS)
+      .eq('cityId', attack.targetCityId)
+      .eq('campId', attack.campId)
+      .delete() as any;
+    return;
+  }
+  loot = resolution.loot;
 
   // Delete attack alert for this city
   await db.from(COLLECTIONS.BARBARIAN_ATTACK_ALERTS)
@@ -1231,10 +1579,10 @@ async function resolveBarbarianAttack(attack: any) {
     defenderCityId: attack.targetCityId,
     attackerName: `${campName} (${attack.archetype})`,
     defenderName: cityName,
-    status: result.victory ? 'DEFEAT' : 'VICTORY',
-    attackerLosses: result.attackerLosses,
-    defenderLosses: result.defenderLosses,
-    loot: result.victory ? loot : undefined,
+    status: resolution.result.victory ? 'DEFEAT' : 'VICTORY',
+    attackerLosses: resolution.result.attackerLosses,
+    defenderLosses: resolution.result.defenderLosses,
+    loot: resolution.result.victory ? loot : undefined,
     read: false,
     createdAt: nowIso,
     barbarianCampId: attack.campId,
@@ -1242,7 +1590,7 @@ async function resolveBarbarianAttack(attack: any) {
   });
 
   console.log(
-    `🏹 Barbarian attack resolved: ${result.victory ? 'BARBARIANS WON' : 'CITY DEFENDED'} | ` +
+    `🏹 Barbarian attack resolved: ${resolution.result.victory ? 'BARBARIANS WON' : 'CITY DEFENDED'} | ` +
     `Camp: ${campName} → City: ${cityName} | ` +
     `Loot: ${JSON.stringify(loot)}`
   );
@@ -1328,51 +1676,208 @@ async function processTradeCaravans() {
 }
 
 async function resolveTradeCaravanArrival(caravan: any) {
-  const now = new Date().toISOString();
+  const now = new Date();
   const caravanId = caravan.id;
 
   console.log(`🚚 Trade caravan arrived: ${caravanId}`);
-
-  // Add resources to recipient
-  const recipientRes = await db.from(COLLECTIONS.CITIES).eq('id', caravan.recipientCityId).getFirst() as any;
-  const recipient = recipientRes.data;
-
-  if (recipient) {
-    const newResources = addResources(
-      { gold: recipient.gold, wood: recipient.wood, stone: recipient.stone, food: recipient.food, gems: recipient.gems ?? 0 },
-      caravan.resources
-    );
-
-    await mergeRecordBySelector(COLLECTIONS.CITIES, recipient, {
-      gold: Math.min(recipient.maxGold, newResources.gold),
-      wood: Math.min(recipient.maxWood, newResources.wood),
-      stone: Math.min(recipient.maxStone, newResources.stone),
-      food: Math.min(recipient.maxFood, newResources.food),
-      lastResourceUpdate: now,
-    });
-
-    console.log(`✅ Resources delivered to city ${caravan.recipientCityId}: ${JSON.stringify(caravan.resources)}`);
+  const [sender, recipient] = await Promise.all([
+    prisma.city.findUnique({ where: { id: caravan.senderCityId }, select: { id: true, userId: true, worldId: true } }),
+    prisma.city.findUnique({ where: { id: caravan.recipientCityId }, select: { id: true, userId: true, worldId: true } }),
+  ]);
+  if (!sender || !recipient || sender.worldId !== recipient.worldId) {
+    console.error(`Caravan ${caravanId} was not delivered: participant cities are missing or in different worlds`);
+    return;
   }
-
+  if (sender.userId !== recipient.userId) {
+    await Promise.all([
+      ensurePlayerWorldProfile(sender.userId, sender.worldId),
+      ensurePlayerWorldProfile(recipient.userId, recipient.worldId),
+    ]);
+  }
   const departure = new Date(caravan.startedAt).getTime();
   const arrival = new Date(caravan.arrivesAt).getTime();
   const outboundDurationMs = Math.max(0, arrival - departure);
-  const returnsAt = new Date(new Date(caravan.arrivesAt).getTime() + outboundDurationMs).toISOString();
+  const returnsAt = new Date(new Date(caravan.arrivesAt).getTime() + outboundDurationMs);
+  await (prisma as any).$transaction(async (tx: any) => {
+    const freshCaravan = await tx.tradeCaravan.findUnique({ where: { id: caravanId } });
+    if (!freshCaravan || freshCaravan.status !== 'MARCHING') return;
+    const freshRecipient = await tx.city.findUnique({ where: { id: caravan.recipientCityId } });
+    const freshSender = await tx.city.findUnique({ where: { id: caravan.senderCityId }, select: { id: true, userId: true, worldId: true } });
+    if (!freshRecipient || !freshSender || freshSender.worldId !== freshRecipient.worldId) return;
+    const amount = (freshCaravan.resources ?? {}) as Record<string, number>;
+    const delivered = addResources(
+      { gold: freshRecipient.gold, wood: freshRecipient.wood, stone: freshRecipient.stone, food: freshRecipient.food, gems: freshRecipient.gems ?? 0 },
+      { gold: amount.gold ?? 0, wood: amount.wood ?? 0, stone: amount.stone ?? 0, food: amount.food ?? 0, gems: amount.gems ?? 0 },
+    );
+    await tx.city.update({ where: { id: freshRecipient.id }, data: {
+      gold: Math.min(freshRecipient.maxGold, delivered.gold),
+      wood: Math.min(freshRecipient.maxWood, delivered.wood),
+      stone: Math.min(freshRecipient.maxStone, delivered.stone),
+      food: Math.min(freshRecipient.maxFood, delivered.food),
+      lastResourceUpdate: now,
+    } });
+    await tx.tradeCaravan.update({ where: { id: caravanId }, data: {
+      status: 'RETURNING', deliveredAt: now, resolvedAt: now, returnsAt,
+    } });
+    await recordWorldRoadTrafficTx(tx, {
+      worldId: freshSender.worldId,
+      sourceKey: `trade-caravan:${caravanId}:outbound`, kind: 'TRADE',
+      path: freshCaravan.terrainSnapshot,
+      weight: trafficWeightFromResources(amount), occurredAt: now,
+    });
+    await enqueueMovementStateTx(tx, {
+      movementId: caravanId,
+      movementType: 'TRADE',
+      status: 'RETURNING',
+      cityIds: [freshSender.id, freshRecipient.id],
+      returnsAt,
+      occurredAt: now,
+    });
+    if (freshSender.userId !== freshRecipient.userId) {
+      const total = sumResourceAmounts(amount);
+      await recordPlayerWorldEventsTx(tx, [
+        {
+          sourceKey: `caravan-delivered:${caravanId}:${freshSender.userId}`,
+          userId: freshSender.userId,
+          worldId: freshSender.worldId,
+          type: 'CARAVAN_DELIVERED',
+          deltas: { caravansDelivered: 1, resourcesSent: total },
+        },
+        {
+          sourceKey: `caravan-delivered:${caravanId}:${freshRecipient.userId}`,
+          userId: freshRecipient.userId,
+          worldId: freshRecipient.worldId,
+          type: 'CARAVAN_RECEIVED',
+          deltas: { caravansDelivered: 1, resourcesReceived: total },
+        },
+      ], now);
+    }
+  });
+  console.log(`✅ Resources delivered to city ${caravan.recipientCityId}: ${JSON.stringify(caravan.resources)}`);
+}
 
-  // Mark caravan as returning after delivery
-  await mergeRecordByLogicalId(COLLECTIONS.TRADE_CARAVANS, caravanId, {
-    status: 'RETURNING',
-    deliveredAt: now,
-    resolvedAt: now,
-    returnsAt,
+export function runQueueWorkerTickLeased() {
+  return withWorkerLease('game-queue', processQueueWorkerTick, 120_000);
+}
+
+function allocateRallySurvivors(participants: Array<{ cityId: string; units: any }>, survivors: Record<string, number>) {
+  const origins = new Map<string, Map<string, number>>();
+  for (const participant of participants) {
+    const counts = new Map<string, number>();
+    for (const unit of Array.isArray(participant.units) ? participant.units : []) {
+      if (!unit?.type || !Number.isSafeInteger(unit.count) || unit.count <= 0) continue;
+      counts.set(unit.type, (counts.get(unit.type) ?? 0) + unit.count);
+    }
+    origins.set(participant.cityId, counts);
+  }
+
+  const output: Record<string, number> = {};
+  const types = new Set([...Object.keys(survivors), ...[...origins.values()].flatMap((map) => [...map.keys()])]);
+  for (const type of types) {
+    const shares = [...origins.entries()]
+      .map(([cityId, counts]) => ({ cityId, count: counts.get(type) ?? 0 }))
+      .filter((entry) => entry.count > 0);
+    const total = shares.reduce((sum, share) => sum + share.count, 0);
+    if (!total) continue;
+    const remaining = Math.min(total, Math.max(0, Math.floor(Number(survivors[type]) || 0)));
+    const portions = shares.map((share) => {
+      const exact = remaining * share.count / total;
+      return { cityId: share.cityId, count: Math.floor(exact), remainder: exact - Math.floor(exact) };
+    });
+    let unassigned = remaining - portions.reduce((sum, portion) => sum + portion.count, 0);
+    portions.sort((a, b) => b.remainder - a.remainder || a.cityId.localeCompare(b.cityId));
+    for (let index = 0; unassigned > 0; index = (index + 1) % portions.length) {
+      portions[index].count++;
+      unassigned--;
+    }
+    for (const portion of portions) output[`${portion.cityId}:${type}`] = portion.count;
+  }
+  return output;
+}
+
+async function completeBarbarianCampBattle(
+  battle: any,
+  attackerCity: any,
+  result: Record<string, any>,
+  loot: Record<string, number>,
+  now: Date,
+  returnsAt: Date,
+) {
+  const owner = attackerCity?.userId
+    ? await prisma.user.findUnique({ where: { id: attackerCity.userId }, select: { isBot: true } })
+    : null;
+  if (attackerCity?.userId && attackerCity?.worldId) {
+    await ensurePlayerWorldProfile(attackerCity.userId, attackerCity.worldId, attackerCity.createdAt);
+  }
+  const human = !!attackerCity?.userId && !owner?.isBot;
+  const killed = sumUnitCounts(result.defenderLosses);
+  const lost = sumUnitCounts(result.attackerLosses);
+  const events = attackerCity?.userId && attackerCity?.worldId ? [{
+    sourceKey: `barbarian-camp:${battle.id}:${attackerCity.userId}`,
+    userId: attackerCity.userId,
+    worldId: attackerCity.worldId,
+    type: human ? 'PVE_BARBARIAN_CAMP' : 'BOT_BARBARIAN_CAMP',
+    deltas: human
+      ? {
+          [result.victory ? 'pveWins' : 'pveLosses']: 1,
+          pveCampWins: result.victory ? 1 : 0,
+          pveUnitsKilled: killed,
+          pveUnitsLost: lost,
+        }
+      : {
+          [result.victory ? 'botWins' : 'botLosses']: 1,
+          botUnitsKilled: killed,
+          botUnitsLost: lost,
+        },
+  }] : [];
+
+  return (prisma as any).$transaction(async (tx: any) => {
+    const claimed = await tx.barbarianBattle.updateMany({
+      where: { id: battle.id, status: 'MARCHING' },
+      data: { status: 'RETURNING', resolvedAt: now, returnsAt, result, loot },
+    });
+    if (!claimed.count) return false;
+    await recordWorldRoadTrafficTx(tx, {
+      worldId: attackerCity?.worldId,
+      sourceKey: `barbarian-battle:${battle.id}:outbound`, kind: 'MILITARY',
+      path: battle.terrainSnapshot,
+      weight: trafficWeightFromUnits(battle.units), occurredAt: now,
+    });
+    await recordPlayerWorldEventsTx(tx, events, now);
+    await enqueueMovementStateTx(tx, {
+      movementId: battle.id,
+      movementType: 'BARBARIAN_ATTACK',
+      status: 'RETURNING',
+      cityIds: attackerCity?.id ? [attackerCity.id] : [],
+      returnsAt,
+      occurredAt: now,
+    });
+    return true;
   });
 }
 
 async function resolveTradeCaravanReturn(caravan: any) {
   const now = new Date().toISOString();
-  await mergeRecordByLogicalId(COLLECTIONS.TRADE_CARAVANS, caravan.id, {
-    status: 'COMPLETED',
-    completedAt: now,
+  await (prisma as any).$transaction(async (tx: any) => {
+    const claimed = await tx.tradeCaravan.updateMany({
+      where: { id: caravan.id, status: 'RETURNING' },
+      data: { status: 'COMPLETED', completedAt: new Date(now) },
+    });
+    if (!claimed.count) return;
+    const sender = await tx.city.findUnique({ where: { id: caravan.senderCityId }, select: { worldId: true } });
+    if (sender) await recordWorldRoadTrafficTx(tx, {
+      worldId: sender.worldId,
+      sourceKey: `trade-caravan:${caravan.id}:return`, kind: 'TRADE',
+      path: reverseWorldTrafficPath(caravan.terrainSnapshot),
+      weight: trafficWeightFromResources(caravan.resources), occurredAt: new Date(now),
+    });
+    await enqueueMovementStateTx(tx, {
+      movementId: caravan.id,
+      movementType: 'TRADE',
+      status: 'COMPLETED',
+      cityIds: [caravan.senderCityId, caravan.recipientCityId],
+      occurredAt: new Date(now),
+    });
   });
 }
 
@@ -1396,101 +1901,150 @@ async function processRallyLaunches() {
 }
 
 async function launchRally(rally: any) {
-  if (!rally.participants || rally.participants.length === 0) {
-    await prisma.rallyAttack.update({ where: { id: rally.id }, data: { status: 'CANCELLED' } });
-    return;
-  }
+  const now = new Date();
+  let launchResult: any;
+  try {
+    launchResult = await (prisma as any).$transaction(async (tx: any) => {
+      const fresh = await tx.rallyAttack.findUnique({ where: { id: rally.id }, include: { participants: true } });
+      if (!fresh || fresh.status !== 'OPEN' || new Date(fresh.launchAt) > now) return { state: 'skipped' };
+      const participants = fresh.participants ?? [];
+      const creator = await tx.city.findUnique({ where: { id: fresh.createdByCityId } });
+      if (!creator || participants.length === 0) {
+        await tx.rallyAttack.update({ where: { id: fresh.id }, data: { status: 'CANCELLED' } });
+        return { state: 'cancelled' };
+      }
+      const participantCityIds = [...new Set(participants.map((p: any) => p.cityId))];
+      const participantCities = await tx.city.findMany({ where: { id: { in: participantCityIds } } });
+      const cityById = new Map<string, any>(participantCities.map((city: any) => [city.id, city] as [string, any]));
+      if (participants.some((p: any) => cityById.get(p.cityId)?.userId !== p.userId || cityById.get(p.cityId)?.worldId !== creator.worldId)) {
+        await tx.rallyAttack.update({ where: { id: fresh.id }, data: { status: 'CANCELLED' } });
+        return { state: 'cancelled' };
+      }
 
-  // Aggregate units from all participants
-  const aggregatedUnits: Record<string, number> = {};
-  for (const p of rally.participants) {
-    const units = Array.isArray(p.units) ? p.units : [];
-    for (const u of units as { type: string; count: number }[]) {
-      aggregatedUnits[u.type] = (aggregatedUnits[u.type] ?? 0) + u.count;
-    }
-  }
+      const memberIds = [...new Set([creator.userId, ...participants.map((p: any) => p.userId)])];
+      const memberships = await tx.allianceMember.findMany({
+        where: { worldId: creator.worldId, userId: { in: memberIds } },
+        select: { userId: true, allianceId: true },
+      });
+      const allianceByUser = new Map(memberships.map((m: any) => [m.userId, m.allianceId]));
+      const allianceId = allianceByUser.get(creator.userId);
+      if (!allianceId || participants.some((p: any) => allianceByUser.get(p.userId) !== allianceId)) {
+        await tx.rallyAttack.update({ where: { id: fresh.id }, data: { status: 'CANCELLED' } });
+        return { state: 'cancelled' };
+      }
 
-  const totalUnits = Object.values(aggregatedUnits).reduce((s, c) => s + c, 0);
-  if (totalUnits === 0) {
-    await prisma.rallyAttack.update({ where: { id: rally.id }, data: { status: 'CANCELLED' } });
-    return;
-  }
+      const targetCity = fresh.targetCityId ? await tx.city.findUnique({ where: { id: fresh.targetCityId } }) : null;
+      const targetCamp = fresh.targetCampId ? await tx.barbarianCamp.findUnique({ where: { id: fresh.targetCampId } }) : null;
+      if ((!targetCity && !targetCamp) || (targetCity && (targetCity.worldId !== creator.worldId || targetCity.userId === creator.userId)) || (targetCamp && targetCamp.worldId !== creator.worldId)) {
+        await tx.rallyAttack.update({ where: { id: fresh.id }, data: { status: 'CANCELLED' } });
+        return { state: 'cancelled' };
+      }
+      if (targetCity && await isCityProtected(targetCity, now, tx)) {
+        await tx.rallyAttack.update({ where: { id: fresh.id }, data: { status: 'CANCELLED' } });
+        return { state: 'cancelled', reason: 'protected' };
+      }
 
-  const attackerCityRes = await db.from(COLLECTIONS.CITIES).eq('id', rally.createdByCityId).getFirst() as any;
-  const attackerCity = attackerCityRes.data;
-  if (!attackerCity) {
-    await prisma.rallyAttack.update({ where: { id: rally.id }, data: { status: 'CANCELLED' } });
-    return;
-  }
+      const aggregate: Record<string, number> = {};
+      const normalizedParticipants: Array<{ participant: any; units: Record<string, number> }> = [];
+      for (const participant of participants) {
+        const byType: Record<string, number> = {};
+        const choices = Array.isArray(participant.units) ? participant.units : [];
+        for (const choice of choices) {
+          if (!choice?.type || !Number.isSafeInteger(choice.count) || choice.count <= 0) continue;
+          byType[choice.type] = (byType[choice.type] ?? 0) + choice.count;
+          aggregate[choice.type] = (aggregate[choice.type] ?? 0) + choice.count;
+        }
+        normalizedParticipants.push({ participant, units: byType });
+      }
+      const totalUnits = Object.values(aggregate).reduce((sum, count) => sum + count, 0);
+      if (totalUnits <= 0) {
+        await tx.rallyAttack.update({ where: { id: fresh.id }, data: { status: 'CANCELLED' } });
+        return { state: 'cancelled' };
+      }
 
-  const speeds = Object.entries(aggregatedUnits)
-    .filter(([, c]) => c > 0)
-    .map(([type]) => getUnitStats(type as any, 1, attackerCity.techBonuses).speed);
-  const minSpeed = speeds.length > 0 ? Math.min(...speeds) : 60;
+      const speed = Math.min(...Object.keys(aggregate).map((type) => getUnitStats(type as any, 1, creator.techBonuses).speed));
+      const target = targetCity ?? targetCamp;
+      const terrainSnapshot = await calculateWorldMovementTerrainProfile(creator.worldId, { x: creator.posX, y: creator.posY }, { x: target.posX, y: target.posY });
+      const travelSeconds = calculateTravelTimeWithMultiplier(creator.posX, creator.posY, target.posX, target.posY, speed || 60, terrainSnapshot.speedMultiplier);
+      const arrivesAt = new Date(now.getTime() + travelSeconds * 1000);
 
-  if (rally.targetCityId) {
-    // PvP rally attack — create a Battle record and let processBattles pick it up
-    const defenderCityRes = await db.from(COLLECTIONS.CITIES).eq('id', rally.targetCityId).getFirst() as any;
-    const defenderCity = defenderCityRes.data;
-    if (!defenderCity) {
-      await prisma.rallyAttack.update({ where: { id: rally.id }, data: { status: 'CANCELLED' } });
-      return;
-    }
-    const worldConfig = await getWorldConfig(attackerCity.worldId);
-    const terrainSpeed = calculatePathSpeedMultiplier(attackerCity.posX, attackerCity.posY, defenderCity.posX, defenderCity.posY, worldConfig.map.width, worldConfig.map.height);
-    const travelSeconds = calculateTravelTimeWithMultiplier(attackerCity.posX, attackerCity.posY, defenderCity.posX, defenderCity.posY, minSpeed, terrainSpeed);
-    const arrivesAt = new Date(Date.now() + travelSeconds * 1000).toISOString();
+      // Profiles exist for city owners by migration, but upsert here also covers
+      // players created while a world is already running.
+      const attackingUserIds = new Set([creator.userId, ...participants.map((p: any) => p.userId)]);
+      if (targetCity) {
+        for (const userId of attackingUserIds) {
+          const city = participantCities.find((row: any) => row.userId === userId) ?? (creator.userId === userId ? creator : null);
+          const joinedAt = city?.createdAt ?? now;
+          await tx.playerWorldProfile.upsert({
+            where: { userId_worldId: { userId, worldId: creator.worldId } },
+            create: { userId, worldId: creator.worldId, joinedAt, initialShieldUntil: new Date(new Date(joinedAt).getTime() + 7 * 24 * 60 * 60 * 1000) },
+            update: {},
+          });
+        }
+      }
 
-    const battleId = crypto.randomUUID();
-    await mergeRecordByLogicalId(COLLECTIONS.BATTLES, battleId, {
-      id: battleId,
-      attackerCityId: rally.createdByCityId,
-      defenderCityId: rally.targetCityId,
-      units: Object.entries(aggregatedUnits).filter(([, c]) => c > 0).map(([type, count]) => ({ type, count })),
-      status: 'MARCHING',
-      type: 'ATTACK',
-      startedAt: new Date().toISOString(),
-      arrivesAt,
-      rallyId: rally.id,
+      for (const { participant, units } of normalizedParticipants) {
+        for (const [type, count] of Object.entries(units)) {
+          const changed = await tx.cityUnit.updateMany({
+            where: { cityId: participant.cityId, type, count: { gte: count } },
+            data: { count: { decrement: count } },
+          });
+          if (!changed.count) throw new Error('RALLY_INSUFFICIENT_UNITS');
+          await tx.cityUnit.deleteMany({ where: { cityId: participant.cityId, type, count: 0 } });
+        }
+      }
+
+      const units = Object.entries(aggregate).filter(([, count]) => count > 0).map(([type, count]) => ({ type, count }));
+      let operationId: string;
+      if (targetCity) {
+        operationId = crypto.randomUUID();
+        await tx.battle.create({ data: {
+          id: operationId,
+          attackerCityId: creator.id,
+          defenderCityId: targetCity.id,
+          rallyId: fresh.id,
+          units,
+          status: 'MARCHING',
+          startedAt: now,
+          arrivesAt,
+          terrainSnapshot,
+        } });
+        for (const userId of attackingUserIds) {
+          await tx.playerWorldProfile.updateMany({ where: { userId, worldId: creator.worldId, shieldBrokenAt: null }, data: { shieldBrokenAt: now } });
+        }
+      } else {
+        operationId = crypto.randomUUID();
+        await tx.barbarianBattle.create({ data: {
+          id: operationId,
+          attackerCityId: creator.id,
+          targetCampId: targetCamp!.id,
+          units,
+          status: 'MARCHING',
+          startedAt: now,
+          arrivesAt,
+          terrainSnapshot,
+        } });
+      }
+      await tx.rallyAttack.update({ where: { id: fresh.id }, data: { status: 'LAUNCHED' } });
+      return { state: 'launched', operationId, arrivesAt, participants, targetType: targetCity ? 'player' : 'camp' };
     });
-    console.log(`🚩 Rally ${rally.id} launched → PvP battle ${battleId} arrives at ${arrivesAt}`);
-  } else if (rally.targetCampId) {
-    // Rally vs barbarian camp — create a BarbarianAttack record
-    const campRes = await db.from(COLLECTIONS.BARBARIAN_CAMPS).eq('id', rally.targetCampId).getFirst() as any;
-    const camp = campRes.data;
-    if (!camp) {
-      await prisma.rallyAttack.update({ where: { id: rally.id }, data: { status: 'CANCELLED' } });
-      return;
-    }
-    const travelSeconds = calculateTravelTime(attackerCity.posX, attackerCity.posY, camp.posX, camp.posY, minSpeed);
-    const arrivesAt = new Date(Date.now() + travelSeconds * 1000).toISOString();
-
-    const attackId = crypto.randomUUID();
-    await mergeRecordByLogicalId(COLLECTIONS.BARBARIAN_ATTACKS, attackId, {
-      id: attackId,
-      attackerCityId: rally.createdByCityId,
-      campId: rally.targetCampId,
-      units: Object.entries(aggregatedUnits).filter(([, c]) => c > 0).map(([type, count]) => ({ type, count })),
-      status: 'MARCHING',
-      startedAt: new Date().toISOString(),
-      arrivesAt,
-      rallyId: rally.id,
-    });
-    console.log(`🚩 Rally ${rally.id} launched → barb attack ${attackId} arrives at ${arrivesAt}`);
+  } catch (error: any) {
+    if (error?.message !== 'RALLY_INSUFFICIENT_UNITS') throw error;
+    await prisma.rallyAttack.updateMany({ where: { id: rally.id, status: 'OPEN' }, data: { status: 'CANCELLED' } });
+    launchResult = { state: 'cancelled', reason: 'insufficient_units' };
   }
 
-  await prisma.rallyAttack.update({ where: { id: rally.id }, data: { status: 'LAUNCHED' } });
-
-  // Notify all participants
-  for (const p of rally.participants) {
+  if (launchResult?.state !== 'launched') return;
+  for (const participant of launchResult.participants) {
     await db.from(COLLECTIONS.NOTIFICATIONS).insert({
       id: crypto.randomUUID(),
-      userId: p.userId,
+      userId: participant.userId,
       type: 'RALLY_LAUNCHED',
-      message: `El rally ha sido lanzado. Las tropas están en marcha.`,
-      payload: { rallyId: rally.id },
+      message: 'El rally ha sido lanzado. Las tropas están en marcha.',
+      payload: { rallyId: rally.id, operationId: launchResult.operationId },
       createdAt: new Date().toISOString(),
       read: false,
     });
   }
+  console.log(`🚩 Rally ${rally.id} launched → ${launchResult.targetType} battle ${launchResult.operationId} arrives at ${launchResult.arrivesAt.toISOString()}`);
 }

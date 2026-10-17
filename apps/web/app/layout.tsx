@@ -32,14 +32,17 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <html
+      lang="en"
+      className={`${inter.variable} ${cinzel.variable} ${cinzelDecorative.variable} ${fredoka.variable}`}
+    >
       <head>
         <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no, viewport-fit=cover" />
         <link rel="preconnect" href="https://conquestofetheria.com" />
         <link rel="dns-prefetch" href="https://conquestofetheria.com" />
       </head>
       <body
-        className={`${inter.variable} ${cinzel.variable} ${cinzelDecorative.variable} ${fredoka.variable} ${inter.className} antialiased`}
+        className={`${inter.className} antialiased`}
         style={{ backgroundColor: "#fafaf9", color: "#1c1917" }}
       >
         <QueryProvider>

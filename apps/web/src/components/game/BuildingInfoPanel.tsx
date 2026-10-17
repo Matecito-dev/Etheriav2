@@ -2,7 +2,7 @@
 
 import { useGameStore } from "@/stores/gameStore";
 import { useUpgradeBuilding } from "@/hooks/useCity";
-import { BUILDING_INFO, BUILDING_SIZES, formatTime } from "@/lib/constants";
+import { BUILDING_SIZES, formatTime } from "@/lib/constants";
 import { Panel } from "@/components/ui/Panel";
 import { PanelHeader } from "@/components/ui/PanelHeader";
 import { ProgressBar } from "@/components/ui/ProgressBar";
@@ -10,6 +10,8 @@ import { Badge } from "@/components/ui/Badge";
 import { toastError } from "@/stores/toastStore";
 import { useI18n } from "@/i18n";
 import { getBuildingNameKey, getBuildingDescriptionKey } from "@/lib/constants";
+import { BuildingSprite } from "@/components/village/BuildingIcon";
+import { GameIcon } from "@/components/ui/GameIcon";
 
 export function BuildingInfoPanel() {
   const { t } = useI18n();
@@ -22,7 +24,6 @@ export function BuildingInfoPanel() {
 
   if (!selectedBuilding || !cityId) return null;
 
-  const info = BUILDING_INFO[selectedBuilding.type];
   const size = BUILDING_SIZES[selectedBuilding.type] ?? { w: 1, h: 1 };
 
   const handleUpgrade = () => {
@@ -41,20 +42,24 @@ export function BuildingInfoPanel() {
 
   return (
     <div className="pointer-events-auto absolute left-4 top-[56px] z-30 w-[300px]">
-      <Panel animation="slide-left" className="overflow-hidden">
+      <Panel variant="wood" animation="slide-left" className="overflow-hidden">
         <PanelHeader
           title={t(getBuildingNameKey(selectedBuilding.type))}
-          icon={info?.icon}
+          icon={<BuildingSprite type={selectedBuilding.type} level={selectedBuilding.level} size={28} />}
           onClose={() => setSelectedBuilding(null)}
         />
 
         <div className="p-4 space-y-4">
           {/* Level Badge */}
-          <div className="flex items-center justify-between">
-            <Badge variant="gold" size="lg">Level {selectedBuilding.level}</Badge>
-            <span className="text-xs text-etheria-text-dim">
-              {size.w}×{size.h} tiles
-            </span>
+          <div className="flex items-center gap-3 rounded-xl border border-amber-200/10 bg-black/20 p-2.5">
+            <div className="relative grid h-16 w-16 shrink-0 place-items-center">
+              <span aria-hidden="true" className="absolute inset-1 rounded-full border border-amber-200/35 bg-[radial-gradient(circle_at_35%_30%,rgba(226,190,115,.2),rgba(7,16,14,.92)_72%)] shadow-[inset_0_0_0_3px_rgba(209,166,83,.08),0_3px_12px_rgba(0,0,0,.35)]" />
+              <BuildingSprite type={selectedBuilding.type} level={selectedBuilding.level} size={42} className="relative z-10" />
+            </div>
+            <div className="min-w-0 flex-1">
+              <Badge variant="gold" size="lg">Level {selectedBuilding.level}</Badge>
+              <p className="mt-1 text-[10px] text-etheria-text-dim">{size.w}×{size.h} tiles</p>
+            </div>
           </div>
 
           {/* Description */}
@@ -95,14 +100,14 @@ export function BuildingInfoPanel() {
             <button
               onClick={handleUpgrade}
               disabled={upgradeMutation.isPending}
-              className="w-full bg-gradient-to-r from-amber-700 to-amber-600 hover:from-amber-600 hover:to-amber-500 disabled:from-slate-700 disabled:to-slate-600 text-white font-bold py-2.5 px-4 rounded-lg transition-all text-sm uppercase tracking-wider shadow-lg"
+              className="etheria-upgrade-button w-full min-h-14 px-5 py-2.5 font-bold transition-all text-sm uppercase tracking-wider disabled:cursor-wait"
             >
               {upgradeMutation.isPending ? (
                 <span className="flex items-center justify-center gap-2">
-                  <span className="animate-spin">⏳</span> Upgrading...
+                  <GameIcon name="hourglass" size={16} className="animate-pulse" /> Upgrading...
                 </span>
               ) : (
-                "⬆ Upgrade"
+                <span className="flex items-center justify-center gap-2"><span aria-hidden="true">⬆</span> Upgrade</span>
               )}
             </button>
 
@@ -120,7 +125,7 @@ export function BuildingInfoPanel() {
               }}
               className="w-full bg-gradient-to-r from-blue-700 to-blue-600 hover:from-blue-600 hover:to-blue-500 text-white font-bold py-2 px-4 rounded-lg transition-all text-sm uppercase tracking-wider"
             >
-              📚 Open Research
+              <span className="inline-flex items-center justify-center gap-2"><GameIcon name="research" size={17} /> Open Research</span>
             </button>
           )}
 

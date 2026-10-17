@@ -1,9 +1,10 @@
 "use client";
 
+import type { ReactNode } from "react";
 import { useState } from "react";
 import { useGameStore } from "@/stores/gameStore";
 import { useTechs, useResearchTech, type TechData } from "@/hooks/useCity";
-import { formatTime, getTechIconPath } from "@/lib/constants";
+import { formatTime } from "@/lib/constants";
 import { Panel } from "@/components/ui/Panel";
 import { PanelHeader } from "@/components/ui/PanelHeader";
 import { TabBar } from "@/components/ui/TabBar";
@@ -11,6 +12,9 @@ import { Badge } from "@/components/ui/Badge";
 import { ProgressBar } from "@/components/ui/ProgressBar";
 import { toastError, toastSuccess } from "@/stores/toastStore";
 import { useCountdown } from "@/hooks/useCountdown";
+import { ResourceIconSVG } from "@/components/village/ResourceIconSVG";
+import { SidebarNavIcon } from "@/components/ui/SidebarNavIcon";
+import { GameIcon, getTechGameIconName } from "@/components/ui/GameIcon";
 
 type Category = "ECONOMY" | "MILITARY" | "DEFENSE";
 
@@ -20,10 +24,10 @@ const CATEGORY_LABELS: Record<Category, string> = {
   DEFENSE: "Defense",
 };
 
-const CATEGORY_ICONS: Record<Category, string> = {
-  ECONOMY: "💰",
-  MILITARY: "⚔️",
-  DEFENSE: "🛡️",
+const CATEGORY_ICONS: Record<Category, ReactNode> = {
+  ECONOMY: <ResourceIconSVG type="gold" size={16} />,
+  MILITARY: <SidebarNavIcon id="army" size={18} />,
+  DEFENSE: <GameIcon name="shield" size={18} className="text-blue-300" />,
 };
 
 const CATEGORY_COLORS: Record<Category, string> = {
@@ -41,12 +45,14 @@ export function ResearchPanel() {
 
   return (
     <div className="pointer-events-auto absolute bottom-4 left-[380px] z-20">
-      <Panel animation="slide-left" className="w-[380px] max-h-[480px] flex flex-col">
+      <Panel variant="wood" animation="slide-left" className="w-[380px] max-h-[480px] flex flex-col">
         <PanelHeader
           title="Research Lab"
-          icon="📚"
+          icon={<SidebarNavIcon id="research" size={24} />}
           onClose={() => setShowResearch(false)}
         />
+
+        <div aria-hidden="true" className="mx-4 h-px bg-gradient-to-r from-transparent via-amber-200/45 to-transparent" />
 
         <TabBar
           tabs={(Object.keys(CATEGORY_LABELS) as Category[]).map((cat) => ({
@@ -74,7 +80,7 @@ function TechList({ cityId, category }: { cityId: string; category: Category }) 
     return (
       <div className="flex items-center justify-center py-8">
         <div className="text-center">
-          <span className="text-2xl animate-pulse">📚</span>
+          <GameIcon name="research" size={26} className="animate-pulse text-etheria-gold" />
           <p className="text-xs text-etheria-text-dim mt-2">Loading technologies...</p>
         </div>
       </div>
@@ -151,7 +157,7 @@ function TechCard({
 }) {
   const isMaxed = tech.currentLevel >= tech.maxLevel;
   const canResearch = tech.canResearch && !isResearching && !isPending;
-  const iconPath = getTechIconPath(tech.techId);
+  const techIcon = getTechGameIconName(tech.techId);
 
   return (
     <div className={`rounded-lg border p-3 transition-all ${
@@ -162,12 +168,9 @@ function TechCard({
         : "bg-etheria-bg-light/30 border-etheria-border/50 hover:border-etheria-border-light"
     }`}>
       <div className="flex items-start justify-between gap-2">
-        <div className="shrink-0 w-10 h-10 rounded-lg bg-black/30 border border-white/10 flex items-center justify-center overflow-hidden">
-          {iconPath ? (
-            <img src={iconPath} alt="" className="h-9 w-9 object-contain" />
-          ) : (
-            <span className="text-xs text-etheria-text-dim">{tech.techId.slice(0, 2)}</span>
-          )}
+        <div className="relative grid h-11 w-11 shrink-0 place-items-center">
+          <span aria-hidden="true" className="absolute inset-0 rounded-full border border-amber-200/25 bg-[radial-gradient(circle_at_35%_30%,rgba(226,190,115,.18),rgba(7,16,14,.94)_72%)] shadow-[inset_0_0_0_2px_rgba(209,166,83,.07)]" />
+          <GameIcon name={techIcon} size={22} className="relative z-10 text-amber-200" />
         </div>
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 mb-0.5">
@@ -186,10 +189,10 @@ function TechCard({
           <button
             onClick={onResearch}
             disabled={!canResearch}
-            className={`shrink-0 px-3 py-1.5 rounded text-[10px] font-bold uppercase tracking-wider transition-all ${
+            className={`etheria-action-button shrink-0 px-4 py-2 text-[10px] font-bold uppercase tracking-wider transition-all disabled:cursor-not-allowed ${
               canResearch
-                ? "bg-gradient-to-r from-amber-700 to-amber-600 hover:from-amber-600 hover:to-amber-500 text-white shadow-lg"
-                : "bg-etheria-bg-light text-etheria-text-dim cursor-not-allowed"
+                ? ""
+                : "opacity-55"
             }`}
           >
             {isResearching ? "..." : "Research"}
@@ -201,20 +204,20 @@ function TechCard({
         <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-[10px]">
           <span className="text-etheria-text-dim">Cost:</span>
           {tech.nextLevelCost.gold > 0 && (
-            <span className="text-amber-400">🪙 {tech.nextLevelCost.gold.toLocaleString()}</span>
+            <span className="inline-flex items-center gap-1 text-amber-400"><ResourceIconSVG type="gold" size={12} /> {tech.nextLevelCost.gold.toLocaleString()}</span>
           )}
           {tech.nextLevelCost.wood > 0 && (
-            <span className="text-emerald-400">🪵 {tech.nextLevelCost.wood.toLocaleString()}</span>
+            <span className="inline-flex items-center gap-1 text-emerald-400"><ResourceIconSVG type="wood" size={12} /> {tech.nextLevelCost.wood.toLocaleString()}</span>
           )}
           {tech.nextLevelCost.stone > 0 && (
-            <span className="text-etheria-stone">🪨 {tech.nextLevelCost.stone.toLocaleString()}</span>
+            <span className="inline-flex items-center gap-1 text-etheria-stone"><ResourceIconSVG type="stone" size={12} /> {tech.nextLevelCost.stone.toLocaleString()}</span>
           )}
           {tech.nextLevelCost.food > 0 && (
-            <span className="text-etheria-food">🍖 {tech.nextLevelCost.food.toLocaleString()}</span>
+            <span className="inline-flex items-center gap-1 text-etheria-food"><ResourceIconSVG type="food" size={12} /> {tech.nextLevelCost.food.toLocaleString()}</span>
           )}
           {tech.nextLevelTime && (
             <span className="text-etheria-text-dim ml-auto">
-              ⏱ {formatTime(tech.nextLevelTime)}
+              <span className="inline-flex items-center gap-1"><GameIcon name="hourglass" size={12} />{formatTime(tech.nextLevelTime)}</span>
             </span>
           )}
         </div>

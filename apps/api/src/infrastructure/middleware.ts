@@ -7,18 +7,38 @@ import { ZodError } from "zod";
 export function setupMiddleware(app: Hono) {
   const allowedOrigins = [
     "http://localhost:3000",
+    "http://127.0.0.1:3000",
+    "http://localhost:3001",
+    "http://127.0.0.1:3001",
     ...(process.env.WEB_ORIGIN ?? "")
       .split(",")
       .map((origin) => origin.trim())
       .filter(Boolean),
   ];
 
-  app.use(logger());
+  const requestLoggingEnabled = process.env.HTTP_REQUEST_LOGS === "true"
+    || (process.env.HTTP_REQUEST_LOGS !== "false" && process.env.NODE_ENV !== "production");
+  if (requestLoggingEnabled) app.use(logger());
   app.use(
     cors({
       origin: allowedOrigins,
       allowMethods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
-      allowHeaders: ["Content-Type", "Authorization"],
+      allowHeaders: [
+        "Content-Type", "Authorization", "X-Admin-Secret",
+        "X-Etheria-Base-Revision", "X-Etheria-Base-Terrain-Version",
+        "X-Etheria-Terrain-Seed", "X-Etheria-Heightmap-Sha256",
+        "X-Etheria-Generator-Version", "X-Etheria-Generator-Parameters",
+      ],
+      exposeHeaders: [
+        "X-Etheria-Server-Time",
+        "X-Etheria-Server-Local-Time",
+        "X-Etheria-Server-Timezone",
+        "X-Etheria-Server-UTC-Offset-Minutes",
+        "X-Etheria-Visual-Terrain-Format",
+        "X-Etheria-Visual-Terrain-Version",
+        "X-Etheria-Visual-Terrain-Chunk",
+        "X-Etheria-Visual-Terrain-LOD",
+      ],
       credentials: true,
     })
   );

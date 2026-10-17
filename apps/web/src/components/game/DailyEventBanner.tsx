@@ -3,6 +3,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useState, useEffect } from "react";
 import { useI18n } from "@/i18n";
+import { GameIcon, getDailyEventGameIconName } from "@/components/ui/GameIcon";
 
 interface EventInfo {
   id: string;
@@ -66,7 +67,7 @@ export function DailyEventBanner({ compact, onOpenSchedule }: { compact?: boolea
         className="flex items-center gap-2 px-3 py-1.5 rounded-xl text-white text-xs font-semibold animate-pulse-slow cursor-pointer"
         style={{ background: activeEvent.color }}
       >
-        <span className="text-base">{activeEvent.icon}</span>
+        <GameIcon name={getDailyEventGameIconName(activeEvent.id)} size={17} className="text-white" />
         {!compact && <span>{activeEvent.name}</span>}
         {!compact && <span className="opacity-80">— {countdownEnds}</span>}
         {compact && <span className="font-bold">{activeEvent.name}</span>}
@@ -80,7 +81,7 @@ export function DailyEventBanner({ compact, onOpenSchedule }: { compact?: boolea
         onClick={onOpenSchedule}
         className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white/10 text-white/70 text-xs font-medium cursor-pointer"
       >
-        <span className="text-base">{todayEvent.icon}</span>
+        <GameIcon name={getDailyEventGameIconName(todayEvent.id)} size={17} className="text-white/75" />
         {!compact && <><span className="hidden sm:inline">{todayEvent.name} en</span><span className="font-bold text-white/85">{countdownStarts}</span></>}
         {compact && <span className="font-bold text-white/85">{countdownStarts}</span>}
       </button>
@@ -94,7 +95,7 @@ export function DailyEventBanner({ compact, onOpenSchedule }: { compact?: boolea
         onClick={onOpenSchedule}
         className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white/10 text-white/60 text-xs cursor-pointer"
       >
-        <span>{nextEvent.icon}</span>
+        <GameIcon name={getDailyEventGameIconName(nextEvent.id)} size={17} className="text-white/60" />
         {!compact && <span className="hidden sm:inline">{nextEvent.name} — {tomorrow} 20:00</span>}
       </button>
     );

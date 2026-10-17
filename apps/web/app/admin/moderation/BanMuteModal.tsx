@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { adminFetch } from "./adminApi";
+import { ModalBase } from "@/components/ui/ModalBase";
 
 type Mode = "ban" | "mute";
 
@@ -43,12 +44,31 @@ export function BanMuteModal({
   });
 
   return (
-    <div className="fixed inset-0 z-[900] flex items-center justify-center bg-black/60 backdrop-blur-sm">
-      <div className="w-full max-w-md rounded-2xl border border-white/10 bg-[#0f1412] p-6 shadow-2xl">
-        <h2 className="mb-4 text-base font-bold text-white">
-          {mode === "ban" ? "🔨 Banear" : "🔇 Mutear"}: <span className="text-amber-300">{userName ?? userId}</span>
-        </h2>
-
+    <ModalBase
+      isOpen
+      onClose={onClose}
+      title={`${mode === "ban" ? "Banear" : "Mutear"}: ${userName ?? userId}`}
+      size="md"
+      zIndex="z-[900]"
+      headerIcon={<span aria-hidden="true">{mode === "ban" ? "🔨" : "🔇"}</span>}
+      footer={(
+        <div className="flex gap-2">
+          <button
+            onClick={() => mutation.mutate()}
+            disabled={!reason.trim() || mutation.isPending}
+            className="flex-1 rounded-xl border border-rose-300/20 bg-rose-900/45 py-2.5 text-sm font-bold text-rose-100 transition-colors hover:bg-rose-900/65 disabled:opacity-40"
+          >
+            {mutation.isPending ? "Aplicando..." : mode === "ban" ? "Confirmar ban" : "Confirmar mute"}
+          </button>
+          <button
+            onClick={onClose}
+            className="rounded-xl border border-white/10 px-4 py-2 text-sm text-white/65 hover:bg-white/5"
+          >
+            Cancelar
+          </button>
+        </div>
+      )}
+    >
         <div className="mb-4">
           <p className="mb-2 text-xs text-stone-400">Duración</p>
           <div className="flex flex-wrap gap-2">
@@ -82,23 +102,6 @@ export function BanMuteModal({
         {mutation.isError && (
           <p className="mb-3 text-xs text-rose-400">{(mutation.error as Error).message}</p>
         )}
-
-        <div className="flex gap-2">
-          <button
-            onClick={() => mutation.mutate()}
-            disabled={!reason.trim() || mutation.isPending}
-            className="flex-1 rounded-lg bg-rose-600 py-2 text-sm font-bold text-white hover:bg-rose-700 disabled:opacity-40 transition-colors"
-          >
-            {mutation.isPending ? "Aplicando..." : mode === "ban" ? "Confirmar ban" : "Confirmar mute"}
-          </button>
-          <button
-            onClick={onClose}
-            className="rounded-lg border border-white/10 px-4 py-2 text-sm text-stone-400 hover:bg-white/5"
-          >
-            Cancelar
-          </button>
-        </div>
-      </div>
-    </div>
+    </ModalBase>
   );
 }

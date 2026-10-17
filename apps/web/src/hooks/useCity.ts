@@ -1,14 +1,24 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { etaInterval } from "./pollingIntervals";
-import type { AllianceMembership, ChatChannel, ChatMessage, City, Building, BuildQueue, MailMessage, ResearchQueue, SendChatMessageRequest, SendMailMessageRequest, TrainingQueue, Unit, Resources, WorldSeasonState, WorldStateResponse, BarbarianCampMapItem, BarbarianCampDetail, WorldMovement, GameReport, PlayerQuest, MarketOffer } from "@etheria/shared";
+import type { AllianceMembership, ChatChannel, ChatMessage, City, Building, BuildQueue, MailMessage, ResearchQueue, SendChatMessageRequest, SendMailMessageRequest, TrainingQueue, Unit, Resources, WorldSeasonState, WorldStateResponse, BarbarianCampMapItem, BarbarianCampDetail, WorldMovement, GameReport, PlayerQuest, MarketOffer, HeraldryConfig } from "@etheria/shared";
 import type { VillageLayoutData } from "@/lib/villageLayout";
-import type { WorldTerrainMaskData } from "@/lib/worldTerrainMask";
 import villageLayoutJson from "@/data/village-layout.json";
 import { normalizeVillageLayout } from "@/lib/villageLayout";
 import { adminHeaders } from "@/lib/adminClient";
+import { useHeraldryStore } from "@/stores/heraldryStore";
+import { useGameStore } from "@/stores/gameStore";
 const API_BASE = "/api";
 const pendingUpgradeKeys = new Set<string>();
 export const PLAY_INITIAL_TIMEOUT_MS = 15_000;
+
+function withCurrentWorld(path: string) {
+  const { cityId, worldId } = useGameStore.getState();
+  const params = new URLSearchParams();
+  if (worldId) params.set("worldId", worldId);
+  if (cityId) params.set("cityId", cityId);
+  const query = params.toString();
+  return query ? `${path}${path.includes("?") ? "&" : "?"}${query}` : path;
+}
 
 export async function fetchWithTimeout(input: RequestInfo | URL, init: RequestInit = {}, timeoutMs = 12_000) {
   const controller = new AbortController();
@@ -54,6 +64,7 @@ function getAuthHeaders(): Record<string, string> {
 }
 
 async function fetchCity(cityId: string): Promise<City & {
+  race?: string | null;
   buildings: Building[];
   units: Unit[];
   buildQueues: BuildQueue[];
@@ -71,6 +82,8 @@ async function fetchCity(cityId: string): Promise<City & {
   maxWood: number;
   maxStone: number;
   maxFood: number;
+  worldTerrainKind?: string | null;
+  terrainProductionModifier?: Record<string, number>;
 }> {
   const res = await fetch(`${API_BASE}/city/${cityId}`, { cache: "no-store" });
   if (!res.ok) {
@@ -98,6 +111,9 @@ export interface PlayInitialData {
   barbarianAlerts: BarbarianAttackAlert[];
   seasonState: WorldSeasonState | null;
   serverTime?: string;
+  serverLocalTime?: string;
+  serverTimeZone?: string;
+  serverUtcOffsetMinutes?: number;
   cacheHints?: {
     seasonPollMs: number;
     battlePollMs: number;
@@ -444,6 +460,8 @@ interface TargetCity {
   name: string;
   userId?: string;
   allianceId?: string | null;
+  heraldry?: HeraldryConfig | null;
+  allianceHeraldry?: HeraldryConfig | null;
   posX: number;
   posY: number;
   level?: number;
@@ -465,30 +483,37 @@ export interface CityRankingEntry {
   };
 }
 
-export function useAllCities(enabled = true) {
+export function useAllCities(cityId: string | null, worldId: string | null, enabled = true) {
   return useQuery({
-    queryKey: ["cities", "all"],
+    queryKey: ["cities", "all", worldId, cityId],
     queryFn: async () => {
-      const res = await fetch(`${API_BASE}/city/list/all`);
+      const params = new URLSearchParams();
+      if (cityId) params.set("cityId", cityId);
+      if (worldId) params.set("worldId", worldId);
+      const res = await fetch(`${API_BASE}/city/list/all?${params.toString()}`);
       if (!res.ok) throw new Error("Failed to fetch cities");
       const data = await res.json();
       return data.cities as TargetCity[];
     },
     staleTime: 30000,
-    enabled,
+    enabled: enabled && !!cityId,
   });
 }
 
-export function useCityRanking() {
+export function useCityRanking(cityId: string | null, worldId: string | null) {
   return useQuery({
-    queryKey: ["cities", "ranking"],
+    queryKey: ["cities", "ranking", worldId, cityId],
     queryFn: async () => {
-      const res = await fetch(`${API_BASE}/city/ranking/all`);
+      const params = new URLSearchParams();
+      if (cityId) params.set("cityId", cityId);
+      if (worldId) params.set("worldId", worldId);
+      const res = await fetch(`${API_BASE}/city/ranking/all?${params.toString()}`);
       if (!res.ok) throw new Error("Failed to fetch city ranking");
       const data = await res.json();
       return data.ranking as CityRankingEntry[];
     },
     staleTime: 30000,
+    enabled: !!cityId,
   });
 }
 
@@ -504,6 +529,7 @@ export interface WorldMapConfig {
   decorSafeRadius: number;
   terrainOverlayEnabled?: boolean;
   terrainVersion?: string;
+  terrainPreset?: "CLASSIC" | "HIGHLANDS" | "GREAT_PLAINS" | "FROZEN_NORTH" | "DRYLANDS" | "BROKEN_KINGDOMS" | "ANCIENT_WORLD";
 }
 
 export interface WorldSpawnConfig {
@@ -516,12 +542,15 @@ export interface WorldSpawnConfig {
   maxPlacementAttempts: number;
 }
 
-export function useWorldMap(worldId?: string | null) {
+export function useWorldMap(worldId?: string | null, cityId?: string | null) {
   return useQuery({
-    queryKey: ["world", "map", worldId],
+    queryKey: ["world", "map", worldId, cityId],
     queryFn: async () => {
-      const params = worldId ? `?worldId=${encodeURIComponent(worldId)}` : "";
-      const res = await fetch(`${API_BASE}/city/world-map${params}`);
+      const params = new URLSearchParams();
+      if (worldId) params.set("worldId", worldId);
+      if (cityId) params.set("cityId", cityId);
+      const query = params.toString();
+      const res = await fetch(`${API_BASE}/city/world-map${query ? `?${query}` : ""}`);
       if (!res.ok) throw new Error("Failed to fetch world map");
       const data = await res.json();
       return {
@@ -535,17 +564,20 @@ export function useWorldMap(worldId?: string | null) {
   });
 }
 
-export function useWorldMovements(enabled = true) {
+export function useWorldMovements(cityId: string | null, worldId: string | null, enabled = true) {
   return useQuery({
-    queryKey: ["world", "movements"],
+    queryKey: ["world", "movements", worldId, cityId],
     queryFn: async () => {
-      const res = await fetch(`${API_BASE}/city/world/movements`);
+      const params = new URLSearchParams();
+      if (cityId) params.set("cityId", cityId);
+      if (worldId) params.set("worldId", worldId);
+      const res = await fetch(`${API_BASE}/city/world/movements?${params.toString()}`);
       if (!res.ok) throw new Error("Failed to fetch movements");
       const data = await res.json();
       return data.movements as WorldMovement[];
     },
     staleTime: 5000,
-    enabled,
+    enabled: enabled && !!cityId,
     refetchInterval: enabled
       ? etaInterval<WorldMovement[]>(
           (ms) => ms.flatMap((m) => [m.arrivesAt, m.returnsAt]),
@@ -561,8 +593,10 @@ export function useVillageLayout() {
     queryKey: ["village", "layout"],
     queryFn: async () => {
       const res = await fetch("/api/editor/layout", { cache: "no-store" });
-      if (!res.ok) throw new Error("Failed to fetch village layout");
-      return normalizeVillageLayout(await res.json() as VillageLayoutData);
+      const payload = await res.json().catch(() => null) as (VillageLayoutData & { message?: string; error?: string }) | null;
+      if (!res.ok) throw new Error(payload?.message ?? payload?.error ?? `No se pudo cargar el diseño (HTTP ${res.status}).`);
+      if (!payload || typeof payload !== "object") throw new Error("La API devolvió un diseño de aldea vacío o inválido.");
+      return normalizeVillageLayout(payload);
     },
     staleTime: 0,
     refetchOnMount: "always",
@@ -577,47 +611,24 @@ export function useSaveVillageLayout() {
     mutationFn: async (layout: VillageLayoutData) => {
       const res = await fetch("/api/editor/layout", {
         method: "POST",
-        headers: adminHeaders(),
+        headers: { ...adminHeaders(), "If-Match": `\"${layout.revision ?? 0}\"` },
         body: JSON.stringify(layout),
       });
-      if (!res.ok) throw new Error("Failed to save village layout");
+      if (!res.ok) {
+        const details = await res.json().catch(() => ({})) as { error?: string; message?: string; currentLayout?: VillageLayoutData };
+        const error = new Error(details.message ?? details.error ?? "Failed to save village layout") as Error & {
+          status?: number; code?: string; currentLayout?: VillageLayoutData;
+        };
+        error.status = res.status;
+        error.code = details.error;
+        error.currentLayout = details.currentLayout;
+        throw error;
+      }
       return await res.json() as VillageLayoutData;
     },
     onSuccess: (layout) => {
       queryClient.setQueryData(["village", "layout"], layout);
       queryClient.invalidateQueries({ queryKey: ["village", "layout"] });
-    },
-  });
-}
-
-export function useWorldTerrainMask() {
-  return useQuery({
-    queryKey: ["editor", "world-terrain-mask"],
-    queryFn: async () => {
-      const res = await fetch("/api/editor/world-terrain", { cache: "no-store", headers: adminHeaders() });
-      if (!res.ok) throw new Error("Failed to fetch world terrain mask");
-      return await res.json() as WorldTerrainMaskData;
-    },
-    staleTime: 0,
-    refetchOnMount: "always",
-  });
-}
-
-export function useSaveWorldTerrainMask() {
-  const queryClient = useQueryClient();
-
-  return useMutation({
-    mutationFn: async (mask: WorldTerrainMaskData) => {
-      const res = await fetch("/api/editor/world-terrain", {
-        method: "POST",
-        headers: adminHeaders(),
-        body: JSON.stringify(mask),
-      });
-      if (!res.ok) throw new Error("Failed to save world terrain mask");
-      return res.json();
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["editor", "world-terrain-mask"] });
     },
   });
 }
@@ -768,11 +779,14 @@ export function useTechs(cityId: string | null, enabled = true) {
   });
 }
 
-export function useAllianceMembership(enabled = true) {
+export function useAllianceMembership(cityId: string | null, worldId: string | null, enabled = true) {
   return useQuery({
-    queryKey: ["alliance", "me"],
+    queryKey: ["alliance", "me", worldId, cityId],
     queryFn: async () => {
-      const res = await fetch(`${API_BASE}/alliances/me`, {
+      const params = new URLSearchParams();
+      if (worldId) params.set("worldId", worldId);
+      if (cityId) params.set("cityId", cityId);
+      const res = await fetch(`${API_BASE}/alliances/me?${params.toString()}`, {
         headers: getAuthHeaders(),
       });
       if (!res.ok) {
@@ -793,7 +807,7 @@ export function useAllianceMembership(enabled = true) {
         objectiveContributions: any[];
       };
     },
-    enabled,
+    enabled: enabled && !!cityId,
     staleTime: 10_000,
     retry: shouldRetryAuthQuery,
   });
@@ -880,16 +894,20 @@ export function useMarkMapOpened() {
   });
 }
 
-export function useMarketOffers() {
+export function useMarketOffers(cityId: string | null, worldId: string | null) {
   return useQuery({
-    queryKey: ["market", "offers"],
+    queryKey: ["market", "offers", worldId, cityId],
     queryFn: async () => {
-      const res = await fetch(`${API_BASE}/market/offers`);
+      const params = new URLSearchParams();
+      if (cityId) params.set("cityId", cityId);
+      if (worldId) params.set("worldId", worldId);
+      const res = await fetch(`${API_BASE}/market/offers?${params.toString()}`);
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error || "Failed to fetch market offers");
       return data.offers as MarketOffer[];
     },
     staleTime: 15_000,
+    enabled: !!cityId,
   });
 }
 
@@ -981,8 +999,8 @@ export function useContributeAllianceObjective() {
 export function useUpdateAlliance() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async (payload: { publicIntro?: string; forumText?: string }) => {
-      const res = await fetch(`${API_BASE}/alliances/me`, {
+    mutationFn: async (payload: { publicIntro?: string; forumText?: string; heraldry?: HeraldryConfig }) => {
+      const res = await fetch(`${API_BASE}${withCurrentWorld("/alliances/me")}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json", ...getAuthHeaders() },
         body: JSON.stringify(payload),
@@ -995,11 +1013,30 @@ export function useUpdateAlliance() {
   });
 }
 
+export function useUpdatePlayerHeraldry() {
+  return useMutation({
+    mutationFn: async (heraldry: HeraldryConfig) => {
+      const res = await fetch(`${API_BASE}/auth/heraldry`, {
+        method: "PATCH",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ heraldry }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error?.message ?? data.error ?? "No se pudo guardar el emblema.");
+      return data as { user: { heraldry: HeraldryConfig } };
+    },
+    onSuccess: (data) => {
+      useHeraldryStore.getState().setPlayerHeraldry(data.user.heraldry);
+    },
+  });
+}
+
 export function useProposePeace() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async (payload: { targetAllianceId: string; durationHours: number }) => {
-      const res = await fetch(`${API_BASE}/alliances/diplomacy/peace`, {
+      const res = await fetch(`${API_BASE}${withCurrentWorld("/alliances/diplomacy/peace")}`, {
         method: "POST",
         headers: { "Content-Type": "application/json", ...getAuthHeaders() },
         body: JSON.stringify(payload),
@@ -1016,7 +1053,7 @@ export function useBreakTreaty() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async (id: string) => {
-      const res = await fetch(`${API_BASE}/alliances/diplomacy/${id}/break`, {
+      const res = await fetch(`${API_BASE}${withCurrentWorld(`/alliances/diplomacy/${id}/break`)}`, {
         method: "POST",
         headers: getAuthHeaders(),
       });
@@ -1033,7 +1070,7 @@ export function useCreateAlliance() {
 
   return useMutation({
     mutationFn: async ({ name, tag }: { name: string; tag: string }) => {
-      const res = await fetch(`${API_BASE}/alliances`, {
+      const res = await fetch(`${API_BASE}${withCurrentWorld("/alliances")}`, {
         method: "POST",
         headers: { "Content-Type": "application/json", ...getAuthHeaders() },
         body: JSON.stringify({ name, tag }),
@@ -1053,7 +1090,7 @@ export function useJoinAlliance() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async (allianceId: string) => {
-      const res = await fetch(`${API_BASE}/alliances/${allianceId}/join`, {
+      const res = await fetch(`${API_BASE}${withCurrentWorld(`/alliances/${allianceId}/join`)}`, {
         method: "POST",
         headers: getAuthHeaders(),
       });
@@ -1073,7 +1110,7 @@ function useAllianceActionMutation<TInput>(pathBuilder: (input: TInput) => strin
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async (input: TInput) => {
-      const res = await fetch(`${API_BASE}${pathBuilder(input)}`, {
+      const res = await fetch(`${API_BASE}${withCurrentWorld(pathBuilder(input))}`, {
         method,
         headers: { "Content-Type": "application/json", ...getAuthHeaders() },
         body: method === "PATCH" ? JSON.stringify(input) : undefined,
@@ -1110,7 +1147,7 @@ export function useUpdateAllianceMemberRole() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async ({ memberId, role }: { memberId: string; role: "MEMBER" | "OFFICER" | "DIPLOMAT" }) => {
-      const res = await fetch(`${API_BASE}/alliances/members/${memberId}/role`, {
+      const res = await fetch(`${API_BASE}${withCurrentWorld(`/alliances/members/${memberId}/role`)}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json", ...getAuthHeaders() },
         body: JSON.stringify({ role }),
@@ -1123,18 +1160,20 @@ export function useUpdateAllianceMemberRole() {
   });
 }
 
-export function useChatMessages(channel: ChatChannel, enabled = true) {
+export function useChatMessages(channel: ChatChannel, worldId: string | null, enabled = true) {
   return useQuery({
-    queryKey: ["chat", channel],
+    queryKey: ["chat", channel, worldId],
     queryFn: async () => {
-      const res = await fetch(`${API_BASE}/chat/messages?channel=${channel}`, {
+      const params = new URLSearchParams({ channel });
+      if (worldId) params.set("worldId", worldId);
+      const res = await fetch(`${API_BASE}/chat/messages?${params.toString()}`, {
         headers: getAuthHeaders(),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error || "Failed to fetch chat messages");
       return data.messages as ChatMessage[];
     },
-    enabled,
+    enabled: enabled && !!worldId,
     staleTime: 4_000,
     refetchInterval: enabled ? 5_000 : false,
     refetchIntervalInBackground: false,
@@ -1146,7 +1185,7 @@ export function useSendChatMessage() {
 
   return useMutation({
     mutationFn: async (payload: SendChatMessageRequest) => {
-      const res = await fetch(`${API_BASE}/chat/messages`, {
+      const res = await fetch(`${API_BASE}${withCurrentWorld("/chat/messages")}`, {
         method: "POST",
         headers: { "Content-Type": "application/json", ...getAuthHeaders() },
         body: JSON.stringify(payload),
@@ -1156,7 +1195,8 @@ export function useSendChatMessage() {
       return data.message as ChatMessage;
     },
     onSuccess: (message) => {
-      queryClient.setQueryData(["chat", message.channel], (current: ChatMessage[] | undefined) => {
+      const worldId = useGameStore.getState().worldId;
+      queryClient.setQueryData(["chat", message.channel, worldId], (current: ChatMessage[] | undefined) => {
         const next = [...(current ?? []).filter((item) => item.id !== message.id), message];
         return next.sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime());
       });
@@ -1469,7 +1509,7 @@ export function usePublicCityProfile(cityId: string | null) {
     queryFn: async () => {
       const res = await fetch(`${API_BASE}/city/${cityId}/public`);
       if (!res.ok) throw new Error("City not found");
-      return res.json() as Promise<{ id: string; name: string; race: string; posX: number; posY: number; createdAt: string; power: number; allianceName: string | null; allianceTag: string | null; rank: number }>;
+      return res.json() as Promise<{ id: string; playerId: string; name: string; cityName: string; playerName: string; avatar: string | null; heraldry: HeraldryConfig | null; race: string; posX: number; posY: number; createdAt: string; power: number; allianceName: string | null; allianceTag: string | null; rank: number }>;
     },
     enabled: !!cityId,
     staleTime: 30_000,

@@ -5,6 +5,8 @@ import { useGameStore } from "@/stores/gameStore";
 import { useState, useEffect } from "react";
 import { useToastStore } from "@/stores/toastStore";
 import { useI18n } from "@/i18n";
+import { GameIcon } from "@/components/ui/GameIcon";
+import { ModalBase } from "@/components/ui/ModalBase";
 
 interface Rally {
   id: string;
@@ -35,7 +37,7 @@ function RallyCountdown({ rally, cityId, onJoin }: { rally: Rally; cityId: strin
 
   return (
     <div className="flex items-center gap-3 px-4 py-2 bg-red-600 text-white rounded-xl">
-      <span className="text-lg">🚩</span>
+      <GameIcon name="flag" size={19} className="text-white" />
       <div className="flex-1 min-w-0">
         <p className="text-xs font-bold">{t("play.rallyBanner.title")}</p>
         <p className="text-[10px] opacity-80">{rally.participants.length} {t("play.rallyBanner.participants")}</p>
@@ -129,19 +131,20 @@ function JoinRallyModal({ rally, cityId, onClose, onSuccess }: {
   const UNIT_TYPES = ["WARRIOR", "ARCHER", "CAVALRY", "SIEGE"];
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-      <div className="w-full max-w-xs bg-white rounded-2xl shadow-xl overflow-hidden">
-        <div className="px-4 py-3 bg-red-600 text-white flex items-center justify-between">
-          <span className="font-bold">{t("play.rallyBanner.joinTitle")}</span>
-          <button onClick={onClose} className="opacity-70 hover:opacity-100">✕</button>
-        </div>
-        <div className="p-4 space-y-3">
-          <p className="text-sm text-stone-600">{t("play.rallyBanner.troopsPrompt")}</p>
+    <ModalBase
+      isOpen
+      onClose={onClose}
+      title={t("play.rallyBanner.joinTitle")}
+      size="xs"
+      headerIcon={<GameIcon name="flag" size={20} className="text-amber-300" />}
+    >
+        <div className="space-y-3">
+          <p className="text-sm text-white/60">{t("play.rallyBanner.troopsPrompt")}</p>
           {UNIT_TYPES.map((type) => {
             const u = units.find((x) => x.type === type);
             return (
               <div key={type} className="flex items-center gap-2">
-                <span className="text-xs text-stone-600 w-20">{type}</span>
+                  <span className="w-20 text-xs text-white/60">{type}</span>
                 <input
                   type="number"
                   min={0}
@@ -153,7 +156,7 @@ function JoinRallyModal({ rally, cityId, onClose, onSuccess }: {
                       return count > 0 ? [...filtered, { type, count }] : filtered;
                     });
                   }}
-                  className="flex-1 border border-stone-200 rounded-lg px-3 py-1.5 text-sm"
+                  className="min-h-10 flex-1 rounded-lg border border-white/10 bg-black/30 px-3 py-1.5 text-sm text-white outline-none focus:border-amber-300/50"
                 />
               </div>
             );
@@ -161,12 +164,11 @@ function JoinRallyModal({ rally, cityId, onClose, onSuccess }: {
           <button
             onClick={() => mutate()}
             disabled={isPending || units.length === 0}
-            className="w-full py-2.5 bg-red-600 hover:bg-red-700 text-white font-bold text-sm rounded-xl disabled:opacity-50"
+            className="min-h-11 w-full rounded-xl border border-rose-300/20 bg-rose-900/45 py-2.5 text-sm font-bold text-rose-100 hover:bg-rose-900/65 disabled:opacity-50"
           >
             {t("play.rallyBanner.confirmJoin")}
           </button>
         </div>
-      </div>
-    </div>
+    </ModalBase>
   );
 }

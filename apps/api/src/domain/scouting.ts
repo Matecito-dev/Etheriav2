@@ -1,6 +1,8 @@
 import { db, COLLECTIONS } from "../infrastructure/matecito.js";
 import { mergeRecordBySelector } from "../infrastructure/matecitoRecord.js";
 import { createGameReport } from "./reports.js";
+import { prisma } from "@etheria/database";
+import { breakInitialWorldShieldTx, ensurePlayerWorldProfile, isCityProtected } from "./playerWorldProfiles.js";
 
 async function checkSpyDetection(targetCityId: string, scoutCityId: string): Promise<boolean> {
   const buildingsRes = await db.from(COLLECTIONS.BUILDINGS).eq("cityId", targetCityId).get() as any;
@@ -53,6 +55,13 @@ export async function scoutTarget(userId: string, input: { cityId: string; targe
     const targetRes = await db.from(COLLECTIONS.CITIES).eq("id", input.targetId).getFirst() as any;
     const target = targetRes.data;
     if (!target) return { error: "Target city not found", status: 404 } as const;
+    if ((target.worldId ?? "default") !== (city.worldId ?? "default")) return { error: "Scouting must stay within the same world", status: 400 } as const;
+    if (target.userId === userId) return { error: "Cannot scout your own city", status: 400 } as const;
+    await Promise.all([
+      ensurePlayerWorldProfile(userId, city.worldId ?? "default"),
+      ensurePlayerWorldProfile(target.userId, target.worldId ?? "default"),
+    ]);
+    if (await isCityProtected(target, new Date())) return { error: "Target city is protected", status: 403 } as const;
     const [unitsRes, buildingsRes] = await Promise.all([
       db.from(COLLECTIONS.UNITS).eq("cityId", target.id).get() as any,
       db.from(COLLECTIONS.BUILDINGS).eq("cityId", target.id).get() as any,
@@ -80,6 +89,7 @@ export async function scoutTarget(userId: string, input: { cityId: string; targe
     const campRes = await db.from(COLLECTIONS.BARBARIAN_CAMPS).eq("id", input.targetId).getFirst() as any;
     const camp = campRes.data;
     if (!camp) return { error: "Barbarian camp not found", status: 404 } as const;
+    if ((camp.worldId ?? "default") !== (city.worldId ?? "default")) return { error: "Scouting must stay within the same world", status: 400 } as const;
     const armyRes = await db.from(COLLECTIONS.BARBARIAN_ARMIES).eq("campId", camp.id).getFirst() as any;
     title = `Intel: ${camp.name}`;
     payload = {
@@ -137,5 +147,8 @@ export async function scoutTarget(userId: string, input: { cityId: string; targe
     summary,
     payload,
   });
+  if (isCity) {
+    await (prisma as any).$transaction((tx: any) => breakInitialWorldShieldTx(tx, userId, city.worldId ?? "default"));
+  }
   return { success: true, report };
 }

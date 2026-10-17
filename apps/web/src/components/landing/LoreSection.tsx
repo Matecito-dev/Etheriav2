@@ -10,7 +10,6 @@ type RaceId = "human" | "elf" | "orc" | "dwarf";
 
 interface RaceDisplay {
   id: RaceId;
-  emoji: string;
   gradient: string;
   nameKey: string;
   descKey: string;
@@ -27,7 +26,6 @@ export function LoreSection() {
   const RACES: RaceDisplay[] = [
     {
       id: "human",
-      emoji: "👑",
       gradient: "linear-gradient(135deg, #fde68a 0%, #f5a623 100%)",
       nameKey: "race.human.name",
       descKey: "race.human.description",
@@ -39,7 +37,6 @@ export function LoreSection() {
     },
     {
       id: "elf",
-      emoji: "🏹",
       gradient: "linear-gradient(135deg, #a8e6cf 0%, #4cd964 100%)",
       nameKey: "race.elf.name",
       descKey: "race.elf.description",
@@ -51,7 +48,6 @@ export function LoreSection() {
     },
     {
       id: "orc",
-      emoji: "💀",
       gradient: "linear-gradient(135deg, #fecaca 0%, #e74c3c 100%)",
       nameKey: "race.orc.name",
       descKey: "race.orc.description",
@@ -63,7 +59,6 @@ export function LoreSection() {
     },
     {
       id: "dwarf",
-      emoji: "⚒️",
       gradient: "linear-gradient(135deg, #bfdbfe 0%, #4a90d9 100%)",
       nameKey: "race.dwarf.name",
       descKey: "race.dwarf.description",

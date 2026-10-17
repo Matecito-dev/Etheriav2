@@ -1,8 +1,10 @@
 "use client";
 
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useId, useRef, type ReactNode } from "react";
 import { useI18n } from "@/i18n";
 import { useIsMobile } from "@/hooks/useIsMobile";
+import { KenneyIcon } from "@/components/ui/KenneyIcon";
+import { GameIcon } from "@/components/ui/GameIcon";
 
 type ModalSize = "xs" | "sm" | "md" | "lg" | "xl" | "3xl" | "5xl" | "full";
 type ModalVariant = "desktop" | "mobile";
@@ -11,23 +13,21 @@ interface ModalBaseProps {
   isOpen: boolean;
   onClose: () => void;
   children: ReactNode;
-  /** Visual theme. Defaults to auto: bottom sheet on mobile, centered on desktop */
+  /** Bottom sheet on mobile and centered dialog on desktop by default. */
   variant?: ModalVariant;
-  /** Max-width on desktop */
+  /** Max-width on desktop. */
   size?: ModalSize;
-  /** Optional header title */
+  /** Shared dialog title and subtitle. */
   title?: string;
-  /** Optional header subtitle */
   subtitle?: string;
-  /** Header gradient class, default: from-stone-800 to-stone-900 */
+  /** @deprecated Kept for call-site compatibility; all dialogs use the shared jade and gold frame. */
   headerGradient?: string;
-  /** Header icon (emoji or element) */
   headerIcon?: ReactNode;
-  /** Content class for custom padding / overflow */
+  /** Extra classes for the scrollable content area. */
   contentClass?: string;
-  /** Close on backdrop click (default true) */
+  /** Sticky actions rendered in the shared footer. */
+  footer?: ReactNode;
   closeOnBackdrop?: boolean;
-  /** z-index override (default z-50) */
   zIndex?: string;
 }
 
@@ -42,7 +42,6 @@ const SIZE_CLASSES: Record<ModalSize, string> = {
   full: "max-w-[calc(100vw-32px)]",
 };
 
-// Desktop max-heights
 const MAX_HEIGHTS: Record<ModalSize, string> = {
   xs: "75dvh",
   sm: "82dvh",
@@ -54,7 +53,6 @@ const MAX_HEIGHTS: Record<ModalSize, string> = {
   full: "94dvh",
 };
 
-// Mobile bottom sheet max-heights — leave visible game area behind the sheet
 const MOBILE_MAX_HEIGHTS: Record<ModalSize, string> = {
   xs: "60dvh",
   sm: "60dvh",
@@ -74,193 +72,103 @@ export function ModalBase({
   size = "sm",
   title,
   subtitle,
-  headerGradient = "from-stone-800 to-stone-900",
   headerIcon,
-  contentClass = "",
+  contentClass = "px-5 py-4",
+  footer,
   closeOnBackdrop = true,
   zIndex = "z-50",
 }: ModalBaseProps) {
   const { t } = useI18n();
-  const ref = useRef<HTMLDivElement>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const titleId = useId();
   const isMobile = useIsMobile();
-  const resolvedVariant: ModalVariant = variant ?? (isMobile ? "mobile" : "desktop");
+  const isBottomSheet = (variant ?? (isMobile ? "mobile" : "desktop")) === "mobile";
 
-  // ESC to close
   useEffect(() => {
     if (!isOpen) return;
-    const handler = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
+    const handler = (event: KeyboardEvent) => {
+      if (event.key === "Escape") onClose();
     };
     document.addEventListener("keydown", handler);
     return () => document.removeEventListener("keydown", handler);
   }, [isOpen, onClose]);
 
-  // Lock body scroll
   useEffect(() => {
     if (!isOpen) return;
-    const prev = document.body.style.overflow;
+    const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     return () => {
-      document.body.style.overflow = prev;
+      document.body.style.overflow = previousOverflow;
     };
   }, [isOpen]);
 
   if (!isOpen) return null;
 
-  // ── Mobile: bottom sheet ──
-  if (resolvedVariant === "mobile") {
-    return (
-      <div
-        className={`fixed inset-0 ${zIndex}`}
-        role="dialog"
-        aria-modal="true"
-      >
-        {/* Backdrop — no backdrop-blur on mobile (GPU cost on low-end devices) */}
-        <div
-          className="absolute inset-0 bg-black/60"
-          onClick={closeOnBackdrop ? onClose : undefined}
-        />
+  const hasHeader = Boolean(title || subtitle || headerIcon);
+  const closeLabel = t("gallery.close");
 
-        {/* Sheet */}
-        <div
-          ref={ref}
-          className={`absolute inset-x-0 bottom-0 rounded-t-3xl border-t border-white/10 bg-[#0b1111] shadow-[0_-8px_60px_rgba(0,0,0,0.6)] flex flex-col animate-slide-in-up`}
-          style={{ maxHeight: MOBILE_MAX_HEIGHTS[size], paddingBottom: "env(safe-area-inset-bottom, 0px)" }}
-          onClick={(e) => e.stopPropagation()}
-        >
-          {/* Handle pill */}
-          <div className="flex shrink-0 justify-center pt-3 pb-1">
-            <div className="h-1 w-10 rounded-full bg-white/20" />
-          </div>
-
-          {/* Header */}
-          {(title || headerIcon) && (
-            <div
-              className={`shrink-0 px-5 py-3 bg-gradient-to-r ${headerGradient} flex items-center gap-3`}
-            >
-              {headerIcon && (
-                <span className="text-lg">{headerIcon}</span>
-              )}
-              <div className="min-w-0 flex-1">
-                {title && (
-                  <h2 className="font-bold text-white text-base leading-snug">
-                    {title}
-                  </h2>
-                )}
-                {subtitle && (
-                  <p className="text-white/70 text-[11px] mt-0.5">
-                    {subtitle}
-                  </p>
-                )}
-              </div>
-              <button
-                onClick={onClose}
-                className="shrink-0 min-h-[44px] min-w-[44px] rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center text-white/90 text-sm font-bold transition-colors"
-                aria-label={t("gallery.close")}
-              >
-                ✕
-              </button>
-            </div>
-          )}
-
-          {/* No header — just close button */}
-          {!title && !headerIcon && (
-            <div className="shrink-0 flex items-center justify-end px-3 py-2">
-              <button
-                onClick={onClose}
-                className="min-h-[44px] min-w-[44px] rounded-full hover:bg-white/10 flex items-center justify-center text-white/40 hover:text-white transition-colors text-sm"
-                aria-label={t("gallery.close")}
-              >
-                ✕
-              </button>
-            </div>
-          )}
-
-          {/* Content */}
-          <div
-            className={`flex-1 overflow-y-auto overscroll-contain px-5 py-4 ${contentClass}`}
-          >
-            {children}
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  // ── Desktop: centered modal ──
   return (
     <div
-      className={`fixed inset-0 ${zIndex} flex items-center justify-center p-4`}
-      role="dialog"
-      aria-modal="true"
-      onClick={closeOnBackdrop ? onClose : undefined}
+      className={`fixed inset-0 ${zIndex} flex ${isBottomSheet ? "items-end p-0" : "items-center justify-center p-3 sm:p-4"}`}
     >
-      {/* Backdrop */}
-      <div className="absolute inset-0 bg-black/65 backdrop-blur-sm" />
+      <button
+        type="button"
+        aria-label={closeOnBackdrop ? closeLabel : undefined}
+        tabIndex={closeOnBackdrop ? 0 : -1}
+        className={`absolute inset-0 h-full w-full cursor-default appearance-none border-0 bg-black/70 p-0 ${isBottomSheet ? "" : "backdrop-blur-[3px]"}`}
+        onClick={closeOnBackdrop ? onClose : undefined}
+      />
 
-      {/* Modal */}
       <div
-        ref={ref}
-        className={`relative w-full ${SIZE_CLASSES[size]} shadow-[0_28px_90px_rgba(0,0,0,0.65)] flex flex-col overflow-hidden animate-modal-in`}
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={title ? titleId : undefined}
+        aria-label={title ? undefined : "Etheria"}
+        tabIndex={-1}
+        className={`etheria-modal-panel relative flex w-full ${SIZE_CLASSES[size]} flex-col overflow-hidden ${isBottomSheet ? "etheria-modal-panel-sheet mx-auto max-w-none" : "etheria-modal-panel-centered animate-modal-in"}`}
         style={{
-          background: "rgb(11, 17, 17)",
-          border: "1px solid rgba(255,255,255,0.08)",
-          borderRadius: "var(--modal-radius, 20px)",
-          maxHeight: MAX_HEIGHTS[size],
+          maxHeight: isBottomSheet ? MOBILE_MAX_HEIGHTS[size] : MAX_HEIGHTS[size],
+          paddingBottom: isBottomSheet ? "env(safe-area-inset-bottom, 0px)" : undefined,
         }}
-        onClick={(e) => e.stopPropagation()}
+        onClick={(event) => event.stopPropagation()}
       >
-        {/* Header */}
-        {(title || headerIcon) && (
-          <div
-            className={`shrink-0 px-5 py-4 bg-gradient-to-r ${headerGradient} flex items-start justify-between gap-3`}
-          >
-            <div className="min-w-0">
-              {title && (
-                <h2 className="font-bold text-white text-base leading-snug flex items-center gap-2">
-                  {headerIcon && (
-                    <span className="text-lg">{headerIcon}</span>
-                  )}
-                  {title}
-                </h2>
-              )}
-              {subtitle && (
-                <p className="text-white/70 text-[11px] mt-0.5">
-                  {subtitle}
-                </p>
-              )}
+        {isBottomSheet && (
+          <div className="flex shrink-0 justify-center pt-3 pb-1" aria-hidden="true">
+            <div className="h-1 w-10 rounded-full bg-amber-200/30" />
+          </div>
+        )}
+
+        {hasHeader ? (
+          <header className="etheria-modal-header relative flex shrink-0 items-center gap-3 px-5 py-4">
+            <GameIcon name="laurel-crown" size={88} className="pointer-events-none absolute right-12 top-1/2 -translate-y-1/2 text-amber-100 opacity-[0.07]" />
+            {headerIcon && <span className="relative z-10 grid h-9 w-9 shrink-0 place-items-center text-etheria-gold-soft">{headerIcon}</span>}
+            <div className="relative z-10 min-w-0 flex-1">
+              {title && <h2 id={titleId} className="font-serif text-base font-semibold leading-snug text-etheria-gold-soft sm:text-lg">{title}</h2>}
+              {subtitle && <p className="mt-1 text-xs leading-relaxed text-white/55">{subtitle}</p>}
             </div>
             <button
+              type="button"
               onClick={onClose}
-              className="shrink-0 min-h-[44px] min-w-[44px] rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center text-white/90 text-sm font-bold transition-colors"
-              aria-label={t("gallery.close")}
+              aria-label={closeLabel}
+              className="etheria-modal-close relative z-10 grid h-10 w-10 shrink-0 place-items-center text-lg font-semibold text-amber-100/80 transition hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-300"
             >
-              ✕
+              <KenneyIcon name="close" size={14} className="relative z-10" />
+            </button>
+          </header>
+        ) : (
+          <div className="flex shrink-0 justify-end px-3 py-2">
+            <button type="button" onClick={onClose} aria-label={closeLabel} className="etheria-modal-close relative grid h-10 w-10 place-items-center text-amber-100/80 hover:text-white">
+              <KenneyIcon name="close" size={14} className="relative z-10" />
             </button>
           </div>
         )}
 
-        {/* No header — just close */}
-        {!title && !headerIcon && (
-          <div className="shrink-0 flex items-center justify-end px-3 py-2 bg-[#0b1111]">
-            <button
-              onClick={onClose}
-              className="min-h-[44px] min-w-[44px] rounded-full hover:bg-white/10 flex items-center justify-center text-white/40 hover:text-white transition-colors text-sm"
-              aria-label={t("gallery.close")}
-            >
-              ✕
-            </button>
-          </div>
-        )}
-
-        {/* Content */}
-        <div
-          className={`flex-1 overflow-y-auto overscroll-contain px-5 py-4 bg-[#0b1111] ${contentClass}`}
-        >
+        <div className={`etheria-modal-content min-h-0 flex-1 overflow-y-auto overscroll-contain ${contentClass}`}>
           {children}
         </div>
 
-        {/* Footer slot — children can include a footer div */}
+        {footer && <footer className="etheria-modal-footer shrink-0">{footer}</footer>}
       </div>
     </div>
   );

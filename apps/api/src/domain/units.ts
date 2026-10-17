@@ -84,23 +84,50 @@ export const UNIT_DEFS: Record<UnitType, { speed: number }> = {
   CATAPULT: { speed: 50 },
 };
 
-export function isUnitUnlocked(type: UnitType, cityTechs: any[]): boolean {
-  const unlockedTechs = new Set(cityTechs.map((t: any) => t.techId));
-  
-  const unlockRequirements: Record<string, string> = {
-    CAVALRY: 'HORSE_BREEDING',
-    SIEGE: 'SIEGE_ENGINEERING',
-    CROSSBOWMAN: 'REINFORCED_BOWS',
-    CATAPULT: 'SIEGE_ENGINEERING',
-  };
-  
-  const required = unlockRequirements[type];
-  if (!required) return true; // WARRIOR, ARCHER unlocked by default
-  
-  return unlockedTechs.has(required);
+const UNIT_UNLOCK_TECH: Partial<Record<UnitType, string>> = {
+  CAVALRY: 'HORSE_BREEDING',
+  SIEGE: 'SIEGE_ENGINEERING',
+  CROSSBOWMAN: 'REINFORCED_BOWS',
+  CATAPULT: 'SIEGE_ENGINEERING',
+};
+
+export const UNIT_TYPES: UnitType[] = [
+  'WARRIOR', 'ARCHER', 'PIKEMAN', 'CROSSBOWMAN', 'CAVALRY', 'SPY', 'SIEGE', 'CATAPULT',
+];
+
+export function getUnitUnlockStatus(type: UnitType, cityTechs: Array<{ techId?: string; level?: number }>) {
+  const requiredTechId = UNIT_UNLOCK_TECH[type] ?? null;
+  const unlocked = requiredTechId === null || cityTechs.some((tech) =>
+    tech.techId === requiredTechId && Number(tech.level ?? 1) > 0
+  );
+  return { unlocked, requiredTechId };
+}
+
+export function isUnitUnlocked(type: UnitType, cityTechs: Array<{ techId?: string; level?: number }>): boolean {
+  return getUnitUnlockStatus(type, cityTechs).unlocked;
+}
+
+export function buildUnitCatalog(cityTechs: Array<{ techId?: string; level?: number }>, techBonuses: any = {}) {
+  const trainingCostReduction = Number(techBonuses?.trainingCostReduction ?? 0);
+  return Object.fromEntries(UNIT_TYPES.map((type) => {
+    const unlock = getUnitUnlockStatus(type, cityTechs);
+    return [type, {
+      type,
+      ...unlock,
+      stats: getUnitStats(type, 1, techBonuses),
+      costPerUnit: applyTrainingCostReduction(getUnitCost(type, 1), trainingCostReduction),
+      baseTrainingTimeSeconds: getTrainingTime(type, 1),
+    }];
+  })) as Record<UnitType, {
+    type: UnitType;
+    unlocked: boolean;
+    requiredTechId: string | null;
+    stats: ReturnType<typeof getUnitStats>;
+    costPerUnit: Resources;
+    baseTrainingTimeSeconds: number;
+  }>;
 }
 
 export function getUnlockedUnits(cityTechs: any[]): UnitType[] {
-  const allTypes: UnitType[] = ['WARRIOR', 'ARCHER', 'PIKEMAN', 'CAVALRY', 'SIEGE', 'CROSSBOWMAN', 'CATAPULT', 'SPY'];
-  return allTypes.filter(type => isUnitUnlocked(type, cityTechs));
+  return UNIT_TYPES.filter(type => isUnitUnlocked(type, cityTechs));
 }

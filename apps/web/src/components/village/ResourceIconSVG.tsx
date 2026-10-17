@@ -1,17 +1,21 @@
 "use client";
 
-const SHEET_PATH = "/assets/icons/resources/spritesheet.png";
-const SHEET_W = 1280;
-const SHEET_H = 1152;
-const FRAME = 128;
+import { GameIcon, type GameIconName } from "@/components/ui/GameIcon";
 
-// Coordinates taken from `public/assets/icons/resources/spritesheet.json`
-const RESOURCE_FRAME: Record<string, { x: number; y: number }> = {
-  gold: { x: 256, y: 512 },    // Gold.png
-  wood: { x: 1152, y: 256 },  // WoodLogs.png
-  stone: { x: 768, y: 896 },  // Stone.png
-  food: { x: 1152, y: 128 },  // Wheat.png
-  gems: { x: 512, y: 384 },   // Crystal.png
+const RESOURCE_ICON: Record<string, GameIconName> = {
+  gold: "gold",
+  wood: "wood",
+  stone: "stone",
+  food: "food",
+  gems: "gem",
+};
+
+const RESOURCE_TONE: Record<string, string> = {
+  gold: "text-amber-300",
+  wood: "text-emerald-300",
+  stone: "text-slate-300",
+  food: "text-yellow-200",
+  gems: "text-cyan-300",
 };
 
 export function ResourceIconSVG({
@@ -23,27 +27,7 @@ export function ResourceIconSVG({
   size?: number;
   className?: string;
 }) {
-  const frame = RESOURCE_FRAME[type];
-  if (!frame) return null;
-
-  const scale = size / FRAME;
-  const bgW = SHEET_W * scale;
-  const bgH = SHEET_H * scale;
-  const bgX = -(frame.x * scale);
-  const bgY = -(frame.y * scale);
-
-  return (
-    <span
-      className={`inline-block ${className}`}
-      style={{
-        width: size,
-        height: size,
-        backgroundImage: `url(${SHEET_PATH})`,
-        backgroundPosition: `${bgX}px ${bgY}px`,
-        backgroundSize: `${bgW}px ${bgH}px`,
-        backgroundRepeat: "no-repeat",
-        imageRendering: "auto",
-      }}
-    />
-  );
+  const icon = RESOURCE_ICON[type];
+  if (!icon) return null;
+  return <GameIcon name={icon} size={size} className={`${RESOURCE_TONE[type] ?? "text-amber-200"} ${className}`} />;
 }

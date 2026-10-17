@@ -1,0 +1,18 @@
+{
+  "src": "/assets/audio/sfx/effects-sprite.wav",
+  "sampleRate": 48000,
+  "sprites": {
+    "ui": [
+      0,
+      385
+    ],
+    "construction": [
+      505,
+      481
+    ],
+    "battle": [
+      1105,
+      1100
+    ]
+  }
+}

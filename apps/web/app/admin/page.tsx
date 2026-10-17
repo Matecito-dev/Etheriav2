@@ -4,9 +4,9 @@ import { useState } from "react";
 import dynamic from "next/dynamic";
 import { OpsPanel } from "./OpsPanel";
 
-const EditorClient = dynamic(() => import("../editor/EditorClient"), {
+const BotAdminPanel = dynamic(() => import("../editor/BotAdminPanel").then((module) => ({ default: module.BotAdminPanel })), {
   ssr: false,
-  loading: () => <div className="flex items-center justify-center py-24 text-sm text-stone-400">Cargando editor...</div>,
+  loading: () => <div className="flex items-center justify-center py-24 text-sm text-stone-400">Cargando bots...</div>,
 });
 
 const ModerationPanel = dynamic(() => import("./moderation/ModerationPanel"), {
@@ -14,14 +14,14 @@ const ModerationPanel = dynamic(() => import("./moderation/ModerationPanel"), {
   loading: () => <div className="flex items-center justify-center py-24 text-sm text-stone-400">Cargando moderación...</div>,
 });
 
-type AdminTab = "ops" | "editor" | "moderation";
+type AdminTab = "ops" | "bots" | "moderation";
 
 export default function AdminPage() {
   const [tab, setTab] = useState<AdminTab>("ops");
 
   const tabs: { id: AdminTab; label: string }[] = [
     { id: "ops", label: "🛠️ Operaciones" },
-    { id: "editor", label: "🎨 Editor & Bots" },
+    { id: "bots", label: "🤖 Bots" },
     { id: "moderation", label: "🛡️ Moderación" },
   ];
 
@@ -43,7 +43,7 @@ export default function AdminPage() {
       </nav>
 
       {tab === "ops" && <OpsPanel />}
-      {tab === "editor" && <EditorClient />}
+      {tab === "bots" && <BotAdminPanel />}
       {tab === "moderation" && <ModerationPanel />}
     </div>
   );

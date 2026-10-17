@@ -5,7 +5,7 @@ import { z } from "zod";
 import { getPerfSnapshot } from "../infrastructure/perfMetrics.js";
 import { requireAdmin } from "../infrastructure/adminMiddleware.js";
 import { db, COLLECTIONS } from "../infrastructure/matecito.js";
-import { prisma } from "@etheria/database";
+import { getDatabaseQuerySnapshot, prisma } from "@etheria/database";
 import { LOCAL_WORLD_CONFIG } from "../domain/worldConfigData.js";
 import { ensureBotPopulation } from "../domain/botService.js";
 import { invalidateWorldTerrain, ensureWorldTerrain } from "../domain/worldTerrainRuntime.js";
@@ -90,7 +90,7 @@ adminOpsRouter.get("/logs", async (c) => {
 });
 
 adminOpsRouter.get("/perf", (c) => {
-  return c.json({ ok: true, ...getPerfSnapshot() });
+  return c.json({ ok: true, ...getPerfSnapshot(), database: getDatabaseQuerySnapshot() });
 });
 
 const ActionBodySchema = z.object({

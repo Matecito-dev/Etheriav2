@@ -5,6 +5,9 @@ import type { ChatChannel } from "@etheria/shared";
 import { useChatMessages, useSendChatMessage, useBlocks, useBlockUser, useUnblockUser } from "@/hooks/useCity";
 import { useMatecitoAuth } from "@/hooks/useMatecitoAuth";
 import { useI18n } from "@/i18n";
+import { GameIcon } from "@/components/ui/GameIcon";
+import { HeraldicEmblem } from "@/components/HeraldicEmblem";
+import { useGameStore } from "@/stores/gameStore";
 
 const MAX_LENGTH = 280;
 
@@ -29,6 +32,7 @@ export function ChatPanel({
 }) {
   const { t } = useI18n();
   const auth = useMatecitoAuth();
+  const worldId = useGameStore((s) => s.worldId);
   const [channel, setChannel] = useState<ChatChannel>("GLOBAL");
   const [draft, setDraft] = useState("");
   const [sendError, setSendError] = useState<string | null>(null);
@@ -42,7 +46,7 @@ export function ChatPanel({
   const unblockUser = useUnblockUser();
   const blockedIds = new Set((blocksData?.blocks ?? []).map((b: any) => b.blockedUserId));
 
-  const { data: messages, error: loadError } = useChatMessages(channel, true);
+  const { data: messages, error: loadError } = useChatMessages(channel, worldId, true);
   const sendMessage = useSendChatMessage();
 
   // Autoscroll only while the user is already at the bottom
@@ -106,7 +110,7 @@ export function ChatPanel({
             className="ml-auto rounded-lg px-2 py-1 text-[10px] text-stone-500 hover:text-rose-300 hover:bg-white/5"
             title="Jugadores bloqueados"
           >
-            🚫 {blocksData.blocks.length}
+            <span className="inline-flex items-center gap-1"><GameIcon name="hazard" size={13} />{blocksData.blocks.length}</span>
           </button>
         )}
         {onClose && (
@@ -133,6 +137,7 @@ export function ChatPanel({
             const own = m.senderUserId === auth.token;
             return (
               <div key={m.id} className="group text-[12.5px] leading-snug flex items-start gap-1">
+                <HeraldicEmblem config={m.senderHeraldry} seed={m.senderUserId} size={22} className="mt-0.5" />
                 <div className="flex-1">
                   <span className="mr-1.5 font-mono text-[10px] text-white/30">{formatTime(m.createdAt)}</span>
                   <span
@@ -155,7 +160,7 @@ export function ChatPanel({
                         onClick={() => setConfirmBlock(m.senderUserId)}
                         className="rounded px-1.5 py-0.5 text-[9px] text-white/30 hover:text-rose-300"
                         title="Bloquear jugador"
-                      >🚫</button>
+                      ><GameIcon name="hazard" size={13} /></button>
                     )}
                   </div>
                 )}

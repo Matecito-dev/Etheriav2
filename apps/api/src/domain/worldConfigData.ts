@@ -1,3 +1,5 @@
+import type { WorldTerrainPreset } from "./worldTerrainPresets.js";
+
 export type WorldMapConfig = {
   width: number;
   height: number;
@@ -9,6 +11,7 @@ export type WorldMapConfig = {
   decorDensity: number;
   decorSafeRadius: number;
   terrainOverlayEnabled?: boolean;
+  terrainPreset: WorldTerrainPreset;
   // Procedural terrain grid dimensions
   terrainCols: number;
   terrainRows: number;
@@ -34,6 +37,30 @@ export type WorldConfigDoc = {
   updatedAt: string;
 };
 
+const WORLD_TERRAIN_MAX_DIMENSION = 1200;
+const WORLD_TERRAIN_MAX_CELLS = WORLD_TERRAIN_MAX_DIMENSION * WORLD_TERRAIN_MAX_DIMENSION;
+
+/** Keep imported/stored worlds within a resolution that can be generated on demand. */
+export function normalizeTerrainGrid(colsInput: unknown, rowsInput: unknown) {
+  const dimension = (input: unknown) => {
+    const value = Number(input);
+    return Number.isFinite(value) && value > 0
+      ? Math.max(64, Math.min(100_000, Math.floor(value)))
+      : 200;
+  };
+  const inputCols = dimension(colsInput);
+  const inputRows = dimension(rowsInput);
+  const scale = Math.min(
+    1,
+    WORLD_TERRAIN_MAX_DIMENSION / Math.max(inputCols, inputRows),
+    Math.sqrt(WORLD_TERRAIN_MAX_CELLS / (inputCols * inputRows)),
+  );
+  return {
+    terrainCols: Math.max(64, Math.floor(inputCols * scale)),
+    terrainRows: Math.max(64, Math.floor(inputRows * scale)),
+  };
+}
+
 const now = new Date().toISOString();
 
 export const LOCAL_WORLD_CONFIG: WorldConfigDoc = {
@@ -50,8 +77,9 @@ export const LOCAL_WORLD_CONFIG: WorldConfigDoc = {
     decorDensity: 0.7,
     decorSafeRadius: 280,
     terrainOverlayEnabled: false,
-    terrainCols: 2200,
-    terrainRows: 2200,
+    terrainPreset: "CLASSIC",
+    terrainCols: 1200,
+    terrainRows: 1200,
     tileSize: 36,
   },
   spawn: {

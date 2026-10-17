@@ -1,6 +1,8 @@
 import type { GameReportType } from "@etheria/shared";
 import { db, COLLECTIONS } from "../infrastructure/matecito.js";
 import { mergeRecordByLogicalId } from "../infrastructure/matecitoRecord.js";
+import { prisma } from "@etheria/database";
+import { enqueueRealtimeEventTx } from "../infrastructure/realtimeOutbox.js";
 
 const genId = () => crypto.randomUUID();
 
@@ -24,7 +26,18 @@ export async function createGameReport(input: {
     readAt: null,
     createdAt: now,
   };
-  await db.from(COLLECTIONS.GAME_REPORTS).insert(report);
+  const city = report.cityId ? await prisma.city.findUnique({ where: { id: report.cityId }, select: { worldId: true } }) : null;
+  await prisma.$transaction(async (tx) => {
+    await tx.gameReport.create({ data: { ...report, createdAt: new Date(now) } as any });
+    await enqueueRealtimeEventTx(tx, {
+      sourceKey: `game-report-created:${report.id}`,
+      type: "BATTLE_REPORT_CREATED",
+      worldId: city?.worldId ?? null,
+      cityId: report.cityId,
+      targetUserIds: [report.userId],
+      payload: { reportId: report.id, reportType: report.type, title: report.title, summary: report.summary, createdAt: now },
+    });
+  });
   return report;
 }
 

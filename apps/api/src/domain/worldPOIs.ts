@@ -259,6 +259,7 @@ export function generatePOIs(
   // Candidate pool: eligible cells indexed by type
   const candidatesByType: Record<WorldPOIType, number[]> = {
     RUINS: [], PEAK: [], RESOURCE: [], HARBOR: [], LAKE: [], RANGE: [], CAPE: [], BAY: [],
+    MOUNTAIN_PASS: [], RIVER_CROSSING: [], FERTILE_VALLEY: [], NATURAL_HARBOR: [], RESOURCE_DEPOSIT: [],
   };
 
   for (let i = 0; i < N; i++) {
@@ -269,6 +270,7 @@ export function generatePOIs(
   // Shuffle each bucket with seeded Fisher-Yates and take up to TARGET each
   const TARGETS: Record<WorldPOIType, number> = {
     RUINS: 8, PEAK: 7, RESOURCE: 8, HARBOR: 5, LAKE: 0, RANGE: 0, CAPE: 0, BAY: 0,
+    MOUNTAIN_PASS: 0, RIVER_CROSSING: 0, FERTILE_VALLEY: 0, NATURAL_HARBOR: 0, RESOURCE_DEPOSIT: 0,
   };
 
   const MIN_DIST_CELLS = Math.floor(cols * 0.03);

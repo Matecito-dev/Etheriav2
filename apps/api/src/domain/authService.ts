@@ -118,7 +118,7 @@ export async function registerUser(input: {
 
   const session = await createSession(userId, input.remember);
   return {
-    user: { id: userId, email, name: input.name.trim() },
+    user: { id: userId, email, name: input.name.trim(), avatar: null, heraldry: null },
     cityId: null,
     session,
   };
@@ -142,7 +142,7 @@ export async function loginUser(input: { email: string; password: string; rememb
   const city = await prisma.city.findFirst({ where: { userId: user.id }, select: { id: true, worldId: true } });
 
   return {
-    user: { id: user.id, email: user.email, name: user.name ?? "Commander" },
+    user: { id: user.id, email: user.email, name: user.name ?? "Commander", avatar: user.avatar ?? null, heraldry: user.heraldry ?? null },
     cityId: city?.id ?? null,
     worldId: city?.worldId ?? null,
     session,
@@ -154,5 +154,9 @@ export async function getMe(userId: string) {
   const user = userRes.data;
   if (!user) return null;
   const city = await prisma.city.findFirst({ where: { userId }, select: { id: true, worldId: true } });
-  return { user: { id: user.id, email: user.email, name: user.name ?? "Commander" }, cityId: city?.id ?? null, worldId: city?.worldId ?? null };
+  return {
+    user: { id: user.id, email: user.email, name: user.name ?? "Commander", avatar: user.avatar ?? null, heraldry: user.heraldry ?? null },
+    cityId: city?.id ?? null,
+    worldId: city?.worldId ?? null,
+  };
 }

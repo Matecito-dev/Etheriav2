@@ -733,9 +733,32 @@
       "close": "Close",
       "language": "Language",
       "audio": "Audio",
+      "master": "Master volume",
+      "music": "Music",
+      "buildings": "Buildings",
+      "units": "Units",
+      "ui": "Interface",
+      "combat": "Combat",
+      "ambience": "Water ambience",
       "mute": "Mute",
       "unmute": "Unmute",
+      "assetCredits": "Icon credits",
       "logout": "Log Out"
+    },
+    "terrain": {
+      "plains": "Plains",
+      "forest": "Forest",
+      "mountain": "Mountain",
+      "water": "Water",
+      "road": "Road",
+      "coast": "Coast",
+      "desert": "Desert",
+      "swamp": "Swamp",
+      "tundra": "Tundra",
+      "hills": "Hills",
+      "jungle": "Jungle",
+      "savanna": "Savanna",
+      "taiga": "Taiga"
     },
     "sidebar": {
       "village": "Village",
@@ -747,7 +770,8 @@
       "training": "Training",
       "renameCity": "Rename City",
       "renameHint": "Double click to rename",
-      "dailyQuests": "Quests",
+      "renameMobile": "Tap to rename",
+      "dailyQuests": "Daily",
       "wonder": "Wonder",
       "achievements": "Achievements",
       "feed": "Feed",
@@ -755,6 +779,7 @@
       "marches": "Marches"
     },
     "hud": {
+      "navigation": "Game navigation",
       "groups": {
         "views": "Views",
         "social": "Social",

@@ -2,11 +2,16 @@
 
 import { useEffect, useMemo, useState, useCallback } from "react";
 import { matecito } from "@/lib/matecitoClient";
+import type { HeraldryConfig } from "@etheria/shared";
+import { normalizeHeraldry } from "@etheria/shared";
+import { useHeraldryStore } from "@/stores/heraldryStore";
 
 interface AuthUser {
   id: string;
   email?: string;
   name?: string;
+  avatar?: string | null;
+  heraldry?: HeraldryConfig | null;
 }
 
 async function apiFetch(path: string, options?: RequestInit) {
@@ -72,6 +77,7 @@ export function useMatecitoAuth() {
   const applyUser = useCallback((u: AuthUser | null) => {
     setUser(u);
     matecito.auth._set(u ? u.id : null, u);
+    useHeraldryStore.getState().setPlayerHeraldry(u ? normalizeHeraldry(u.heraldry, u.id) : null);
   }, []);
 
   useEffect(() => {

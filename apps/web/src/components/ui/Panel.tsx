@@ -10,7 +10,7 @@ interface PanelProps {
 const variantStyles = {
   default: "bg-white border border-stone-200 shadow-[0_4px_24px_rgba(0,0,0,0.08)]",
   parchment: "bg-[#fdf7ee] border border-[#e7e5e4] shadow-[0_4px_24px_rgba(0,0,0,0.06)]",
-  wood: "bg-white border border-stone-200 shadow-[0_4px_24px_rgba(0,0,0,0.08)]",
+  wood: "etheria-panel-skin",
 };
 
 const animationStyles = {

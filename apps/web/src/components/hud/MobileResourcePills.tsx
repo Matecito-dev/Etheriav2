@@ -24,27 +24,70 @@ export function MobileResourcePills() {
   const [live, setLive] = useState(resources);
 
   useEffect(() => {
-    const interval = setInterval(() => {
+    const refresh = () => {
+      if (document.visibilityState === "hidden") return;
       const state   = useGameStore.getState();
       const elapsed = state.lastResourceUpdate
         ? (Date.now() - new Date(state.lastResourceUpdate).getTime()) / 1000
         : 0;
       const hours = elapsed / 3600;
-      setLive({
+      const next = {
         gold:  Math.min(state.resources.gold  + state.production.goldPerHour  * hours, state.storage.maxGold),
         wood:  Math.min(state.resources.wood  + state.production.woodPerHour  * hours, state.storage.maxWood),
         stone: Math.min(state.resources.stone + state.production.stonePerHour * hours, state.storage.maxStone),
         food:  Math.min(state.resources.food  + state.production.foodPerHour  * hours, state.storage.maxFood),
         gems:  state.resources.gems,
+      };
+      // The HUD rounds these values for display. Keep the old object when no visible
+      // number or storage warning changed, avoiding a useless render on every tick.
+      setLive((current) => {
+        const changed = RESOURCES.some(({ key, storageKey }) => {
+          const previous = current[key as keyof typeof current] as number;
+          const value = next[key as keyof typeof next] as number;
+          const max = state.storage[storageKey as keyof typeof state.storage] as number;
+          return formatNumber(Math.floor(previous)) !== formatNumber(Math.floor(value))
+            || (max > 0 && previous / max >= 0.9) !== (max > 0 && value / max >= 0.9);
+        }) || current.gems !== next.gems;
+        return changed ? next : current;
       });
-    }, 1000);
-    return () => clearInterval(interval);
+    };
+
+    let interval: ReturnType<typeof setInterval> | null = null;
+    const stop = () => {
+      if (interval !== null) {
+        clearInterval(interval);
+        interval = null;
+      }
+    };
+    const start = () => {
+      if (interval === null && document.visibilityState !== "hidden") {
+        interval = setInterval(refresh, 3000);
+      }
+    };
+    const onVisibilityChange = () => {
+      if (document.visibilityState === "hidden") stop();
+      else {
+        refresh();
+        start();
+      }
+    };
+
+    refresh();
+    start();
+    document.addEventListener("visibilitychange", onVisibilityChange);
+    return () => {
+      stop();
+      document.removeEventListener("visibilitychange", onVisibilityChange);
+    };
   }, []);
 
   return (
     <div
-      className="pointer-events-none fixed inset-x-0 z-[45] flex items-stretch border-b border-white/[0.07] bg-black/65 backdrop-blur-xl"
-      style={{ top: "env(safe-area-inset-top, 0px)" }}
+      className="mobile-hud-resource-strip pointer-events-none fixed inset-x-0 z-[45] flex items-stretch"
+      style={{
+        top: "env(safe-area-inset-top, 0px)",
+        height: tier === "xs" ? 42 : tier === "sm" ? 46 : 50,
+      }}
     >
       {/* Resource cells */}
       {RESOURCES.map(({ key, prodKey, storageKey }) => {

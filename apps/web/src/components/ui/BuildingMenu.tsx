@@ -1,13 +1,16 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { useGameStore } from "@/stores/gameStore";
 import type { BuildingType } from "@etheria/shared";
-import { BUILDING_INFO, CATEGORY_LABELS, CATEGORY_ICONS } from "@/lib/constants";
+import { BUILDING_INFO, CATEGORY_LABELS } from "@/lib/constants";
+import { BuildingSprite } from "@/components/village/BuildingIcon";
 import { Panel } from "./Panel";
 import { Tooltip } from "./Tooltip";
 import { useI18n } from "@/i18n";
 import { getBuildingNameKey, getBuildingDescriptionKey } from "@/lib/constants";
+import { SidebarNavIcon } from "@/components/ui/SidebarNavIcon";
+import { ResourceIconSVG } from "@/components/village/ResourceIconSVG";
 
 type BuildingCategory = "economic" | "military" | "civic";
 
@@ -16,10 +19,10 @@ export function BuildingMenu() {
   const { buildMode, selectedBuildingType, setBuildMode, setSelectedBuildingType, buildings, resources } = useGameStore();
   const [expandedCategories, setExpandedCategories] = useState<Set<BuildingCategory>>(new Set(["economic", "military", "civic"]));
 
-  const CATEGORIES: { id: BuildingCategory; label: string; icon: string }[] = [
-    { id: "economic", label: t(CATEGORY_LABELS.economic), icon: CATEGORY_ICONS.economic },
-    { id: "military", label: t(CATEGORY_LABELS.military), icon: CATEGORY_ICONS.military },
-    { id: "civic", label: t(CATEGORY_LABELS.civic), icon: CATEGORY_ICONS.civic },
+  const CATEGORIES: { id: BuildingCategory; label: string; icon: ReactNode }[] = [
+    { id: "economic", label: t(CATEGORY_LABELS.economic), icon: <ResourceIconSVG type="gold" size={17} /> },
+    { id: "military", label: t(CATEGORY_LABELS.military), icon: <SidebarNavIcon id="army" size={19} /> },
+    { id: "civic", label: t(CATEGORY_LABELS.civic), icon: <SidebarNavIcon id="village" size={19} /> },
   ];
 
   const toggleCategory = (cat: BuildingCategory) => {
@@ -53,11 +56,11 @@ export function BuildingMenu() {
 
   return (
     <div className="pointer-events-auto absolute left-4 top-[56px] z-20 w-[260px]">
-      <Panel animation="slide-left" className="overflow-hidden">
+      <Panel variant="wood" animation="slide-left" className="overflow-hidden">
         {/* Header */}
         <div className="flex items-center justify-between px-4 py-3 border-b border-etheria-border bg-gradient-to-r from-etheria-panel to-etheria-panel-light">
           <div className="flex items-center gap-2">
-            <span className="text-base">🏗️</span>
+            <SidebarNavIcon id="buildings" size={22} />
             <h3 className="font-display text-xs font-bold uppercase tracking-wider text-etheria-gold">Buildings</h3>
           </div>
           {buildMode && (
@@ -81,7 +84,7 @@ export function BuildingMenu() {
                   className="w-full flex items-center justify-between px-3 py-2 hover:bg-etheria-panel-hover/50 transition-colors"
                 >
                   <div className="flex items-center gap-2">
-                    <span>{cat.icon}</span>
+                    <span className="grid h-5 w-5 place-items-center">{cat.icon}</span>
                     <span className="text-[10px] font-bold uppercase tracking-wider text-etheria-text-muted">{cat.label}</span>
                   </div>
                   <span className={`text-[10px] text-etheria-text-dim transition-transform ${isExpanded ? "rotate-90" : ""}`}>
@@ -115,7 +118,7 @@ export function BuildingMenu() {
                                 : "border-etheria-border/50 bg-etheria-bg-light/50 hover:bg-etheria-panel-hover hover:border-etheria-border-light"
                             }`}
                           >
-                            <span className="text-xl">{b.icon}</span>
+                            <BuildingSprite type={b.type} level={1} size={38} className="drop-shadow-md" />
                             <span className="text-[9px] font-medium leading-tight text-center">{t(getBuildingNameKey(b.type))}</span>
                             {count > 0 && (
                               <span className="text-[9px] text-etheria-text-dim">×{count}</span>

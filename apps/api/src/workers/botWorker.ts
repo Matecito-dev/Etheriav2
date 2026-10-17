@@ -1,6 +1,7 @@
 import { getBotSimulationConfig } from "../domain/botConfigData.js";
 import { processDueBots, writeBotMetricsSnapshot } from "../domain/botService.js";
 import { listActiveWorlds } from "../domain/worldService.js";
+import { withWorkerLease } from "../infrastructure/workerLease.js";
 
 let workerRunning = false;
 let tickRunning = false;
@@ -21,13 +22,17 @@ export function startBotWorker(): void {
     if (tickRunning) return;
     tickRunning = true;
     try {
-      await processBotWorkerTick();
+      await runBotWorkerTickLeased();
     } catch (error) {
       console.error("Bot worker error:", error);
     } finally {
       tickRunning = false;
     }
   }, config.tickSeconds * 1000);
+}
+
+export function runBotWorkerTickLeased() {
+  return withWorkerLease("game-bot-simulation", processBotWorkerTick, 120_000);
 }
 
 export async function processBotWorkerTick() {

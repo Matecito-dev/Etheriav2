@@ -2,6 +2,7 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { Modal } from "@/components/ui/Modal";
+import { GameIcon, type GameIconName } from "@/components/ui/GameIcon";
 import { useI18n } from "@/i18n";
 
 interface FeedEntry {
@@ -12,20 +13,20 @@ interface FeedEntry {
   createdAt: string;
 }
 
-const TYPE_ICONS: Record<string, string> = {
-  CITY_CONQUERED: "⚔️",
-  WONDER_CAPTURED: "🏛️",
-  WONDER_SIEGE_STARTED: "🏛️",
-  WONDER_VICTORY: "👑",
-  BATTLE_MAJOR_VICTORY: "⚔️",
-  BARBARIAN_CAMP_CLEARED: "🏕️",
-  ALLIANCE_FORMED: "🤝",
-  PLAYER_JOINED: "👋",
-  FIRST_VICTORY: "🏆",
-  RALLY_LAUNCHED: "🚩",
-  ACHIEVEMENT_UNLOCKED: "🥇",
-  WORLD_BARBARIAN_CLASH: "⚔️",
-  WORLD_BARBARIAN_WARLORD: "🪓",
+const TYPE_ICONS: Record<string, GameIconName> = {
+  CITY_CONQUERED: "combat",
+  WONDER_CAPTURED: "castle",
+  WONDER_SIEGE_STARTED: "castle",
+  WONDER_VICTORY: "crown",
+  BATTLE_MAJOR_VICTORY: "combat",
+  BARBARIAN_CAMP_CLEARED: "ruins",
+  ALLIANCE_FORMED: "shield",
+  PLAYER_JOINED: "person",
+  FIRST_VICTORY: "trophy",
+  RALLY_LAUNCHED: "flag",
+  ACHIEVEMENT_UNLOCKED: "trophy",
+  WORLD_BARBARIAN_CLASH: "combat",
+  WORLD_BARBARIAN_WARLORD: "axe",
 };
 
 export function ActivityFeedPanel({ onClose }: { onClose: () => void }) {
@@ -73,24 +74,23 @@ export function ActivityFeedPanel({ onClose }: { onClose: () => void }) {
       onClose={onClose}
       title={t("play.activityFeed.title")}
       subtitle={t("play.activityFeed.subtitle")}
-      headerGradient="from-slate-700 to-slate-800"
-      headerIcon="📰"
+      headerIcon={<GameIcon name="scroll" size={20} className="text-white" />}
       contentClass="p-0"
     >
       {isLoading && <div className="py-8 text-center text-stone-400 text-sm">{t("play.activityFeed.loading")}</div>}
       {(data?.feed ?? []).length === 0 && !isLoading && (
         <div className="py-8 text-center text-stone-400 text-sm">{t("play.activityFeed.empty")}</div>
       )}
-      <ul className="divide-y divide-stone-50">
+      <ul className="divide-y divide-white/5">
         {(data?.feed ?? []).map((entry) => (
           <li key={entry.id} className="flex items-start gap-3 px-4 py-3">
-            <span className="text-xl mt-0.5 flex-shrink-0">{TYPE_ICONS[entry.type] ?? "🌐"}</span>
+            <GameIcon name={TYPE_ICONS[entry.type] ?? "village"} className="mt-0.5 h-5 w-5 text-amber-300" />
             <div className="flex-1 min-w-0">
-              <p className="text-sm text-stone-700">
-                <span className="font-semibold">{entry.actorName}</span>{" "}
+              <p className="text-sm text-white/75">
+                <span className="font-semibold text-amber-50">{entry.actorName}</span>{" "}
                 {formatEntry(entry)}
               </p>
-              <p className="text-xs text-stone-400 mt-0.5">{timeAgo(entry.createdAt)}</p>
+              <p className="mt-0.5 text-xs text-white/40">{timeAgo(entry.createdAt)}</p>
             </div>
           </li>
         ))}

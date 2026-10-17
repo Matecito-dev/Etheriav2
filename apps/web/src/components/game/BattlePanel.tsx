@@ -4,6 +4,9 @@ import { useState } from "react";
 import { useGameStore } from "@/stores/gameStore";
 import { useActiveBattles, useAllCities, useAttackCity, useBattleReports, useMarkReportRead } from "@/hooks/useCity";
 import { formatTime, getUnitNameKey, getUnitShortNameKey, UNIT_INFO } from "@/lib/constants";
+import { UnitAssetIcon } from "@/components/ui/UnitAssetIcon";
+import { ResourceIconSVG } from "@/components/village/ResourceIconSVG";
+import { AudioEngine } from "@/lib/AudioEngine";
 import { Panel } from "@/components/ui/Panel";
 import { PanelHeader } from "@/components/ui/PanelHeader";
 import { TabBar } from "@/components/ui/TabBar";
@@ -11,6 +14,8 @@ import { Badge } from "@/components/ui/Badge";
 import { useCountdown } from "@/hooks/useCountdown";
 import { toastError, toastSuccess } from "@/stores/toastStore";
 import { useI18n } from "@/i18n";
+import { SidebarNavIcon } from "@/components/ui/SidebarNavIcon";
+import { GameIcon } from "@/components/ui/GameIcon";
 
 type Tab = "attack" | "reports" | "active";
 
@@ -26,20 +31,21 @@ export function BattlePanel() {
     <div className="pointer-events-auto absolute bottom-4 left-4 z-20">
       {!isOpen ? (
         <button
-          onClick={() => setIsOpen(true)}
+          onClick={() => { AudioEngine.playEffect("ui"); setIsOpen(true); }}
           className="flex items-center gap-2 rounded-lg border border-red-700/50 bg-gradient-to-r from-red-900/80 to-red-800/80 px-4 py-2.5 shadow-lg transition-all hover:from-red-800/80 hover:to-red-700/80"
         >
-          <span className="text-base">??</span>
+          <GameIcon name="combat" size={18} className="text-red-300" />
           <span className="text-xs font-bold uppercase tracking-wider text-red-300">{t("play.battle.title")}</span>
         </button>
       ) : (
-        <Panel animation="slide-left" className="flex max-h-[450px] w-[340px] flex-col">
-          <PanelHeader title={t("play.battle.command")} icon="??" onClose={() => setIsOpen(false)} />
+        <Panel variant="wood" animation="slide-left" className="flex max-h-[450px] w-[340px] flex-col">
+          <PanelHeader title={t("play.battle.command")} icon={<SidebarNavIcon id="army" size={24} />} onClose={() => setIsOpen(false)} />
+          <div aria-hidden="true" className="mx-4 h-px bg-gradient-to-r from-transparent via-amber-200/45 to-transparent" />
           <TabBar
             tabs={[
-              { id: "attack", label: t("play.battle.attack"), icon: "??" },
-              { id: "reports", label: t("play.battle.reports"), icon: "??" },
-              { id: "active", label: t("play.battle.active"), icon: "??" },
+              { id: "attack", label: t("play.battle.attack"), icon: <SidebarNavIcon id="army" size={18} /> },
+              { id: "reports", label: t("play.battle.reports"), icon: <GameIcon name="scroll-quill" size={18} className="text-amber-200" /> },
+              { id: "active", label: t("play.battle.active"), icon: <GameIcon name="combat" size={18} className="text-red-300" /> },
             ]}
             activeTab={tab}
             onChange={(id) => setTab(id as Tab)}
@@ -57,7 +63,8 @@ export function BattlePanel() {
 
 function AttackTab({ cityId }: { cityId: string }) {
   const { t } = useI18n();
-  const { data: cities } = useAllCities();
+  const worldId = useGameStore((s) => s.worldId);
+  const { data: cities } = useAllCities(cityId, worldId);
   const attackMutation = useAttackCity();
   const units = useGameStore((s) => s.units);
   const [selectedTarget, setSelectedTarget] = useState<string | null>(null);
@@ -74,6 +81,7 @@ function AttackTab({ cityId }: { cityId: string }) {
       { cityId, targetCityId: selectedTarget, units: attackUnits },
       {
         onSuccess: () => {
+          AudioEngine.playEffect("battle");
           setUnitInputs({});
           setSelectedTarget(null);
           toastSuccess(t("play.battle.attackSent"), t("play.battle.attackSentMsg"));
@@ -108,11 +116,10 @@ function AttackTab({ cityId }: { cityId: string }) {
         <div className="space-y-1.5">
           {units.length === 0 && <p className="py-2 text-center text-xs italic text-etheria-text-dim">{t("play.battle.noTroops")}</p>}
           {units.map((unit) => {
-            const info = UNIT_INFO[unit.type as keyof typeof UNIT_INFO];
             const inputVal = unitInputs[unit.type] ?? 0;
             return (
               <div key={unit.type} className="flex items-center gap-2 rounded bg-etheria-bg-light/30 px-2 py-1.5">
-                <span className="text-base">{info?.icon}</span>
+                <UnitAssetIcon type={unit.type as keyof typeof UNIT_INFO} size={24} className="h-6 w-6" />
                 <span className="flex-1 text-xs text-etheria-text">{t(getUnitNameKey(unit.type))}</span>
                 <span className="text-[10px] text-etheria-text-dim">({unit.count})</span>
                 <input
@@ -133,9 +140,9 @@ function AttackTab({ cityId }: { cityId: string }) {
       <button
         onClick={handleSendAttack}
         disabled={!selectedTarget || attackMutation.isPending}
-        className="w-full rounded-lg bg-gradient-to-r from-red-700 to-red-600 px-4 py-2.5 text-sm font-bold uppercase tracking-wider text-white shadow-lg transition-all hover:from-red-600 hover:to-red-500 disabled:from-slate-700 disabled:to-slate-600"
+        className="etheria-action-button w-full min-h-12 px-4 py-2.5 text-sm font-bold uppercase tracking-wider transition-all disabled:cursor-not-allowed disabled:opacity-55"
       >
-        {attackMutation.isPending ? t("play.battle.sending") : `?? ${t("play.battle.sendAttack")}`}
+        {attackMutation.isPending ? t("play.battle.sending") : <span className="flex items-center justify-center gap-2"><SidebarNavIcon id="army" size={20} />{t("play.battle.sendAttack")}</span>}
       </button>
       {attackMutation.isError && <p className="text-center text-xs text-red-400">{attackMutation.error.message}</p>}
     </div>
@@ -166,7 +173,7 @@ function ReportsTab({ cityId }: { cityId: string }) {
 
           {(report as any).isBarbarianAttack && (
             <div className="mb-1 flex items-center gap-1 text-[10px] text-orange-400">
-              <span>??</span>
+              <GameIcon name="axe" size={14} className="text-orange-400" />
               <span>{t("play.battle.barbarianAttack")}</span>
             </div>
           )}
@@ -187,8 +194,16 @@ function ReportsTab({ cityId }: { cityId: string }) {
           </div>
 
           {report.loot && (
-            <div className="mb-2 text-[10px] text-amber-400">
-              {t("play.battle.loot")} ??{report.loot.gold} ??{report.loot.wood} ??{report.loot.stone} ??{report.loot.food}
+            <div className="mb-2 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[10px] text-amber-400">
+              <span>{t("play.battle.loot")}</span>
+              {(["gold", "wood", "stone", "food"] as const).map((resource) => (
+                Number(report.loot?.[resource] ?? 0) > 0 && (
+                  <span key={resource} className="inline-flex items-center gap-1">
+                    <ResourceIconSVG type={resource} size={12} />
+                    {Number(report.loot?.[resource] ?? 0).toLocaleString()}
+                  </span>
+                )
+              ))}
             </div>
           )}
 
@@ -226,7 +241,7 @@ function BattleTimer({ battle, cityId }: { battle: import("@/hooks/useCity").Act
     <div className={`rounded-lg border p-3 ${isBarbarian ? "border-amber-700/50 bg-amber-950/30" : "border-etheria-border/50 bg-etheria-bg-light/50"}`}>
       <div className="mb-2 flex items-start justify-between">
         <span className={`text-[10px] font-bold uppercase tracking-wider ${battle.status === "MARCHING" ? "text-red-400" : "text-blue-400"}`}>
-          {battle.status === "MARCHING" ? "⚔️" : "🏠"} {label}
+          <span className="mr-1 inline-flex align-middle text-red-400"><GameIcon name={battle.status === "MARCHING" ? "combat" : "village"} size={13} /></span>{label}
         </span>
         <span className="font-mono text-xs text-amber-400">{formatTime(seconds)}</span>
       </div>

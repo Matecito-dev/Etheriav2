@@ -125,7 +125,7 @@ adminUsersRouter.get("/:id", async (c) => {
         mutedAt: true, mutedUntil: true, muteReason: true,
       },
     }),
-    prisma.city.findMany({ where: { userId: id }, select: { id: true, name: true, worldId: true, power: true, posX: true, posY: true } }),
+    prisma.city.findMany({ where: { userId: id }, select: { id: true, name: true, worldId: true, power: true, posX: true, posY: true }, orderBy: { createdAt: "asc" } }),
     prisma.session.findMany({ where: { userId: id }, select: { id: true, createdAt: true, lastSeenAt: true, expiresAt: true }, orderBy: { lastSeenAt: "desc" }, take: 10 }),
     prisma.chatMessage.findMany({ where: { senderUserId: id }, orderBy: { createdAt: "desc" }, take: 20 }),
     prisma.moderationAction.findMany({ where: { userId: id }, orderBy: { createdAt: "desc" }, take: 20 }),
@@ -135,8 +135,8 @@ adminUsersRouter.get("/:id", async (c) => {
   if (!user) return c.json({ error: "User not found" }, 404);
 
   // Alliance membership (AllianceMember is keyed by userId)
-  const allianceMember = await prisma.allianceMember.findUnique({
-    where: { userId: id },
+  const allianceMember = await prisma.allianceMember.findFirst({
+    where: { userId: id, ...(cities[0]?.worldId ? { worldId: cities[0].worldId } : {}) },
     include: { alliance: { select: { id: true, name: true } } },
   });
 

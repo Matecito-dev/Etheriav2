@@ -3,8 +3,11 @@
 
 import { prisma } from '@etheria/database';
 import { resolveBattle } from './battles.js';
-import { isBuildableTerrain, isPathReachable, calculatePathSpeedMultiplier } from './worldTerrainConfigData.js';
+import { calculateWorldMovementTerrainProfile, isWorldTerrainBuildable, isWorldTerrainRouteReachable } from './worldMovementTerrain.js';
+import { ensureWorldTerrain } from './worldTerrainRuntime.js';
 import { LOCAL_WORLD_CONFIG } from './worldConfigData.js';
+import { getWorldConfig } from './worldConfig.js';
+import { worldPositionToCell } from './worldMapSpatial.js';
 
 const BARBARIAN_SPEED_PX_PER_SEC = 22;
 
@@ -127,10 +130,10 @@ function travelSecs(d: number) {
 // Travel time that accounts for the detour around water/mountains, so the stored
 // ETA matches the (longer) route the client actually animates the icon along —
 // fixing icons that "raced" because timing used straight-line distance.
-function pathTravelSecs(fx: number, fy: number, tx: number, ty: number, width: number, height: number) {
+async function pathTravelProfile(worldId: string | undefined, fx: number, fy: number, tx: number, ty: number) {
   const straight = dist(fx, fy, tx, ty);
-  const mult = calculatePathSpeedMultiplier(fx, fy, tx, ty, width, height);
-  return travelSecs(straight / Math.max(0.15, mult));
+  const terrainSnapshot = await calculateWorldMovementTerrainProfile(worldId, { x: fx, y: fy }, { x: tx, y: ty });
+  return { seconds: travelSecs(straight * terrainSnapshot.travelTimeMultiplier), terrainSnapshot };
 }
 
 // ─── Movement intelligence helpers ───────────────────────────────────────────
@@ -198,10 +201,12 @@ export async function processBarbarianMoves(): Promise<void> {
     where: { status: 'MARCHING', arrivesAt: { lte: new Date() } },
   });
   for (const m of arrived) {
+    const camp = await prisma.barbarianCamp.findUnique({ where: { id: m.campId }, select: { worldId: true } });
+    const sector = camp ? worldPositionToCell(m.toX, m.toY, await getWorldConfig(camp.worldId)) : { sectorX: 0, sectorY: 0 };
     await prisma.$transaction([
       prisma.barbarianCamp.update({
         where: { id: m.campId },
-        data: { posX: m.toX, posY: m.toY },
+        data: { posX: m.toX, posY: m.toY, sectorX: sector.sectorX, sectorY: sector.sectorY },
       }),
       prisma.barbarianMove.update({
         where: { id: m.id },
@@ -242,11 +247,9 @@ export async function processBarbarianMoves(): Promise<void> {
     include: { moves: { where: { status: 'MARCHING' } } },
   });
 
-  const cities = await prisma.city.findMany({ select: { posX: true, posY: true, power: true } });
+  const cities = await prisma.city.findMany({ select: { posX: true, posY: true, power: true, worldId: true } });
 
   let created = 0;
-  const allCampPositions = camps.map(c => ({ posX: c.posX, posY: c.posY }));
-
   for (const camp of camps) {
     if (activeCount + created >= MAX_ACTIVE_MOVES) break;
     if (camp.moves.length > 0) continue;
@@ -264,7 +267,9 @@ export async function processBarbarianMoves(): Promise<void> {
     const chance = MOVE_CHANCE[camp.archetype] ?? 0.01;
     if (Math.random() > chance) continue;
 
-    const bias = getBiasedDestination(camp, allCampPositions, cities);
+    const terrain = await ensureWorldTerrain(camp.worldId);
+    const sameWorldCamps = camps.filter((candidate) => candidate.worldId === camp.worldId);
+    const bias = getBiasedDestination(camp, sameWorldCamps.map(({ posX, posY }) => ({ posX, posY })), cities.filter((city) => city.worldId === camp.worldId));
 
     // Find last move to detect ping-pong
     const lastMove = await prisma.barbarianMove.findFirst({
@@ -280,17 +285,17 @@ export async function processBarbarianMoves(): Promise<void> {
       const cx = Math.round(camp.posX + Math.cos(angle) * d);
       const cy = Math.round(camp.posY + Math.sin(angle) * d);
 
-      if (!isBuildableTerrain(cx, cy, width, height)) continue;
+      if (!isWorldTerrainBuildable(terrain, cx, cy)) continue;
       if (Math.hypot(cx - camp.posX, cy - camp.posY) < 2_500) continue;
       if (lastMove && Math.hypot(cx - lastMove.fromX, cy - lastMove.fromY) < 3_000) continue;
       // Only commit to destinations actually reachable on foot (no water-locked targets).
-      if (!isPathReachable(camp.posX, camp.posY, cx, cy, width, height)) continue;
+      if (!await isWorldTerrainRouteReachable(camp.worldId, { x: camp.posX, y: camp.posY }, { x: cx, y: cy })) continue;
 
       toX = cx; toY = cy; validDest = true; break;
     }
     if (!validDest) continue;
 
-    const travel = pathTravelSecs(camp.posX, camp.posY, toX, toY, width, height);
+    const { seconds: travel, terrainSnapshot } = await pathTravelProfile(camp.worldId, camp.posX, camp.posY, toX, toY);
     const now = new Date();
     await prisma.$transaction([
       prisma.barbarianMove.create({
@@ -304,6 +309,7 @@ export async function processBarbarianMoves(): Promise<void> {
           status: 'MARCHING',
           startedAt: now,
           arrivesAt: new Date(now.getTime() + travel * 1000),
+          terrainSnapshot,
         },
       }),
       prisma.barbarianCamp.update({
@@ -474,6 +480,7 @@ export async function processBarbarianDuels(): Promise<void> {
       .filter(c =>
         !pairedThisTick.has(c.id) &&
         c.id !== attacker.id &&
+        c.worldId === attacker.worldId &&
         rivals.includes(c.archetype) &&
         dist(attacker.posX, attacker.posY, c.posX, c.posY) <= DUEL_RADIUS
       )
@@ -490,7 +497,8 @@ export async function processBarbarianDuels(): Promise<void> {
     // Both camps march to the midpoint, so each covers ~half the route. Path-aware
     // so the ETA matches the curved route rendered on the map.
     const { width, height } = LOCAL_WORLD_CONFIG.map;
-    const travel = Math.max(120, Math.floor(pathTravelSecs(attacker.posX, attacker.posY, target.posX, target.posY, width, height) / 2));
+    const { seconds: fullTravel, terrainSnapshot } = await pathTravelProfile(attacker.worldId, attacker.posX, attacker.posY, target.posX, target.posY);
+    const travel = Math.max(120, Math.floor(fullTravel / 2));
     const now = new Date();
     await prisma.$transaction([
       prisma.barbarianDuel.create({
@@ -501,6 +509,7 @@ export async function processBarbarianDuels(): Promise<void> {
           status: 'MARCHING',
           startedAt: now,
           arrivesAt: new Date(now.getTime() + travel * 1000),
+          terrainSnapshot,
         },
       }),
       prisma.barbarianCamp.update({ where: { id: attacker.id }, data: { lastActionAt: now } }),
@@ -529,10 +538,10 @@ export async function processBarbarianCampTrades(): Promise<void> {
     include: { fromCamp: true, toCamp: true },
   });
   for (const trade of arrived) {
-    const returnSecs = pathTravelSecs(trade.fromCamp.posX, trade.fromCamp.posY, trade.toCamp.posX, trade.toCamp.posY, width, height);
+    const { seconds: returnSecs, terrainSnapshot } = await pathTravelProfile(trade.fromCamp.worldId, trade.toCamp.posX, trade.toCamp.posY, trade.fromCamp.posX, trade.fromCamp.posY);
     await prisma.barbarianCampTrade.update({
       where: { id: trade.id },
-      data: { status: 'RETURNING', returnsAt: new Date(now.getTime() + returnSecs * 1000) },
+      data: { status: 'RETURNING', returnsAt: new Date(now.getTime() + returnSecs * 1000), terrainSnapshot },
     });
   }
 
@@ -596,12 +605,13 @@ export async function processBarbarianCampTrades(): Promise<void> {
     const target = freeCamps.find(c =>
       !pairedThisTick.has(c.id) &&
       c.id !== sender.id &&
+      c.worldId === sender.worldId &&
       partners.includes(c.archetype) &&
       dist(sender.posX, sender.posY, c.posX, c.posY) <= TRADE_RADIUS
     );
     if (!target) continue;
 
-    const travel = pathTravelSecs(sender.posX, sender.posY, target.posX, target.posY, width, height);
+    const { seconds: travel, terrainSnapshot } = await pathTravelProfile(sender.worldId, sender.posX, sender.posY, target.posX, target.posY);
     await prisma.$transaction([
       prisma.barbarianCampTrade.create({
         data: {
@@ -611,6 +621,7 @@ export async function processBarbarianCampTrades(): Promise<void> {
           status: 'MARCHING',
           startedAt: now,
           arrivesAt: new Date(now.getTime() + travel * 1000),
+          terrainSnapshot,
         },
       }),
       prisma.barbarianCamp.update({ where: { id: sender.id }, data: { lastActionAt: now } }),

@@ -8,7 +8,7 @@ const TILE_CACHE_DIR =
     ? '/opt/etheria/tile-cache'
     : path.join(process.cwd(), '.tile-cache'));
 
-// Bump this whenever the terrain GENERATION algorithm changes (not the seed/dims).
+// Bump this when V3 terrain rendering changes; old baked tiles stay isolated.
 // It is baked into both the server tile-cache path and the client cache-buster
 // (?v=) so a deploy + restart fully regenerates tiles and forces browsers to
 // refetch — without changing the seed or touching the DB.
@@ -17,14 +17,14 @@ const TILE_CACHE_DIR =
 // v4: flux-sink for dry biomes — plains/savanna/desert absorb runoff instead of carrying rivers.
 // v5: much tighter thresholds (top 0.08%/0.02%) so only major river channels appear.
 // v6: tiles served at 512×512px (was 256) for crisp high-zoom rendering.
-export const TERRAIN_ALGO_VERSION = 'v6';
+export const TERRAIN_ALGO_VERSION = 'v7';
 
 export async function deleteTileCacheVersion(version: string): Promise<void> {
   try { await fs.promises.rm(versionDir(version), { recursive: true, force: true }); } catch {}
 }
 
 export function tileStoreVersion(seed: number, cols: number, rows: number, width: number, height: number): string {
-  return `bake-${TERRAIN_ALGO_VERSION}-${seed}-${cols}-${rows}-${width}-${height}`;
+  return `bake-v3-r3-${TERRAIN_ALGO_VERSION}-${seed}-${cols}-${rows}-${width}-${height}`;
 }
 
 function versionDir(version: string): string {

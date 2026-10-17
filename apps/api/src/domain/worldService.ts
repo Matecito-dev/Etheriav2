@@ -1,5 +1,6 @@
 import { prisma } from "@etheria/database";
-import { LOCAL_WORLD_CONFIG, type WorldConfigDoc } from "./worldConfigData.js";
+import { LOCAL_WORLD_CONFIG, normalizeTerrainGrid, type WorldConfigDoc } from "./worldConfigData.js";
+import { normalizeWorldTerrainPreset } from "./worldTerrainPresets.js";
 
 export type WorldListItem = {
   id: string;
@@ -91,6 +92,8 @@ export async function getWorldConfig(worldId?: string): Promise<WorldConfigDoc> 
   const stored = raw ? (typeof raw.config === "string" ? JSON.parse(raw.config) : raw.config) : null;
   if (!stored || !stored.map) return { ...LOCAL_WORLD_CONFIG };
   const mergedMap = { ...LOCAL_WORLD_CONFIG.map, ...stored.map };
+  Object.assign(mergedMap, normalizeTerrainGrid(mergedMap.terrainCols, mergedMap.terrainRows));
+  mergedMap.terrainPreset = normalizeWorldTerrainPreset(mergedMap.terrainPreset);
   // Normalize legacy .png extension — the actual asset is .webp
   if (mergedMap.backgroundAssetPath?.endsWith(".png")) {
     mergedMap.backgroundAssetPath = mergedMap.backgroundAssetPath.replace(/\.png$/, ".webp");

@@ -4,14 +4,17 @@ import { STARTER_BUILDING_LAYOUT, type BuildingType, type UnitType } from "@ethe
 import { calculateCityStats } from "./buildings.js";
 import { getWorldConfig, type WorldSpawnConfig } from "./worldConfig.js";
 import type { WorldConfigDoc } from "./worldConfigData.js";
-import { isBuildableTerrain } from "./worldTerrainConfigData.js";
+import { ensureWorldTerrain } from "./worldTerrainRuntime.js";
+import { isWorldTerrainBuildable } from "./worldMovementTerrain.js";
 import { prisma } from "@etheria/database";
 import { RACES, type RaceId } from "./raceConfigData.js";
 import { ensureDefaultWorld } from "./worldService.js";
+import { recordPlayerWorldEvents } from "./playerWorldProfiles.js";
+import { worldPositionToCell } from "./worldMapSpatial.js";
 
 const genId = () => crypto.randomUUID();
 
-type WorldPoint = { x: number; y: number };
+export type WorldPoint = { x: number; y: number };
 
 function assertDbOk(result: unknown, context: string) {
   if (!result) return;
@@ -67,20 +70,20 @@ function distance(a: WorldPoint, b: WorldPoint) {
 
 // Rejects spawn points that are on tiny islands: samples a ring of 16 points
 // at radius 600px and requires ≥60% to be buildable (enough surrounding land).
-function hasSufficientLand(x: number, y: number, mapWidth: number, mapHeight: number): boolean {
+function hasSufficientLand(x: number, y: number, mapWidth: number, mapHeight: number, isBuildable: (x: number, y: number) => boolean): boolean {
   const samples = 16;
   const radius = 600;
   let ok = 0;
   for (let i = 0; i < samples; i++) {
     const angle = (Math.PI * 2 * i) / samples;
-    if (isBuildableTerrain(x + Math.cos(angle) * radius, y + Math.sin(angle) * radius, mapWidth, mapHeight)) ok++;
+    if (isBuildable(x + Math.cos(angle) * radius, y + Math.sin(angle) * radius)) ok++;
   }
   return ok / samples >= 0.6;
 }
 
-function isValidCitySpawn(candidate: WorldPoint, occupied: WorldPoint[], minDistance: number, mapWidth: number, mapHeight: number) {
-  return isBuildableTerrain(candidate.x, candidate.y, mapWidth, mapHeight)
-    && hasSufficientLand(candidate.x, candidate.y, mapWidth, mapHeight)
+function isValidCitySpawn(candidate: WorldPoint, occupied: WorldPoint[], minDistance: number, mapWidth: number, mapHeight: number, isBuildable: (x: number, y: number) => boolean) {
+  return isBuildable(candidate.x, candidate.y)
+    && hasSufficientLand(candidate.x, candidate.y, mapWidth, mapHeight, isBuildable)
     && occupied.every((city) => distance(candidate, city) >= minDistance);
 }
 
@@ -92,7 +95,7 @@ function hashSeed(seed: string) {
   return Math.abs(hash);
 }
 
-function getFallbackSpawn(seed: string, world: WorldConfigDoc): WorldPoint {
+function getFallbackSpawn(seed: string, world: WorldConfigDoc, isBuildable: (x: number, y: number) => boolean): WorldPoint {
   const padding = world.spawn.edgePadding;
   const minX = -Math.floor(world.map.width / 2) + padding;
   const maxX = Math.floor(world.map.width / 2) - padding;
@@ -106,7 +109,7 @@ function getFallbackSpawn(seed: string, world: WorldConfigDoc): WorldPoint {
     x: minX + (hash % xRange),
     y: minY + (Math.floor(hash / 97) % yRange),
   };
-  if (isBuildableTerrain(initial.x, initial.y, world.map.width, world.map.height)) return initial;
+  if (isBuildable(initial.x, initial.y)) return initial;
 
   const attempts = Math.max(24, Math.ceil(Math.min(world.map.width, world.map.height) / Math.max(1, world.spawn.clusterSearchStep)));
   for (let i = 1; i <= attempts; i++) {
@@ -121,10 +124,10 @@ function getFallbackSpawn(seed: string, world: WorldConfigDoc): WorldPoint {
       world.map.height,
       world.spawn.edgePadding
     );
-    if (isBuildableTerrain(candidate.x, candidate.y, world.map.width, world.map.height)) return candidate;
+    if (isBuildable(candidate.x, candidate.y)) return candidate;
   }
 
-  return isBuildableTerrain(0, 0, world.map.width, world.map.height) ? { x: 0, y: 0 } : initial;
+  return isBuildable(0, 0) ? { x: 0, y: 0 } : initial;
 }
 
 function getClusterCenters(occupied: WorldPoint[], config: WorldSpawnConfig) {
@@ -144,7 +147,7 @@ function getClusterCenters(occupied: WorldPoint[], config: WorldSpawnConfig) {
   return centers;
 }
 
-function pickClusterSpawn(occupied: WorldPoint[], mapWidth: number, mapHeight: number, config: WorldSpawnConfig): WorldPoint | null {
+function pickClusterSpawn(occupied: WorldPoint[], mapWidth: number, mapHeight: number, config: WorldSpawnConfig, isBuildable: (x: number, y: number) => boolean): WorldPoint | null {
   const clusters = getClusterCenters(occupied, config)
     .sort((a, b) => a.members.length - b.members.length);
 
@@ -162,14 +165,14 @@ function pickClusterSpawn(occupied: WorldPoint[], mapWidth: number, mapHeight: n
         mapHeight,
         config.edgePadding
       );
-      if (isValidCitySpawn(candidate, occupied, config.minCityDistance, mapWidth, mapHeight)) return candidate;
+      if (isValidCitySpawn(candidate, occupied, config.minCityDistance, mapWidth, mapHeight, isBuildable)) return candidate;
     }
   }
 
   return null;
 }
 
-function pickNewClusterSpawn(occupied: WorldPoint[], mapWidth: number, mapHeight: number, config: WorldSpawnConfig): WorldPoint | null {
+function pickNewClusterSpawn(occupied: WorldPoint[], mapWidth: number, mapHeight: number, config: WorldSpawnConfig, isBuildable: (x: number, y: number) => boolean): WorldPoint | null {
   const halfW = Math.floor(mapWidth / 2) - config.edgePadding;
   const halfH = Math.floor(mapHeight / 2) - config.edgePadding;
   const rings = Math.max(6, Math.ceil(Math.min(mapWidth, mapHeight) / config.clusterSearchStep));
@@ -188,37 +191,40 @@ function pickNewClusterSpawn(occupied: WorldPoint[], mapWidth: number, mapHeight
         mapHeight,
         config.edgePadding
       );
-      if (isValidCitySpawn(candidate, occupied, config.minCityDistance, mapWidth, mapHeight)) return candidate;
+      if (isValidCitySpawn(candidate, occupied, config.minCityDistance, mapWidth, mapHeight, isBuildable)) return candidate;
     }
   }
 
   return null;
 }
 
+/** Pure placement step shared by account creation and the read-only world capacity simulator. */
+export function findAvailableCitySpawn(occupied: WorldPoint[], world: WorldConfigDoc,
+  isBuildable: (x: number, y: number) => boolean): WorldPoint | null {
+  if (occupied.length === 0 && isBuildable(0, 0)) return { x: 0, y: 0 };
+  return pickClusterSpawn(occupied, world.map.width, world.map.height, world.spawn, isBuildable)
+    ?? pickNewClusterSpawn(occupied, world.map.width, world.map.height, world.spawn, isBuildable);
+}
+
 export async function allocatePositionForCity(seed: string, worldId?: string): Promise<WorldPoint | null> {
   const world = await getWorldConfig(worldId);
+  const terrain = await ensureWorldTerrain(worldId);
+  const isBuildable = (x: number, y: number) => isWorldTerrainBuildable(terrain, x, y);
   let occupied: WorldPoint[] = [];
 
   try {
+    // Every city row occupies a spawn, regardless of whether its owner is a human or a bot.
     const cities = await prisma.city.findMany({
+      where: { worldId },
       select: { posX: true, posY: true },
-      take: 3000,
     });
     occupied = cities.map((city) => ({ x: city.posX ?? 0, y: city.posY ?? 0 }));
   } catch (error) {
     console.warn(`[cityCreation] Falling back to deterministic spawn because cities lookup failed: ${String((error as any)?.message ?? error)}`);
-    return getFallbackSpawn(seed, world);
+    return getFallbackSpawn(seed, world, isBuildable);
   }
 
-  if (occupied.length === 0 && isBuildableTerrain(0, 0, world.map.width, world.map.height)) return { x: 0, y: 0 };
-
-  const clusterPoint = pickClusterSpawn(occupied, world.map.width, world.map.height, world.spawn);
-  if (clusterPoint) return clusterPoint;
-
-  const newClusterPoint = pickNewClusterSpawn(occupied, world.map.width, world.map.height, world.spawn);
-  if (newClusterPoint) return newClusterPoint;
-
-  return null;
+  return findAvailableCitySpawn(occupied, world, isBuildable);
 }
 
 export async function createStarterCityForUser({
@@ -253,6 +259,8 @@ export async function createStarterCityForUser({
   if (!position) {
     return { error: "No available world positions" as const };
   }
+  const spatialConfig = await getWorldConfig(resolvedWorldId);
+  const sector = worldPositionToCell(position.x, position.y, spatialConfig);
 
   const baseGold = 500 + (raceConfig?.bonuses.startingResources.gold ?? 0);
   const baseWood = 500 + (raceConfig?.bonuses.startingResources.wood ?? 0);
@@ -265,6 +273,8 @@ export async function createStarterCityForUser({
     userId,
     posX: position.x,
     posY: position.y,
+    sectorX: sector.sectorX,
+    sectorY: sector.sectorY,
     islandId: null,
     slotId: null,
     worldId: resolvedWorldId,
@@ -293,6 +303,7 @@ export async function createStarterCityForUser({
     const tileKey = `${b.type}`;
     if (placedTiles.has(tileKey)) continue;
     placedTiles.add(tileKey);
+    const starterPosition = STARTER_BUILDINGS.find((starter) => starter.type === b.type);
     await withDbRetry(
       () =>
         db.from(COLLECTIONS.BUILDINGS).insert({
@@ -300,8 +311,11 @@ export async function createStarterCityForUser({
           cityId,
           type: b.type,
           level: b.level,
-          positionX: 0,
-          positionY: 0,
+          // Race upgrades replace the normal starter building at its slot.
+          // Putting every bonus building at (0, 0) makes them overlap, and
+          // the village renderer then hides all but one of them.
+          positionX: starterPosition?.x ?? 0,
+          positionY: starterPosition?.y ?? 0,
           createdAt: now,
           upgradedAt: now,
         }) as any,
@@ -363,6 +377,14 @@ export async function createStarterCityForUser({
     maxStone: stats.storage.maxStone,
     maxFood: stats.storage.maxFood,
   });
+
+  await recordPlayerWorldEvents([{
+    sourceKey: `city-founded:${cityId}`,
+    userId,
+    worldId: resolvedWorldId,
+    type: "CITY_FOUNDED",
+    deltas: { citiesFounded: 1 },
+  }], new Date(now));
 
   return { cityId };
 }

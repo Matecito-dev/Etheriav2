@@ -60,7 +60,7 @@ wonderRouter.post('/attack', requireMatecitoAuth(), zValidator('json', z.object(
   const city = cityRes.data;
   if (!city || city.userId !== userId) return c.json({ error: 'City not found' }, 404);
 
-  const memberRes = await db.from(COLLECTIONS.ALLIANCE_MEMBERS).eq('userId', userId).getFirst() as any;
+  const memberRes = await db.from(COLLECTIONS.ALLIANCE_MEMBERS).eq('userId', userId).eq('worldId', city.worldId).getFirst() as any;
   const allianceId = memberRes.data?.allianceId;
   if (!allianceId) return c.json({ error: 'Must be in an alliance to attack the Wonder' }, 400);
 

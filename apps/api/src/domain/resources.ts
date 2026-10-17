@@ -14,6 +14,28 @@ export interface StorageCaps {
   maxFood: number;
 }
 
+export type CityResourceSettlement = {
+  resources: Resources;
+  lastResourceUpdate: Date;
+  elapsedMs: number;
+};
+
+/** Single resource ledger settlement used by reads, actions, and bounded workers. */
+export function settleCityResourceLedger(
+  current: Resources,
+  rates: ProductionRates,
+  caps: StorageCaps,
+  lastResourceUpdate: Date,
+  observedAt: Date = new Date(),
+): CityResourceSettlement {
+  const settledAt = new Date(Math.max(observedAt.getTime(), lastResourceUpdate.getTime()));
+  return {
+    resources: calculateResources(current, rates, caps, lastResourceUpdate, settledAt),
+    lastResourceUpdate: settledAt,
+    elapsedMs: Math.max(0, settledAt.getTime() - lastResourceUpdate.getTime()),
+  };
+}
+
 /**
  * Calculate current resources based on elapsed time.
  * Resources accrue over time up to storage cap.

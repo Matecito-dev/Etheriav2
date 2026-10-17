@@ -2,7 +2,8 @@ import type { BarbarianArchetype, WorldSeasonState, BarbarianCamp } from '@ether
 import { initializeSeasonState } from './seasons.js';
 import { getWorldConfig } from './worldConfig.js';
 import { resolveWorldZone } from './worldZoneConfigData.js';
-import { isBuildableTerrain } from './worldTerrainConfigData.js';
+import { ensureWorldTerrain } from './worldTerrainRuntime.js';
+import { isWorldTerrainBuildable } from './worldMovementTerrain.js';
 import {
   LOCAL_BARBARIAN_ZONE_CONFIGS,
   BARBARIAN_ARCHETYPE_CONFIGS,
@@ -13,6 +14,8 @@ import {
 import { getRewardConfig, calculateEstimatedReward } from './barbarianRewardConfigData.js';
 import { db, COLLECTIONS } from '../infrastructure/matecito.js';
 import { prisma } from '@etheria/database';
+import { worldPositionToCell } from './worldMapSpatial.js';
+import { getPopulationRegionTargets, type PopulationRegionTarget } from './worldPopulationRegions.js';
 
 function assertDbOk(result: unknown, context: string) {
   if (!result) return;
@@ -42,8 +45,10 @@ export interface SpawnCandidate {
   zoneId: string;
 }
 
-export async function fetchCurrentSeasonState(): Promise<WorldSeasonState | null> {
-  const res = await db.from(COLLECTIONS.WORLD_SEASON_STATE).getFirst() as any;
+export async function fetchCurrentSeasonState(worldId?: string): Promise<WorldSeasonState | null> {
+  let query = db.from(COLLECTIONS.WORLD_SEASON_STATE);
+  if (worldId) query = query.eq('worldId', worldId);
+  const res = await query.getFirst() as any;
   assertDbOk(res, 'WORLD_SEASON_STATE.getFirst()');
   return res.data ?? null;
 }
@@ -97,44 +102,68 @@ export function generateBarbarianArmy(
 
 export async function findValidSpawnPosition(
   zoneId: string,
-  existingCamps: BarbarianCamp[]
+  existingCamps: BarbarianCamp[] = [],
+  worldId?: string,
+  preferredRegion?: Pick<PopulationRegionTarget, 'minX' | 'minY' | 'maxX' | 'maxY'>,
 ): Promise<SpawnCandidate | null> {
   const zoneConfig = LOCAL_BARBARIAN_ZONE_CONFIGS.find((z) => z.zoneId === zoneId);
   if (!zoneConfig) return null;
 
-  const worldConfig = await getWorldConfig();
+  const worldConfig = await getWorldConfig(worldId);
+  const terrain = await ensureWorldTerrain(worldId);
   const minDistToCities = zoneConfig.minDistanceToCities;
   const minDistBetweenCamps = zoneConfig.minDistanceBetweenCamps;
   const halfW = Math.floor(worldConfig.map.width / 2);
   const halfH = Math.floor(worldConfig.map.height / 2);
   const edge = Math.max(0, worldConfig.spawn.edgePadding ?? 0);
-  const minX = -halfW + edge;
-  const maxX = halfW - edge;
-  const minY = -halfH + edge;
-  const maxY = halfH - edge;
+  const worldMinX = -halfW + edge;
+  const worldMaxX = halfW - edge;
+  const worldMinY = -halfH + edge;
+  const worldMaxY = halfH - edge;
+  const minX = preferredRegion ? Math.max(worldMinX, Math.ceil(preferredRegion.minX)) : worldMinX;
+  const maxX = preferredRegion ? Math.min(worldMaxX, Math.floor(preferredRegion.maxX)) : worldMaxX;
+  const minY = preferredRegion ? Math.max(worldMinY, Math.ceil(preferredRegion.minY)) : worldMinY;
+  const maxY = preferredRegion ? Math.min(worldMaxY, Math.floor(preferredRegion.maxY)) : worldMaxY;
+  if (minX > maxX || minY > maxY) return null;
 
   for (let attempt = 0; attempt < 50; attempt++) {
     const posX = Math.floor(minX + Math.random() * Math.max(1, maxX - minX + 1));
     const posY = Math.floor(minY + Math.random() * Math.max(1, maxY - minY + 1));
-    if (!isBuildableTerrain(posX, posY, worldConfig.map.width, worldConfig.map.height)) continue;
+    if (!isWorldTerrainBuildable(terrain, posX, posY)) continue;
 
     const resolvedZone = resolveWorldZone(posX, posY, worldConfig.map.width, worldConfig.map.height);
     if (resolvedZone.id !== zoneId) continue;
 
+    const citySectorMin = worldPositionToCell(posX - minDistToCities, posY - minDistToCities, worldConfig);
+    const citySectorMax = worldPositionToCell(posX + minDistToCities, posY + minDistToCities, worldConfig);
     const nearbyCities = await prisma.city.findMany({
       where: {
-        posX: { gte: posX - minDistToCities, lte: posX + minDistToCities },
-        posY: { gte: posY - minDistToCities, lte: posY + minDistToCities },
+        worldId,
+        sectorX: { gte: citySectorMin.sectorX, lte: citySectorMax.sectorX },
+        sectorY: { gte: citySectorMin.sectorY, lte: citySectorMax.sectorY },
       },
       select: { posX: true, posY: true },
-      take: 200,
     });
     const tooCloseToCity = nearbyCities.some(
       (city) => Math.sqrt((city.posX - posX) ** 2 + (city.posY - posY) ** 2) < minDistToCities
     );
     if (tooCloseToCity) continue;
 
-    const tooCloseToCamp = existingCamps.some(
+    // Do not use getAllActiveCamps() here: the legacy collection adapter's
+    // default query window is only 50 rows. Query the indexed local neighborhood
+    // so the spacing rule remains correct as the world grows.
+    const campSectorMin = worldPositionToCell(posX - minDistBetweenCamps, posY - minDistBetweenCamps, worldConfig);
+    const campSectorMax = worldPositionToCell(posX + minDistBetweenCamps, posY + minDistBetweenCamps, worldConfig);
+    const nearbyCamps = await prisma.barbarianCamp.findMany({
+      where: {
+        status: 'ACTIVE',
+        ...(worldId ? { worldId } : {}),
+        sectorX: { gte: campSectorMin.sectorX, lte: campSectorMax.sectorX },
+        sectorY: { gte: campSectorMin.sectorY, lte: campSectorMax.sectorY },
+      },
+      select: { posX: true, posY: true },
+    });
+    const tooCloseToCamp = [...existingCamps, ...nearbyCamps].some(
       (camp) => Math.sqrt((camp.posX - posX) ** 2 + (camp.posY - posY) ** 2) < minDistBetweenCamps
     );
     if (tooCloseToCamp) continue;
@@ -157,18 +186,16 @@ export function pickCampLevel(zoneId: string, seasonState: WorldSeasonState | nu
   return Math.min(LOCAL_SEASONAL_SPAWN_CONFIG.maxEscalationLevel, level + bonus);
 }
 
-export async function countActiveCampsByZone(): Promise<Map<string, number>> {
-  const campsRes = await db
-    .from(COLLECTIONS.BARBARIAN_CAMPS)
-    .eq('status', 'ACTIVE')
-    .get() as any;
-  assertDbOk(campsRes, 'BARBARIAN_CAMPS.eq(status=ACTIVE).get()');
-
-  const counts = new Map<string, number>();
-  for (const camp of campsRes.data ?? []) {
-    counts.set(camp.zoneId, (counts.get(camp.zoneId) ?? 0) + 1);
-  }
-  return counts;
+export async function countActiveCampsByZone(worldId?: string): Promise<Map<string, number>> {
+  // Use an aggregate query instead of db.from(...).get(): the compatibility
+  // adapter defaults to 50 rows, which silently undercounted camps and let the
+  // minute worker spawn well beyond each zone's configured cap.
+  const groups = await prisma.barbarianCamp.groupBy({
+    by: ['zoneId'],
+    where: { status: 'ACTIVE', ...(worldId ? { worldId } : {}) },
+    _count: { _all: true },
+  });
+  return new Map(groups.map((group) => [group.zoneId, group._count._all]));
 }
 
 export function getEffectiveMaxDensity(zoneId: string, seasonState: WorldSeasonState | null): number {
@@ -194,10 +221,23 @@ export async function getAllActiveCamps(worldId?: string): Promise<BarbarianCamp
 
 export async function spawnBarbarianCamp(
   zoneId: string,
-  seasonState: WorldSeasonState | null
+  seasonState: WorldSeasonState | null,
+  worldId?: string,
+  preferredRegion?: PopulationRegionTarget,
 ): Promise<BarbarianCamp | null> {
-  const existingCamps = await getAllActiveCamps();
-  const position = await findValidSpawnPosition(zoneId, existingCamps);
+  const resolvedWorldId = worldId ?? seasonState?.worldId ?? 'default';
+  const effectiveMax = getEffectiveMaxDensity(zoneId, seasonState);
+  const activeInZone = await prisma.barbarianCamp.count({
+    where: { worldId: resolvedWorldId, zoneId, status: 'ACTIVE' },
+  });
+  if (activeInZone >= effectiveMax) return null;
+
+  let position = preferredRegion
+    ? await findValidSpawnPosition(zoneId, [], resolvedWorldId, preferredRegion)
+    : null;
+  // Region targets guide distribution, but fall back to the established zone
+  // sampler when a target has no legal terrain or conflicts with cities/camps.
+  if (!position) position = await findValidSpawnPosition(zoneId, [], resolvedWorldId);
   if (!position) return null;
 
   const archetype = pickRandomArchetype(zoneId, seasonState);
@@ -206,9 +246,10 @@ export async function spawnBarbarianCamp(
 
   const now = new Date().toISOString();
   const campId = crypto.randomUUID();
+  const spatial = worldPositionToCell(position.posX, position.posY, await getWorldConfig(resolvedWorldId));
 
   // Create camp
-  const camp: BarbarianCamp = {
+  const camp: BarbarianCamp & { sectorX: number; sectorY: number } = {
     id: campId,
     name: generateCampName(archetype, level),
     level,
@@ -216,6 +257,9 @@ export async function spawnBarbarianCamp(
     posX: position.posX,
     posY: position.posY,
     zoneId,
+    worldId: resolvedWorldId,
+    sectorX: spatial.sectorX,
+    sectorY: spatial.sectorY,
     status: 'ACTIVE',
     spawnedAt: now,
     lastActionAt: now,
@@ -280,35 +324,47 @@ export async function getBarbarianCampDetail(campId: string): Promise<{
 }
 
 export async function processBarbarianSpawns(): Promise<void> {
-  const seasonState = await fetchCurrentSeasonState() ?? await initializeSeasonState();
+  const worlds = await prisma.world.findMany({ where: { status: 'ACTIVE' }, orderBy: { sortOrder: 'asc' }, select: { id: true } });
+  for (const world of worlds) {
+    const seasonState = await fetchCurrentSeasonState(world.id) ?? await initializeSeasonState(world.id);
+    const campCounts = await countActiveCampsByZone(world.id);
+    const populationRegions = await getPopulationRegionTargets(world.id);
+    const attemptedRegions = new Set<string>();
+    for (const zoneConfig of LOCAL_BARBARIAN_ZONE_CONFIGS) {
+      const effectiveMax = getEffectiveMaxDensity(zoneConfig.zoneId, seasonState);
+      const currentCount = campCounts.get(zoneConfig.zoneId) ?? 0;
+      if (currentCount >= effectiveMax) continue;
 
-  const campCounts = await countActiveCampsByZone();
-  const worldConfig = await getWorldConfig();
+      const spawnChance = LOCAL_SEASONAL_SPAWN_CONFIG.spawnProbability[seasonState.currentSeason] ?? 0.3;
+      if (Math.random() > spawnChance) continue;
 
-  for (const zoneConfig of LOCAL_BARBARIAN_ZONE_CONFIGS) {
-    const effectiveMax = getEffectiveMaxDensity(zoneConfig.zoneId, seasonState);
-    const currentCount = campCounts.get(zoneConfig.zoneId) ?? 0;
-    if (currentCount >= effectiveMax) continue;
-
-    const spawnChance = LOCAL_SEASONAL_SPAWN_CONFIG.spawnProbability[seasonState.currentSeason] ?? 0.3;
-    if (Math.random() > spawnChance) continue;
-
-    const camp = await spawnBarbarianCamp(zoneConfig.zoneId, seasonState);
-    if (camp) {
-      campCounts.set(zoneConfig.zoneId, currentCount + 1);
-      console.log(`🏕️ Barbarian camp spawned in zone ${zoneConfig.zoneId}: ${camp.id}`);
+      const preferredRegion = populationRegions
+        .filter((region) => region.deficit > 0 && region.suitableLandCells > 0 && !attemptedRegions.has(region.key))
+        .sort((a, b) => b.deficit - a.deficit || b.suitableLandCells - a.suitableLandCells)[0];
+      if (preferredRegion) attemptedRegions.add(preferredRegion.key);
+      const camp = await spawnBarbarianCamp(zoneConfig.zoneId, seasonState, world.id, preferredRegion);
+      if (camp) {
+        campCounts.set(zoneConfig.zoneId, currentCount + 1);
+        if (preferredRegion) {
+          preferredRegion.activeCamps++;
+          preferredRegion.deficit--;
+        }
+        console.log(`🏕️ Barbarian camp spawned in world ${world.id}, zone ${zoneConfig.zoneId}: ${camp.id}`);
+      }
     }
   }
 }
 
 export async function processCampEscalation(): Promise<void> {
-  const seasonState = await fetchCurrentSeasonState();
-  if (!seasonState) return;
-
-  const camps = await getAllActiveCamps();
   const now = new Date();
   const lifespanMs = LOCAL_SEASONAL_SPAWN_CONFIG.campLifespanHours * 60 * 60 * 1000;
-
+  // Escalate a bounded oldest-first batch. Overgrown legacy worlds must not
+  // load every camp and perform thousands of sequential reads in one worker tick.
+  const camps = await prisma.barbarianCamp.findMany({
+    where: { status: 'ACTIVE', level: { lt: LOCAL_SEASONAL_SPAWN_CONFIG.maxEscalationLevel } },
+    orderBy: { spawnedAt: 'asc' },
+    take: 250,
+  });
   for (const camp of camps) {
     const spawnedAt = new Date(camp.spawnedAt);
     const elapsed = now.getTime() - spawnedAt.getTime();

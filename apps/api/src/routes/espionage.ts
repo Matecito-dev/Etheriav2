@@ -5,6 +5,9 @@ import { requireMatecitoAuth } from '../infrastructure/authMiddleware.js';
 import { db, COLLECTIONS } from '../infrastructure/matecito.js';
 import { createNotification } from './notifications.js';
 import { unlockAchievement } from './achievements.js';
+import { prisma } from '@etheria/database';
+import { breakInitialWorldShieldTx, ensurePlayerWorldProfile, isCityProtected } from '../domain/playerWorldProfiles.js';
+import { calculateWorldMovementTerrainProfile } from '../domain/worldMovementTerrain.js';
 
 const genId = () => crypto.randomUUID();
 
@@ -27,6 +30,15 @@ espionageRouter.post('/send', requireMatecitoAuth(), zValidator('json', SendSpyS
   const target = targetRes.data;
   if (!target) return c.json({ error: 'Target city not found' }, 404);
   if (spyCityId === targetCityId) return c.json({ error: 'Cannot spy on yourself' }, 400);
+  const spyWorldId = spyCity.worldId ?? 'default';
+  const targetWorldId = target.worldId ?? 'default';
+  if (spyWorldId !== targetWorldId) return c.json({ error: 'Cities must belong to the same world' }, 400);
+  if (spyCity.userId === target.userId) return c.json({ error: 'Cannot spy on yourself' }, 400);
+  await Promise.all([
+    ensurePlayerWorldProfile(spyCity.userId, spyWorldId),
+    ensurePlayerWorldProfile(target.userId, targetWorldId),
+  ]);
+  if (await isCityProtected(target, new Date())) return c.json({ error: 'Target city is protected', code: 'CITY_PROTECTED' }, 403);
 
   // Check if spy unit available
   const unitsRes = await db.from(COLLECTIONS.UNITS).eq('cityId', spyCityId).get() as any;
@@ -35,21 +47,46 @@ espionageRouter.post('/send', requireMatecitoAuth(), zValidator('json', SendSpyS
 
   // Calculate travel time
   const distance = Math.sqrt(Math.pow(target.posX - spyCity.posX, 2) + Math.pow(target.posY - spyCity.posY, 2));
-  const travelSeconds = Math.max(10, Math.floor(distance * 4));
+  const terrainProfile = await calculateWorldMovementTerrainProfile(spyWorldId, { x: spyCity.posX, y: spyCity.posY }, { x: target.posX, y: target.posY });
+  const travelSeconds = Math.max(10, Math.floor(distance * 4 * terrainProfile.travelTimeMultiplier));
   const arrivesAt = new Date(Date.now() + travelSeconds * 1000).toISOString();
 
-  // Deduct spy
-  await db.from(COLLECTIONS.UNITS).eq('id', spyUnit.id).merge({ count: spyUnit.count - 1 }).execute();
-
   const missionId = genId();
-  await db.from(COLLECTIONS.ESPIONAGE_MISSIONS).insert({
-    id: missionId,
-    spyCityId,
-    targetCityId,
-    status: 'TRAVELING',
-    startedAt: new Date().toISOString(),
-    arrivesAt,
-  });
+  const startedAt = new Date();
+  try {
+    await prisma.$transaction(async (tx) => {
+    const [freshSpy, freshTarget] = await Promise.all([
+      tx.city.findUnique({ where: { id: spyCityId }, select: { userId: true, worldId: true } }),
+      tx.city.findUnique({ where: { id: targetCityId }, select: { id: true, userId: true, worldId: true, shieldExpiresAt: true } }),
+    ]);
+    if (!freshSpy || freshSpy.userId !== userId) throw new Error('City not found');
+    if (!freshTarget) throw new Error('Target city not found');
+    if (freshSpy.worldId !== freshTarget.worldId) throw new Error('Cities must belong to the same world');
+    if (await isCityProtected(freshTarget, startedAt, tx)) throw new Error('Target city is protected');
+
+    const spent = await tx.cityUnit.updateMany({
+      where: { id: spyUnit.id, cityId: spyCityId, type: 'SPY', count: { gte: 1 } },
+      data: { count: { decrement: 1 } },
+    });
+    if (!spent.count) throw new Error('No spy units available');
+    await tx.espionageMission.create({
+      data: {
+        id: missionId,
+        spyCityId,
+        targetCityId,
+        status: 'TRAVELING',
+        startedAt,
+        arrivesAt: new Date(arrivesAt),
+        terrainSnapshot: terrainProfile,
+      },
+    });
+    await breakInitialWorldShieldTx(tx, freshSpy.userId, freshSpy.worldId, startedAt);
+    });
+  } catch (error) {
+    const message = error instanceof Error ? error.message : 'Espionage launch failed';
+    const status = message.includes('protected') ? 403 : message.includes('world') ? 400 : message.includes('spy units') ? 400 : 404;
+    return c.json({ error: message, ...(status === 403 ? { code: 'CITY_PROTECTED' } : {}) }, status as any);
+  }
 
   return c.json({ missionId, arrivesAt, travelSeconds });
 });

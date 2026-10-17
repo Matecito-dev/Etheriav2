@@ -6,8 +6,9 @@ import type { BuildingType, UnitType } from "@etheria/shared";
 import { useCountdown } from "@/hooks/useCountdown";
 import { useCancelBuildQueue, useCancelResearchQueue, useCancelTrainingQueue } from "@/hooks/useCity";
 import { useGameStore } from "@/stores/gameStore";
-import { BUILDING_NAMES, TECH_INFO, UNIT_INFO, formatNumber, formatTime, getTechCost, getTrainingCost, getUpgradeCost } from "@/lib/constants";
+import { BUILDING_NAMES, TECH_INFO, UNIT_INFO, UNIT_IMAGE_PATHS, formatNumber, formatTime, getTechCost, getTechIconPath, getTrainingCost, getUpgradeCost } from "@/lib/constants";
 import { BuildingSprite } from "@/components/village/BuildingIcon";
+import { GameIcon, getUnitGameIconName, type GameIconName } from "@/components/ui/GameIcon";
 import { useToastStore } from "@/stores/toastStore";
 import { useI18n } from "@/i18n";
 
@@ -21,7 +22,8 @@ type QueueItem = {
   iconBg: string;
   buildingType?: BuildingType;
   buildingLevel?: number;
-  icon?: string;
+  icon?: GameIconName;
+  iconImage?: string;
   refundableCost?: { gold?: number; wood?: number; stone?: number; food?: number };
   cancelKind: "construction" | "training" | "research";
 };
@@ -67,7 +69,8 @@ export function VillageImmersiveDock() {
         completesAt: queue.completesAt,
         color: "#0284c7",
         iconBg: "rgba(2,132,199,0.1)",
-        icon: UNIT_INFO[queue.unitType as UnitType]?.icon ?? "⚔️",
+        icon: getUnitGameIconName(queue.unitType),
+        iconImage: UNIT_IMAGE_PATHS[queue.unitType as UnitType],
         refundableCost: getTrainingCost(queue.unitType as UnitType, queue.count),
         cancelKind: "training",
       })),
@@ -86,7 +89,8 @@ export function VillageImmersiveDock() {
               completesAt: activeResearch.completesAt,
               color: "#7c3aed",
               iconBg: "rgba(124,58,237,0.1)",
-              icon: "📚",
+              icon: "research",
+              iconImage: getTechIconPath(activeResearch.techId),
               refundableCost: getTechCost(activeResearch.techId, Math.max(0, activeResearch.targetLevel - 1)),
               cancelKind: "research" as const,
             },
@@ -142,9 +146,9 @@ export function VillageImmersiveDock() {
     null;
 
   const sections = [
-    { label: t("play.dock.construction"), emoji: "🏗️", items: constructionItems },
-    { label: t("play.dock.training"), emoji: "🛡️", items: trainingItems },
-    { label: t("play.dock.research"), emoji: "📚", items: researchItems },
+    { label: t("play.dock.construction"), icon: "hammer" as const, items: constructionItems },
+    { label: t("play.dock.training"), icon: "shield" as const, items: trainingItems },
+    { label: t("play.dock.research"), icon: "research" as const, items: researchItems },
   ];
   const allItems = [...constructionItems, ...trainingItems, ...researchItems];
 
@@ -157,7 +161,7 @@ export function VillageImmersiveDock() {
             {i > 0 && <div className="mx-1 h-8 w-px shrink-0 bg-white/10" />}
             <QueueSection
               label={section.label}
-              emoji={section.emoji}
+              iconName={section.icon}
               items={section.items}
               cancellingId={cancellingId}
               onCancel={handleCancel}
@@ -167,22 +171,23 @@ export function VillageImmersiveDock() {
         ))}
       </aside>
 
-      {/* Mobile: compact vertical stack bottom-left — max 3 items to avoid overlap with dock */}
+      {/* Mobile: swipeable horizontal queue ribbon above the navigation dock. */}
       <div
-        className="dock-mobile pointer-events-auto absolute left-2 z-40 flex w-[min(62vw,260px)] flex-col gap-1 md:hidden"
-        style={{ bottom: "calc(var(--dock-h, 56px) + env(safe-area-inset-bottom, 0px))" }}
+        className="dock-mobile pointer-events-auto fixed inset-x-2 z-40 flex items-center gap-2 overflow-x-auto md:hidden"
+        style={{ bottom: "calc(env(safe-area-inset-bottom, 0px) + 80px)" }}
       >
         {allItems.slice(0, 3).map((item) => (
-          <QueueSlot
-            key={item.id}
-            item={item}
-            isCancelling={cancellingId === item.id}
-            onCancel={handleCancel}
-            cancelLabel={t("play.dock.cancel")}
-          />
+          <div key={item.id} className="dock-mobile-slot">
+            <QueueSlot
+              item={item}
+              isCancelling={cancellingId === item.id}
+              onCancel={handleCancel}
+              cancelLabel={t("play.dock.cancel")}
+            />
+          </div>
         ))}
         {allItems.length > 3 && (
-          <span className="pl-1 text-[11px] font-bold text-white/50 border border-white/15 rounded-md px-2 py-0.5 bg-black/40 w-fit">
+          <span className="dock-mobile-overflow">
             +{allItems.length - 3}
           </span>
         )}
@@ -193,14 +198,14 @@ export function VillageImmersiveDock() {
 
 function QueueSection({
   label,
-  emoji,
+  iconName,
   items,
   cancellingId,
   onCancel,
   cancelLabel,
 }: {
   label: string;
-  emoji: string;
+  iconName: GameIconName;
   items: QueueItem[];
   cancellingId: string | null;
   onCancel: (item: QueueItem) => void;
@@ -211,7 +216,7 @@ function QueueSection({
     <div className={`flex min-w-0 flex-1 items-center gap-1.5 ${items.length === 0 ? "max-md:hidden" : ""}`}>
       {/* Section label */}
       <div className="flex shrink-0 flex-col items-center gap-0.5 pr-1">
-        <span className="text-[15px] leading-none">{emoji}</span>
+        <GameIcon name={iconName} size={17} className="text-etheria-gold-soft" />
         <span className="text-[8px] font-bold uppercase tracking-wider text-white/40">{label}</span>
       </div>
 
@@ -270,8 +275,10 @@ function QueueSlot({
       >
         {item.buildingType ? (
           <BuildingSprite type={item.buildingType} level={item.buildingLevel} size={22} />
+        ) : item.iconImage ? (
+          <img src={item.iconImage} alt="" className="h-6 w-6 object-contain" />
         ) : (
-          <span className="text-[12px] leading-none">{item.icon ?? "✦"}</span>
+          <GameIcon name={item.icon ?? "combat"} size={18} className="text-white/75" />
         )}
       </div>
 

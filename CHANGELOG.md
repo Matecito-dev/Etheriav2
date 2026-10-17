@@ -43,6 +43,18 @@ Each release is named after a legendary era in the world of Etheria.
 
 ## [Unreleased]
 
+### Changed
+- [UI] El HUD mantiene recursos y estado arriba y lleva todos los destinos a un bottom nav horizontal; en móviles conserva accesos principales y una bandeja para el resto.
+- [UI] La aldea usa el fondo panorámico isométrico sin deformarlo al cambiar el tamaño de pantalla; las colas y alertas quedan por encima del bottom nav.
+
+### Fixed
+- [UI] Corregidas las referencias del logo y la aplicación de las fuentes de la interfaz.
+- [UI] La pradera conserva más luz y color durante el día; la cantera se distingue de la mina desde el nivel 1 y el cuartel orco usa su modelo de cuartel también en niveles iniciales.
+- [UI] La aldea ya no omite edificios por coordenadas superpuestas y elimina registros visuales repetidos; mover edificios actualiza su transformación sin reconstruir los modelos y el gesto queda ligado a un único puntero para evitar copias aparentes.
+
+### Technical
+- Catálogo funcional y revisión estática de rutas, dominio, workers y cliente Etheria v2 en `REFERENCIA_FUNCIONAL.md` [INTERNAL]
+
 ### Planned
 
 ---

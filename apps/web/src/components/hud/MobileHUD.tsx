@@ -6,21 +6,28 @@ import { MobileResourcePills } from "./MobileResourcePills";
 import { SeasonHUD } from "@/components/game/SeasonHUD";
 import { SidebarNavIcon } from "@/components/ui/SidebarNavIcon";
 import { ChecklistIcon, WonderIcon, LaurelsIcon, FeedIcon, GearIcon, SpeechIcon } from "./HudIcons";
-import { ScrollIcon } from "@/components/landing/MedievalIcons";
 import { DailyEventBanner } from "@/components/game/DailyEventBanner";
 import { useViewportTier } from "@/hooks/useViewportTier";
+import { TerrainProductionBadge } from "./TerrainProductionBadge";
+import { GameIcon } from "@/components/ui/GameIcon";
+import { KenneyIcon } from "@/components/ui/KenneyIcon";
 import type { HudActions } from "./hudTypes";
+import { HeraldicEmblem } from "@/components/HeraldicEmblem";
+import { MarchSidebar } from "./MarchSidebar";
 
-// Strip height: 36px (XS) / 40px (SM) / 44px (MD) + safe-area-top
+// Keep the status readable in landscape without taking over the play area.
 // City plaque sits immediately below the strip.
-const STRIP_H: Record<string, number> = { xs: 36, sm: 40, md: 44 };
+const STRIP_H: Record<string, number> = { xs: 42, sm: 46, md: 50 };
 // Dock height per tier
-const DOCK_H: Record<string, number> = { xs: 44, sm: 48, md: 52 };
+const DOCK_H: Record<string, number> = { xs: 56, sm: 60, md: 64 };
 
 export const MobileHUD = memo(function MobileHUD({
   activeView,
   onViewChange,
   cityName,
+  playerName,
+  playerHandle,
+  playerHeraldry,
   onRename,
   unreadCount,
   onOpenMail,
@@ -39,27 +46,30 @@ export const MobileHUD = memo(function MobileHUD({
   const { t } = useI18n();
   const [isMoreOpen, setIsMoreOpen] = useState(false);
   const tier = useViewportTier();
-  const stripH = STRIP_H[tier] ?? 40;
-  const dockH  = DOCK_H[tier]  ?? 48;
-  const showLabels = tier !== "xs";
+  const stripH = STRIP_H[tier] ?? 46;
+  const dockH  = DOCK_H[tier]  ?? 60;
+  const showLabels = true;
 
   const openFromSheet = (open: () => void) => {
     setIsMoreOpen(false);
     open();
   };
 
-  // ── More sheet items (7 — infrequent actions) ──────────────────────────────
+  // Less frequent destinations stay in the More sheet to keep the dock usable.
   const moreItems = [
+    { icon: <SpeechIcon className="h-5 w-5" />,      label: t("play.chat.title"),             onClick: onOpenChat },
+    { icon: <SidebarNavIcon id="alliance" size={20} />, label: t("play.sidebar.alliances"), onClick: onOpenAlliance },
     { icon: <SidebarNavIcon id="summary" size={20} />, label: t("play.sidebar.ranking"),        onClick: onOpenRankings },
     { icon: <ChecklistIcon className="h-5 w-5" />,      label: t("play.sidebar.dailyQuests"),   onClick: onOpenDailyQuests },
     { icon: <WonderIcon className="h-5 w-5" />,         label: t("play.sidebar.wonder"),        onClick: onOpenWonder },
     { icon: <LaurelsIcon className="h-5 w-5" />,        label: t("play.sidebar.achievements"),  onClick: onOpenAchievements },
     { icon: <FeedIcon className="h-5 w-5" />,           label: t("play.sidebar.feed"),          onClick: onOpenActivityFeed },
-    ...(onOpenMarket ? [{ icon: <span style={{ fontSize: 18 }}>⚖️</span>, label: t("play.sidebar.market"), onClick: onOpenMarket }] : []),
+    ...(onOpenMarket ? [{ icon: <SidebarNavIcon id="market" size={20} />, label: t("play.sidebar.market"), onClick: onOpenMarket }] : []),
+    ...(onOpenWeeklyEvents ? [{ icon: <GameIcon name="calendar" size={20} className="text-amber-200" />, label: t("play.weeklyEvents.title"), onClick: onOpenWeeklyEvents }] : []),
     { icon: <GearIcon className="h-5 w-5" />,           label: t("play.settings.title"),        onClick: onOpenSettings },
   ];
 
-  // ── Main dock: 7 direct items (was 5) ─────────────────────────────────────
+  // Keep the five most-used destinations visible at every phone width.
   const iconSz = tier === "xs" ? 20 : tier === "sm" ? 21 : 22;
 
   const dockItems = [
@@ -78,13 +88,6 @@ export const MobileHUD = memo(function MobileHUD({
       onClick: () => onViewChange("mapa"),
     },
     {
-      id: "alliance",
-      label: t("play.sidebar.alliances"),
-      icon: <SidebarNavIcon id="army" size={iconSz} />,
-      active: false,
-      onClick: onOpenAlliance,
-    },
-    {
       id: "mail",
       label: t("play.sidebar.mail"),
       icon: <SidebarNavIcon id="mail" size={iconSz} />,
@@ -93,23 +96,16 @@ export const MobileHUD = memo(function MobileHUD({
       onClick: onOpenMail,
     },
     {
-      id: "chat",
-      label: t("play.chat.title"),
-      icon: <SpeechIcon className={`h-[${iconSz}px] w-[${iconSz}px]`} />,
-      active: false,
-      onClick: onOpenChat,
-    },
-    {
       id: "quests",
       label: t("play.quests.title"),
-      icon: <ScrollIcon className={`h-[${iconSz}px] w-[${iconSz}px]`} />,
+      icon: <SidebarNavIcon id="quests" size={iconSz} />,
       active: false,
       onClick: onOpenQuests,
     },
     {
       id: "more",
       label: t("play.mobile.more"),
-      icon: <span style={{ fontSize: iconSz - 1, lineHeight: 1 }}>⋯</span>,
+      icon: <KenneyIcon name="menu" size={21} className="text-amber-200" />,
       active: isMoreOpen,
       onClick: () => setIsMoreOpen((v) => !v),
     },
@@ -117,49 +113,56 @@ export const MobileHUD = memo(function MobileHUD({
 
   return (
     <>
-      {/* ── Resource strip + NotificationBell (in MobileResourcePills) ─────── */}
+      {/* ── Horizontal resource strip + notification entry ──────────────── */}
       <MobileResourcePills />
+      <MarchSidebar compact />
 
-      {/* ── City plaque — below the strip ────────────────────────────────── */}
+          {/* ── City identity and quick status share one swipeable row ───────── */}
       <div
-        className="pointer-events-none absolute left-2 z-[44] flex items-center gap-1.5"
+        className="mobile-hud-info pointer-events-none fixed inset-x-2 z-[44]"
         style={{ top: `calc(env(safe-area-inset-top, 0px) + ${stripH + 6}px)` }}
       >
-        <button
-          className="pointer-events-auto flex max-w-[52vw] items-center gap-1.5 rounded-xl border border-white/10 bg-black/60 px-2.5 py-1.5 backdrop-blur-md"
-          style={{ boxShadow: "0 1px 8px rgba(0,0,0,0.5)" }}
-          onClick={onRename}
-        >
-          <span className="truncate text-[12px] font-bold text-amber-200">
-            {cityName || t("play.sidebar.village")}
-          </span>
-        </button>
-        <span className="pointer-events-auto"><SeasonHUD compact /></span>
-        {tier !== "xs" && (
-          <span className="pointer-events-auto">
-            <DailyEventBanner compact onOpenSchedule={onOpenWeeklyEvents} />
-          </span>
-        )}
+        <div className="mobile-hud-info-track pointer-events-auto">
+          <button
+            type="button"
+            className="mobile-hud-city-chip"
+            title={t("play.sidebar.renameMobile")}
+            aria-label={`${cityName || t("play.sidebar.village")}, ${playerName} (@${playerHandle}). ${t("play.sidebar.renameMobile")}`}
+            onClick={onRename}
+          >
+            <span className="mobile-city-copy">
+              <span className="mobile-city-name truncate">{cityName || t("play.sidebar.village")}</span>
+              <span className="mobile-player-name truncate">{playerName} <span>@{playerHandle}</span></span>
+            </span>
+            <span className="mobile-city-flag" aria-hidden="true">
+              {playerHeraldry ? <HeraldicEmblem config={playerHeraldry} display="city-banner" size={34} /> : <SidebarNavIcon id="village" size={22} />}
+            </span>
+          </button>
+          <span className="shrink-0"><SeasonHUD compact /></span>
+          <span className="shrink-0"><TerrainProductionBadge compact /></span>
+          <span className="mobile-hud-event shrink-0"><DailyEventBanner compact onOpenSchedule={onOpenWeeklyEvents} /></span>
+        </div>
       </div>
 
       {/* ── Bottom navigation dock ────────────────────────────────────────── */}
       <nav
-        className="pointer-events-auto fixed inset-x-2 z-[60] flex items-center rounded-2xl border border-white/12 bg-black/72 shadow-[0_8px_32px_rgba(0,0,0,0.55)] backdrop-blur-2xl"
+        className="mobile-hud-bottom-nav pointer-events-auto fixed inset-x-2 z-[60] flex items-center rounded-2xl"
+        aria-label={t("play.hud.navigation")}
         style={{
           bottom: "calc(env(safe-area-inset-bottom, 0px) + 8px)",
           height: `${dockH}px`,
-          // Expose dock height as CSS variable for VillageImmersiveDock
-          // @ts-ignore
-          "--dock-h": `${dockH + 8}px`,
-          boxShadow: "0 8px 32px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.06)",
         }}
       >
         {dockItems.map((item) => (
           <button
             key={item.id}
+            type="button"
             onClick={item.onClick}
-            className={`relative flex min-w-0 flex-1 flex-col items-center justify-center gap-[2px] transition-colors duration-150 ${
-              item.active ? "text-amber-300" : "text-white/55 active:text-white/90"
+            aria-label={item.label}
+            aria-current={item.active && item.id !== "more" ? "page" : undefined}
+            aria-expanded={item.id === "more" ? isMoreOpen : undefined}
+            className={`mobile-hud-nav-item relative flex min-w-0 flex-1 flex-col items-center justify-center gap-[2px] transition-colors duration-150 ${
+              item.active ? "is-active text-amber-300" : "text-white/70 active:text-white/90"
             }`}
             style={{
               height: "100%",
@@ -177,8 +180,8 @@ export const MobileHUD = memo(function MobileHUD({
             <span className="relative">{item.icon}</span>
             {showLabels && (
               <span
-                className="relative truncate px-0.5 font-medium leading-none tracking-wide"
-                style={{ fontSize: `clamp(7px, 1.9vw, 9px)` }}
+                className="relative truncate px-0.5 font-semibold leading-none tracking-wide"
+                style={{ fontSize: `clamp(9px, 2.1vw, 11px)` }}
               >
                 {item.label}
               </span>
@@ -187,20 +190,21 @@ export const MobileHUD = memo(function MobileHUD({
         ))}
       </nav>
 
-      {/* ── "Más" bottom sheet (7 infrequent items in 2 rows of 4) ────────── */}
+      {/* ── "Más" sheet for infrequent destinations ──────────────────────── */}
       {isMoreOpen && (
         <div className="fixed inset-0 z-[59]" onClick={() => setIsMoreOpen(false)}>
           <div className="absolute inset-0 bg-black/50 backdrop-blur-[2px]" />
           <div
             className="absolute inset-x-0 rounded-t-2xl border-t border-white/10 bg-[#0b0f0f]/95 backdrop-blur-xl px-3 pt-2 pb-3 shadow-[0_-18px_50px_rgba(0,0,0,0.6)]"
-            style={{ bottom: `calc(${dockH + 12}px + env(safe-area-inset-bottom, 0px))` }}
+            style={{ bottom: `calc(${dockH + 12}px + env(safe-area-inset-bottom, 0px))`, maxHeight: "min(58dvh, 440px)", overflowY: "auto" }}
             onClick={(e) => e.stopPropagation()}
           >
             <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-white/20" />
-            <div className="grid grid-cols-4 gap-2">
+            <div className="mobile-hud-more-grid grid gap-2">
               {moreItems.slice(0, -1).map((item) => (
                 <button
                   key={item.label}
+                  type="button"
                   onClick={() => openFromSheet(item.onClick)}
                   className="flex min-h-[58px] flex-col items-center justify-center gap-1 rounded-xl border border-white/8 bg-white/[0.04] px-1 py-2 text-white/80 active:bg-white/10"
                 >
@@ -215,6 +219,7 @@ export const MobileHUD = memo(function MobileHUD({
               return (
                 <div className="mt-2 border-t border-white/8 pt-2">
                   <button
+                    type="button"
                     onClick={() => openFromSheet(settings.onClick)}
                     className="flex w-full items-center gap-3 rounded-xl border border-white/8 bg-white/[0.04] px-3 py-2 text-white/70 active:bg-white/10"
                   >

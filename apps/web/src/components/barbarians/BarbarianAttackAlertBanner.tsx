@@ -3,13 +3,14 @@
 import { useEffect, useState } from "react";
 import { useBarbarianAttackAlerts, useMarkBarbarianAlertRead } from "@/hooks/useCity";
 import { useGameStore } from "@/stores/gameStore";
+import { GameIcon, type GameIconName } from "@/components/ui/GameIcon";
 
-const ARCHETYPE_ICONS: Record<string, string> = {
-  RAIDERS: "⚔️",
-  HUNTERS: "🏹",
-  MARAUDERS: "🔥",
-  WARHOST: "💀",
-  NOMADS: "🐎",
+const ARCHETYPE_ICONS: Record<string, GameIconName> = {
+  RAIDERS: "combat",
+  HUNTERS: "archer",
+  MARAUDERS: "axe",
+  WARHOST: "shield",
+  NOMADS: "cavalry",
 };
 
 export function BarbarianAttackAlertBanner() {
@@ -48,8 +49,8 @@ export function BarbarianAttackAlertBanner() {
   return (
     <div className="fixed top-[calc(var(--topbar-height)+8px)] md:top-16 left-1/2 -translate-x-1/2 z-50 pointer-events-none">
       <div className="pointer-events-auto flex items-center gap-3 rounded-2xl border border-red-200 bg-red-50/95 px-4 py-2.5 shadow-lg shadow-red-900/10 backdrop-blur-xl">
-        <span className="flex h-9 w-9 shrink-0 animate-pulse items-center justify-center rounded-xl bg-red-500 text-white text-lg">
-          {ARCHETYPE_ICONS[urgentAlert.archetype] ?? "⚔️"}
+        <span className="flex h-9 w-9 shrink-0 animate-pulse items-center justify-center rounded-xl bg-red-500 text-white">
+          <GameIcon name={ARCHETYPE_ICONS[urgentAlert.archetype] ?? "combat"} size={21} />
         </span>
         <div className="min-w-0 flex-1">
           <div className="text-[13px] font-bold text-red-800">¡Ataque entrante! {urgentAlert.campName}</div>

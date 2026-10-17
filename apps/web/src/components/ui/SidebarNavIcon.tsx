@@ -1,16 +1,20 @@
 "use client";
 
-type SidebarNavIconId = "summary" | "village" | "buildings" | "army" | "research" | "map" | "quests" | "mail";
+import { GameIcon, type GameIconName } from "@/components/ui/GameIcon";
 
-const ICON_PATH: Record<SidebarNavIconId, string> = {
-  summary: "/assets/ui/nav-icons/summary.webp",
-  village: "/assets/ui/nav-icons/village.webp",
-  buildings: "/assets/ui/nav-icons/buildings.webp",
-  army: "/assets/ui/nav-icons/army.webp",
-  research: "/assets/ui/nav-icons/research.webp",
-  map: "/assets/ui/nav-icons/map.webp",
-  quests: "/assets/ui/nav-icons/quests.webp",
-  mail: "/assets/ui/sidebar/mail-seal.png",
+type SidebarNavIconId = "summary" | "village" | "buildings" | "army" | "research" | "map" | "quests" | "mail" | "alliance" | "market";
+
+const ICON_NAME: Record<SidebarNavIconId, GameIconName> = {
+  summary: "summary",
+  village: "village",
+  buildings: "house",
+  army: "crossed-swords",
+  research: "research",
+  map: "map",
+  quests: "checklist",
+  mail: "mail",
+  alliance: "alliance",
+  market: "market",
 };
 
 export function SidebarNavIcon({
@@ -22,19 +26,5 @@ export function SidebarNavIcon({
   size?: number;
   className?: string;
 }) {
-  const iconPath = ICON_PATH[id];
-
-  return (
-    <span
-      className={`inline-block ${className}`}
-      style={{
-        width: size,
-        height: size,
-        backgroundImage: `url(${iconPath})`,
-        backgroundRepeat: "no-repeat",
-        backgroundPosition: "center",
-        backgroundSize: `${size}px ${size}px`,
-      }}
-    />
-  );
+  return <GameIcon name={ICON_NAME[id]} size={size} className={className} />;
 }

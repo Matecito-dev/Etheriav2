@@ -5,11 +5,28 @@ import { requireMatecitoAuth } from "../infrastructure/authMiddleware.js";
 import { userRateLimit } from "../infrastructure/rateLimiter.js";
 import { acceptMarketOffer, createMarketOffer, listMarketOffers } from "../domain/marketOffers.js";
 import { advanceDailyQuest } from "./dailyQuests.js";
+import { prisma } from "@etheria/database";
 
 const marketRouter = new Hono();
 
-marketRouter.get("/offers", async (c) => {
-  return c.json({ offers: await listMarketOffers() });
+marketRouter.get("/offers", requireMatecitoAuth(), async (c) => {
+  const userId = c.get("userId");
+  const requestedWorldId = c.req.query("worldId");
+  const cityId = c.req.query("cityId");
+  let worldId: string | undefined;
+  if (cityId) {
+    const city = await prisma.city.findUnique({ where: { id: cityId }, select: { userId: true, worldId: true } });
+    if (!city || city.userId !== userId) return c.json({ error: "City not found" }, 404);
+    if (requestedWorldId && requestedWorldId !== city.worldId) return c.json({ error: "City is outside the requested world" }, 400);
+    worldId = city.worldId;
+  } else if (requestedWorldId) {
+    const city = await prisma.city.findFirst({ where: { userId, worldId: requestedWorldId }, select: { worldId: true } });
+    if (!city) return c.json({ error: "You do not have a city in this world" }, 403);
+    worldId = city.worldId;
+  } else {
+    worldId = (await prisma.city.findFirst({ where: { userId }, orderBy: [{ createdAt: "asc" }, { id: "asc" }], select: { worldId: true } }))?.worldId;
+  }
+  return c.json({ offers: await listMarketOffers(worldId) });
 });
 
 marketRouter.post("/offers", requireMatecitoAuth(), userRateLimit({ name: "market", windowMs: 60_000, max: 15 }), zValidator("json", CreateMarketOfferRequestSchema), async (c) => {

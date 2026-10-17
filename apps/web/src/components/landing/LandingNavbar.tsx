@@ -13,7 +13,7 @@ export function LandingNavbar() {
       <nav className="fixed inset-x-0 top-0 z-50">
         <div className="mx-auto mt-3 flex max-w-6xl items-center justify-between rounded-full border border-[#f6ebdb] bg-[#fdf7ee]/90 px-3 py-2 pl-4 shadow-[0_10px_26px_-14px_rgba(60,40,20,.3)] backdrop-blur-xl">
           <Link href="/" className="flex items-center gap-2.5">
-            <img src="/assets/landing/conquest-of-etheria/logo-conquest-of-etheria.png" alt="Etheria" className="h-9 w-auto" />
+            <img src="/assets/landing/conquest-of-etheria/logo-conquest-of-etheria.webp" alt="Etheria" className="h-9 w-auto" />
             <span className="text-lg font-semibold tracking-tight text-[#2c2118]" style={{ fontFamily: "var(--font-fredoka, Fredoka, system-ui, sans-serif)" }}>Etheria</span>
           </Link>
           <button
@@ -31,7 +31,7 @@ export function LandingNavbar() {
     <nav className="fixed inset-x-0 top-0 z-50">
       <div className="mx-auto mt-3 flex max-w-6xl items-center justify-between rounded-full border border-[#f6ebdb] bg-[#fdf7ee]/90 px-3 py-2 pl-4 shadow-[0_10px_26px_-14px_rgba(60,40,20,.3)] backdrop-blur-xl">
         <Link href="/" className="flex items-center gap-2.5">
-          <img src="/assets/landing/conquest-of-etheria/logo-conquest-of-etheria.png" alt="Etheria" className="h-9 w-auto" />
+          <img src="/assets/landing/conquest-of-etheria/logo-conquest-of-etheria.webp" alt="Etheria" className="h-9 w-auto" />
           <span className="text-lg font-semibold tracking-tight text-[#2c2118]" style={{ fontFamily: "var(--font-fredoka, Fredoka, system-ui, sans-serif)" }}>Etheria</span>
         </Link>
 

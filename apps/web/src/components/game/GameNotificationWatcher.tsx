@@ -61,6 +61,7 @@ export function GameNotificationWatcher() {
   const { t } = useI18n();
   const auth = useMatecitoAuth();
   const cityId = useGameStore((s) => s.cityId);
+  const worldId = useGameStore((s) => s.worldId);
   const addToast = useToastStore((s) => s.addToast);
   const enabled = auth.ready && auth.isLoggedIn && !!cityId;
   const [pollingEnabled, setPollingEnabled] = useState(false);
@@ -70,7 +71,7 @@ export function GameNotificationWatcher() {
   const battleReports = useBattleReports(enabled ? cityId : null, pollingEnabled);
   const barbarianAlerts = useBarbarianAttackAlerts(enabled ? cityId : null, pollingEnabled);
   const activeBattles = useActiveBattles(enabled ? cityId : null, pollingEnabled);
-  const allianceData = useAllianceMembership(false);
+  const allianceData = useAllianceMembership(cityId, worldId, false);
 
   const seenMail = useRef(new Set<string>());
   const seenReports = useRef(new Set<string>());

@@ -140,14 +140,14 @@ export default function RegistroPage() {
       {/* Left: imagery */}
       <div className="relative hidden w-1/2 overflow-hidden lg:block">
         <img
-          src="/assets/landing/conquest-of-etheria/hero-conquest-of-etheria.png"
+          src="/assets/landing/conquest-of-etheria/hero-conquest-of-etheria.webp"
           alt=""
           className="absolute inset-0 h-full w-full object-cover"
         />
         <div className="absolute inset-0 bg-gradient-to-tr from-stone-950/85 via-stone-900/55 to-transparent" />
         <div className="absolute inset-0 flex flex-col justify-between p-12">
           <Link href="/" className="flex items-center gap-3">
-            <img src="/assets/landing/conquest-of-etheria/logo-conquest-of-etheria.png" className="h-14 w-auto" alt="Etheria" />
+            <img src="/assets/landing/conquest-of-etheria/logo-conquest-of-etheria.webp" className="h-14 w-auto" alt="Etheria" />
           </Link>
           <div className="max-w-md">
             <h2 className="text-4xl font-bold leading-tight text-white" style={{ letterSpacing: "-0.03em" }}>
@@ -176,7 +176,7 @@ export default function RegistroPage() {
       <div className="flex w-full flex-col items-center justify-center px-6 py-12 lg:w-1/2">
         <div className="w-full max-w-sm">
           <Link href="/" className="mb-8 flex items-center gap-3 lg:hidden">
-            <img src="/assets/landing/conquest-of-etheria/logo-conquest-of-etheria.png" className="h-12 w-auto" alt="Etheria" />
+            <img src="/assets/landing/conquest-of-etheria/logo-conquest-of-etheria.webp" className="h-12 w-auto" alt="Etheria" />
           </Link>
 
           {DEV_AUTO_LOGIN && (
